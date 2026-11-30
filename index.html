@@ -261,6 +261,12 @@
       }
       .slider-scale { display: flex; justify-content: space-between; color: var(--ink-soft); font-size: 12px; margin-top: -6px; }
       .settings-note { color: var(--ink-soft); font-size: 13px; margin: 10px 0 0; }
+
+      /* ---- mistake-pattern analysis (inside the settings panel) ---- */
+      .analysis-block { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 14px; }
+      .analysis-title { font-size: 16px; font-weight: 900; margin: 0 0 8px; }
+      .analysis-lead { font-size: 15px; margin: 0 0 6px; }
+      .analysis-sub { font-size: 14px; font-weight: 900; margin: 14px 0 2px; }
       .reset-actions { margin-top: 16px; }
       .btn-reset {
         background: var(--surface); color: var(--ink);
@@ -626,6 +632,10 @@
               </div>
               <p class="settings-note">設定だけを最初の状態（n=2、比べる種類は位置・色・形、nを混ぜるはオフ、盤面3×3、表示回数12回、一致回数は位置・色・形・音声・ひらがな各3回、音声はオフなど）に戻します。記録は消えません。</p>
             </fieldset>
+            <div class="analysis-block">
+              <h3 class="analysis-title">間違いの傾向</h3>
+              <div id="analysisBody"></div>
+            </div>
             </div>
           </section>
 
@@ -920,6 +930,7 @@
           settingsBody.hidden = !open;
           btnSettings.setAttribute("aria-expanded", open ? "true" : "false");
           settingsChev.textContent = open ? "▲ 閉じる" : "▼ 開く";
+          if (open && typeof renderAnalysis === "function") { try { renderAnalysis(); } catch (e) {} }
         });
         var ansBtns = {
           pos: document.getElementById("btnPos"),
@@ -1678,6 +1689,153 @@
           document.getElementById("resultPanel").hidden = false;
         }
 
+        /* ---------- mistake-pattern analysis ----------
+           Lives inside the settings (gear) panel and appears once
+           at least ANALYSIS_MIN games are on record; below that it
+           shows how many more games are needed. Everything is
+           computed from the saved per-game stats only:
+           - which kind of mistake dominates (見逃し vs 押し間違い),
+             overall and per compared type, plus the weakest type;
+           - how accuracy moved between the first games and the
+             most recent games;
+           - accuracy per difficulty (n), mixed-n games separate;
+           - the share of perfect blocks (no mistake at all). */
+        var ANALYSIS_MIN = 50;
+        var ANALYSIS_SPAN = 25;
+        function pctOf(num, den) {
+          if (!den) return null;
+          return Math.round(num / den * 100);
+        }
+        function analysisRow(name, numsHTML) {
+          var row = document.createElement("div");
+          row.className = "detail-row";
+          row.innerHTML = '<span class="d-name"></span><span class="d-nums"></span>';
+          row.querySelector(".d-name").textContent = name;
+          row.querySelector(".d-nums").innerHTML = numsHTML;
+          return row;
+        }
+        function renderAnalysis() {
+          var el = document.getElementById("analysisBody");
+          if (!el) return;
+          el.innerHTML = "";
+          var count = sessionGames.length;
+          if (count < ANALYSIS_MIN) {
+            var p0 = document.createElement("p");
+            p0.className = "empty-note";
+            p0.textContent = "記録が" + ANALYSIS_MIN + "回以上になると、あなたの間違いの傾向の分析がここに出ます（今は" + count + "回です）。";
+            el.appendChild(p0);
+            return;
+          }
+          var all = combinedStats(sessionGames);
+          var totMiss = 0, totFa = 0;
+          MODS.forEach(function (m) {
+            totMiss += (all[m.key].miss || 0);
+            totFa += (all[m.key].fa || 0);
+          });
+          var lead = document.createElement("p");
+          lead.className = "analysis-lead";
+          if (totMiss === 0 && totFa === 0) {
+            lead.textContent = "これまで間違いが1回もありません。見逃しも押し間違いも0回です。";
+          } else if (totMiss > totFa) {
+            lead.textContent = "間違いは全部で" + (totMiss + totFa) + "回。そのうち見逃しが" + totMiss + "回、押し間違いが" + totFa + "回で、見逃しの方が多い傾向です（同じなのに押しそびれることが多いタイプです）。";
+          } else if (totFa > totMiss) {
+            lead.textContent = "間違いは全部で" + (totMiss + totFa) + "回。そのうち押し間違いが" + totFa + "回、見逃しが" + totMiss + "回で、押し間違いの方が多い傾向です（似ているものに反応してしまうことが多いタイプです）。";
+          } else {
+            lead.textContent = "間違いは全部で" + (totMiss + totFa) + "回。見逃し" + totMiss + "回と押し間違い" + totFa + "回が同じくらいで、偏りは小さいです。";
+          }
+          el.appendChild(lead);
+
+          var sub1 = document.createElement("p");
+          sub1.className = "analysis-sub";
+          sub1.textContent = "種類ごとの内訳（全" + count + "回分）";
+          el.appendChild(sub1);
+          var list1 = document.createElement("div");
+          list1.className = "detail-list";
+          var weakest = null;
+          MODS.forEach(function (m) {
+            var st = all[m.key];
+            var judged = (st.hit || 0) + (st.miss || 0) + (st.fa || 0);
+            if (!judged) return;
+            var acc = accOf(st);
+            if (judged >= 20 && acc !== null && (weakest === null || acc < weakest.acc)) {
+              weakest = { name: m.name, acc: acc };
+            }
+            list1.appendChild(analysisRow(
+              m.name + "（正解率 " + fmt(acc) + "%）",
+              "見逃し <b>" + st.miss + "</b>回（" + fmt(pctOf(st.miss, judged)) + "%）　押し間違い <b>" + st.fa + "</b>回（" + fmt(pctOf(st.fa, judged)) + "%）"
+            ));
+          });
+          el.appendChild(list1);
+          if (weakest) {
+            var pw = document.createElement("p");
+            pw.className = "analysis-lead";
+            pw.textContent = "いちばん苦手なのは「" + weakest.name + "」で、正解率は" + weakest.acc + "%です。";
+            el.appendChild(pw);
+          }
+
+          var sub2 = document.createElement("p");
+          sub2.className = "analysis-sub";
+          sub2.textContent = "正解率の移り変わり";
+          el.appendChild(sub2);
+          var span = Math.min(ANALYSIS_SPAN, Math.floor(count / 2));
+          var firstAcc = overallAcc(combinedStats(sessionGames.slice(0, span)));
+          var lastAcc = overallAcc(combinedStats(sessionGames.slice(count - span)));
+          var trend = document.createElement("p");
+          trend.className = "analysis-lead";
+          var trendText = "最初の" + span + "回は" + fmt(firstAcc) + "%、最近の" + span + "回は" + fmt(lastAcc) + "%";
+          if (firstAcc !== null && lastAcc !== null) {
+            var diff = lastAcc - firstAcc;
+            if (diff >= 3) trendText += "で、" + diff + "ポイント上がっています。";
+            else if (diff <= -3) trendText += "で、" + (-diff) + "ポイント下がっています。";
+            else trendText += "で、ほぼ変わっていません。";
+          } else {
+            trendText += "です。";
+          }
+          trend.textContent = trendText;
+          el.appendChild(trend);
+
+          var groups = {};
+          sessionGames.forEach(function (g) {
+            var key = (g.mixed ? "m" : "f") + g.n;
+            if (!groups[key]) {
+              groups[key] = {
+                n: g.n, mixed: !!g.mixed,
+                label: g.mixed ? ("n混在（1〜" + g.n + "）") : ("n = " + g.n),
+                games: []
+              };
+            }
+            groups[key].games.push(g);
+          });
+          var groupList = Object.keys(groups).map(function (k) { return groups[k]; })
+            .filter(function (gr) { return gr.games.length >= 5; })
+            .sort(function (a, b) { return (a.n - b.n) || ((a.mixed ? 1 : 0) - (b.mixed ? 1 : 0)); });
+          if (groupList.length) {
+            var sub3 = document.createElement("p");
+            sub3.className = "analysis-sub";
+            sub3.textContent = "むずかしさ（n）ごとの正解率";
+            el.appendChild(sub3);
+            var list3 = document.createElement("div");
+            list3.className = "detail-list";
+            groupList.forEach(function (gr) {
+              list3.appendChild(analysisRow(
+                gr.label,
+                "正解率 <b>" + fmt(overallAcc(combinedStats(gr.games))) + "</b>%　（" + gr.games.length + "回）"
+              ));
+            });
+            el.appendChild(list3);
+          }
+
+          var sub4 = document.createElement("p");
+          sub4.className = "analysis-sub";
+          sub4.textContent = "間違いなしのブロック";
+          el.appendChild(sub4);
+          var perfect = sessionGames.filter(isPerfectGame).length;
+          var pp = document.createElement("p");
+          pp.className = "analysis-lead";
+          pp.textContent = "1回も間違えなかったブロックは" + perfect + "回で、全体の" + fmt(pctOf(perfect, count)) + "%です。";
+          el.appendChild(pp);
+        }
+
         function renderRecord() {
           var active = kanaMode ? ["kana"] : activeModKeys();
           var stats = combinedStats(sessionGames, active);
@@ -1752,6 +1910,7 @@
               sumEl.hidden = true;
             }
           }
+          renderAnalysis();
         }
 
         /* ---------- per-game duration & detail panel ---------- */
