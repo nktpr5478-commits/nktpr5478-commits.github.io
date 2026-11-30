@@ -1613,6 +1613,23 @@
         function overallAccForGame(g) {
           return overallAcc(g.stats, gameMods(g));
         }
+        /* A "perfect" game: not a single mistake in the whole block —
+           no 見逃し and no 押し間違い in any compared type, and at
+           least one scored judgement (so an empty/degenerate record
+           never counts). Checked exactly, not via the rounded
+           accuracy, so 99.x% never sneaks in as 100%. */
+        function isPerfectGame(g) {
+          if (!g || !g.stats) return false;
+          var scored = 0;
+          var mods = gameMods(g);
+          for (var i = 0; i < mods.length; i++) {
+            var st = g.stats[mods[i]];
+            if (!st) continue;
+            if ((st.miss || 0) > 0 || (st.fa || 0) > 0) return false;
+            scored += (st.hit || 0) + (st.miss || 0) + (st.fa || 0) + (st.cr || 0);
+          }
+          return scored > 0;
+        }
         function fmt(v) { return v === null ? "–" : String(v); }
 
         function finishGame() {
@@ -1704,22 +1721,20 @@
             li.appendChild(left); li.appendChild(right);
             list.appendChild(li);
           });
-          /* Totals under the list: how many games in all, the
-             summed time they took, and today's number of correct
-             answers (hits) — today's games only, all types. */
+          /* Under the list, today's numbers are shown: the total
+             number of correct answers (hits) across today's games,
+             and how many of today's blocks were perfect — finished
+             with no mistake at all (100%). Today's games only, all
+             types. (The all-time totals of time and games were
+             dropped earlier at the user's request.) */
           var sumEl = document.getElementById("historySummary");
           if (sumEl) {
             if (sessionGames.length) {
-              var totalMs = 0;
-              sessionGames.forEach(function (g) { totalMs += gameDurationMs(g); });
               /* "Today" is the local calendar day: from today's
                  00:00 up to (not including) tomorrow's 00:00.
                  Comparing epoch ms (not the date fields) keeps a
                  record with a broken timestamp out of the count
-                 instead of ever letting it throw or slip in. The
-                 number of today's games is shown next to the hit
-                 count, so the figure can be checked against the
-                 dated rows in the history list above. */
+                 instead of ever letting it throw or slip in. */
               var now = new Date();
               var dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
               var dayEnd = dayStart + 24 * 60 * 60 * 1000;
@@ -1730,7 +1745,8 @@
               var todayHits = 0;
               var todayStats = combinedStats(todayGames);
               MODS.forEach(function (m) { todayHits += (todayStats[m.key].hit || 0); });
-              sumEl.innerHTML = "合計時間 約<b>" + fmtDuration(totalMs) + "</b>　・　合計回数 <b>" + sessionGames.length + "</b>回　・　今日の正解回数 <b>" + todayHits + "</b>回（今日" + todayGames.length + "回分）";
+              var todayPerfect = todayGames.filter(isPerfectGame).length;
+              sumEl.innerHTML = "今日の正解回数 <b>" + todayHits + "</b>回　・　間違いなし100%のブロック <b>" + todayPerfect + "</b>回";
               sumEl.hidden = false;
             } else {
               sumEl.hidden = true;
