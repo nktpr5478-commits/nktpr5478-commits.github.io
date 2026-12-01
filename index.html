@@ -192,7 +192,7 @@
         padding: 12px 6px 10px;
         min-height: 76px;
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-        transition: background .08s, border-color .08s, transform .05s;
+        transition: background .03s, border-color .03s, transform .05s;
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
       }
@@ -1378,7 +1378,7 @@
              re-triggers the flash feedback below. */
           game.pressed[key] = true;
           ansBtns[key].classList.add("pressed");
-          /* Flash only: remove the highlight after ~50ms so the
+          /* Flash only: remove the highlight after ~20ms so the
              button returns to its normal look right away. Scoring
              uses game.pressed above, so the display timing never
              affects judgement. Each new press restarts the timer,
@@ -1387,7 +1387,7 @@
           pressedTimers[key] = setTimeout(function () {
             ansBtns[key].classList.remove("pressed");
             delete pressedTimers[key];
-          }, 50);
+          }, 20);
         }
         MODS.forEach(function (m) {
           /* Register on pointerdown (the moment the finger touches),
@@ -1881,10 +1881,11 @@
           });
           /* Under the list, today's numbers are shown: the total
              number of correct answers (hits) across today's games,
-             and how many of today's blocks were perfect — finished
-             with no mistake at all (100%). Today's games only, all
-             types. (The all-time totals of time and games were
-             dropped earlier at the user's request.) */
+             how many of today's blocks were perfect — finished
+             with no mistake at all (100%) — and today's total
+             playing time. Today's games only, all types. (The
+             all-time totals of time and games were dropped earlier
+             at the user's request.) */
           var sumEl = document.getElementById("historySummary");
           if (sumEl) {
             if (sessionGames.length) {
@@ -1904,7 +1905,9 @@
               var todayStats = combinedStats(todayGames);
               MODS.forEach(function (m) { todayHits += (todayStats[m.key].hit || 0); });
               var todayPerfect = todayGames.filter(isPerfectGame).length;
-              sumEl.innerHTML = "今日の正解回数 <b>" + todayHits + "</b>回　・　間違いなし100%のブロック <b>" + todayPerfect + "</b>回";
+              var todayMs = 0;
+              todayGames.forEach(function (g) { todayMs += gameDurationMs(g); });
+              sumEl.innerHTML = "今日の正解回数 <b>" + todayHits + "</b>回　・　間違いなし100%のブロック <b>" + todayPerfect + "</b>回　・　今日の合計時間 <b>" + fmtDuration(todayMs) + "</b>";
               sumEl.hidden = false;
             } else {
               sumEl.hidden = true;
