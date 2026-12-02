@@ -1378,16 +1378,17 @@
              re-triggers the flash feedback below. */
           game.pressed[key] = true;
           ansBtns[key].classList.add("pressed");
-          /* Flash only: remove the highlight after ~20ms so the
-             button returns to its normal look right away. Scoring
-             uses game.pressed above, so the display timing never
-             affects judgement. Each new press restarts the timer,
-             so the button lights up again on every press. */
+          /* Flash only: remove the highlight after ~35ms — midway
+             between the original ~50ms and the shortened ~20ms, per
+             the user's request. Scoring uses game.pressed above, so
+             the display timing never affects judgement. Each new
+             press restarts the timer, so the button lights up again
+             on every press. */
           if (pressedTimers[key]) { clearTimeout(pressedTimers[key]); delete pressedTimers[key]; }
           pressedTimers[key] = setTimeout(function () {
             ansBtns[key].classList.remove("pressed");
             delete pressedTimers[key];
-          }, 20);
+          }, 35);
         }
         MODS.forEach(function (m) {
           /* Register on pointerdown (the moment the finger touches),
