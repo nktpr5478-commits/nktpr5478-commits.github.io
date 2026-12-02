@@ -374,6 +374,32 @@
       }
       .btn-clear.confirm { background: var(--warn); color: #fff; }
 
+      /* ---- back to top ----
+         The record panel can grow very long; a full-width button at
+         its bottom (and a floating one that appears once the page is
+         scrolled) jumps straight back to the board at the top, so a
+         new game can start without scrolling all the way up by hand. */
+      .btn-to-top {
+        margin-top: 14px; width: 100%;
+        background: var(--surface-2); color: var(--ink);
+        border: 1.5px solid var(--line); border-radius: 10px;
+        font-size: 16px; font-weight: 900; padding: 12px; min-height: 52px;
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      }
+      .btn-to-top:active { background: var(--accent); border-color: var(--accent-strong); color: var(--accent-ink); }
+      .to-top-float {
+        position: fixed;
+        right: 12px;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+        z-index: 900;
+        background: var(--accent); color: var(--accent-ink);
+        border: none; border-radius: 999px;
+        font-size: 15px; font-weight: 900; padding: 12px 18px; min-height: 48px;
+        box-shadow: 0 4px 16px rgba(0,0,0,.25), 0 1px 4px rgba(0,0,0,.18);
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      }
+      .to-top-float:active { background: var(--accent-strong); }
+
       .howto { font-size: 14.5px; color: var(--ink-soft); }
       .howto p { margin: 0 0 8px; }
       .howto p:last-child { margin-bottom: 0; }
@@ -448,6 +474,7 @@
       <div class="corner-result-main"><span class="corner-result-label">正解率</span><span class="corner-result-pct" id="cornerAcc">–%</span></div>
       <div class="corner-result-sub" id="cornerHits">的中 0回</div>
     </div>
+    <button type="button" class="to-top-float" id="toTopFloat" hidden aria-label="先頭へ戻る">▲ 先頭へ</button>
     <div class="wrap">
       <header class="top">
         <h1>nバックトレーニング</h1>
@@ -705,6 +732,7 @@
             <div class="record-actions" id="recordActions" hidden>
               <button type="button" class="btn-clear" id="btnClearAll">記録をすべて消す</button>
             </div>
+            <button type="button" class="btn-to-top" id="btnToTop">▲ 先頭へ戻る</button>
           </section>
 
           <section class="panel howto" aria-label="遊び方">
@@ -2034,6 +2062,31 @@
 
         btnStart.addEventListener("click", startGame);
         btnStop.addEventListener("click", stopGame);
+
+        /* ---------- back to top ----------
+           Both buttons jump straight to the top of the page, where
+           the board and the start button are. The floating one only
+           appears once the page has been scrolled a good way down,
+           so it never covers the board while playing. */
+        function scrollToTop() {
+          var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          try {
+            window.scrollTo({ top: 0, left: 0, behavior: reduce ? "auto" : "smooth" });
+          } catch (e) {
+            window.scrollTo(0, 0);
+          }
+        }
+        var btnToTop = document.getElementById("btnToTop");
+        if (btnToTop) btnToTop.addEventListener("click", scrollToTop);
+        var toTopFloat = document.getElementById("toTopFloat");
+        if (toTopFloat) {
+          toTopFloat.addEventListener("click", scrollToTop);
+          var updateToTopFloat = function () {
+            toTopFloat.hidden = !(window.scrollY > 400);
+          };
+          window.addEventListener("scroll", updateToTopFloat, { passive: true });
+          updateToTopFloat();
+        }
 
         /* show any records restored from this device */
         renderRecord();
