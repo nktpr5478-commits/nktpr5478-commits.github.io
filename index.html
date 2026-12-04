@@ -440,6 +440,42 @@
         font-size: 14.5px; line-height: 1.7; color: var(--ink-soft);
       }
 
+      /* ---- guide (explanatory article at the bottom of the page) ---- */
+      .guide-section {
+        margin-top: 20px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        padding: 22px 20px 10px;
+      }
+      .guide-section h2 {
+        font-size: 20px; line-height: 1.4; font-weight: 900;
+        margin: 0 0 12px; letter-spacing: .01em;
+      }
+      .guide-section h3 {
+        font-size: 16.5px; font-weight: 900; line-height: 1.5;
+        margin: 24px 0 8px; padding-top: 18px;
+        border-top: 1px solid var(--line);
+      }
+      .guide-section p {
+        margin: 0 0 12px;
+        font-size: 15px; line-height: 1.85; color: var(--ink-soft);
+      }
+      .guide-section p strong, .guide-section li strong { color: var(--ink); }
+      .guide-section ol, .guide-section ul {
+        margin: 8px 0 12px; padding-left: 24px;
+      }
+      .guide-section li {
+        font-size: 15px; line-height: 1.85; color: var(--ink-soft);
+        margin-bottom: 8px;
+      }
+      .guide-section li:last-child { margin-bottom: 0; }
+      @media (min-width: 768px) {
+        .guide-section { padding: 26px 28px 14px; }
+        .guide-section h2 { font-size: 22px; }
+      }
+
       /* ---- tablet ---- */
       @media (min-width: 768px) {
         .wrap { max-width: 1060px; padding: 28px 24px 56px; }
@@ -794,6 +830,10 @@
               <summary>Q3: これまでの成績や設定はどこに保存されますか？</summary>
               <p>通算正解率や履歴、スライダーの設定はすべてお使いのブラウザ内だけに保存されます。外部サーバーへのデータ送信や会員登録は一切ありません。</p>
             </details>
+            <details>
+              <summary>Q4: 毎日何分くらい練習すればいいですか？</summary>
+              <p>1日10分〜15分程度（数セッション）を目安に継続するのがおすすめです。負荷が高いトレーニングのため、長時間やりすぎるよりも、毎日少しずつ続ける方が集中力を維持しやすくなります。</p>
+            </details>
           </section>
         </div>
       </div>
@@ -801,6 +841,32 @@
       <section class="desc-block" aria-label="このページについて">
         <p class="desc-sub" id="headerSub">位置・色・形の3つを同時に覚える、トリプルnバックです。</p>
         <p class="desc-intro">このページは、ワーキングメモリ（作業記憶）を鍛える脳トレ『nバック（Nバック）』のトレーニングです。位置・色・形・音声の中から比べる種類を選び、n個前と同じかどうかを答えます。デュアルnバックの次の段階であるトリプルnバックに、無料・登録不要で挑戦できます。</p>
+      </section>
+
+      <section class="guide-section" aria-label="トリプルNバックの解説">
+        <h2>トリプルNバック（Triple N-Back）とは？</h2>
+        <p>
+          トリプルNバックは、脳の作業記憶である<strong>「ワーキングメモリ」</strong>を鍛えるための認知トレーニングです。通常のNバック課題（位置や色などの1〜2要素）とは異なり、<strong>「位置」「色」「形」の3つの情報</strong>を同時に記憶・更新しながら、N回前と同じかどうかを瞬時に判定します。このアプリでは、設定で「音声」を4つ目の種類として追加したり、ひらがなだけを比べる「ひらがなモード」も選べます。
+        </p>
+
+        <h3>基本的なやり方とルール</h3>
+        <ol>
+          <li><strong>レベル（N）を選ぶ：</strong>最初は「1-Back」または「2-Back」から始めるのがおすすめです。</li>
+          <li><strong>3つの要素を記憶する：</strong>画面のマス目の「位置」、表示される図形の「色」、図形の「形」の3つを同時に覚えます。</li>
+          <li><strong>N回前と一致したらボタンを押す：</strong>現在の刺激が「N回前」と同じであれば、該当する判定ボタン（位置・色・形）を押します。複数の要素が同時に一致することもあります。</li>
+        </ol>
+
+        <h3>シングル・ダブルとの違い</h3>
+        <p>
+          1つの要素だけを記憶する「シングルNバック」や、位置と色の2要素を扱う「デュアルNバック」に比べ、トリプルNバックは3つの異なる情報を並列処理する必要があります。そのため情報処理の負荷が高くなります。
+        </p>
+
+        <h3>スコアを伸ばす練習のコツ</h3>
+        <ul>
+          <li><strong>まずはシングル・デュアル感覚で慣れる：</strong>いきなり3つすべてを完璧に追おうとせず、最初は「位置と色」を中心に意識し、慣れたら「形」を加えると定着しやすくなります。</li>
+          <li><strong>声に出す・頭の中でリハーサルする：</strong>「右上・あか・まる」のように3つの要素を短い言葉（チャンク）にまとめて心の中で唱えると、記憶が保持しやすくなります。</li>
+          <li><strong>無理に高いNを目指さない：</strong>正答率が80%以上安定してから次のレベル（N+1）へ進むのがおすすめです。</li>
+        </ul>
       </section>
     </div>
 
