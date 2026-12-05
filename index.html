@@ -98,6 +98,21 @@
       header.top p { margin: 0; color: var(--ink-soft); font-size: 15px; }
       header.top .intro { margin: 10px 0 0; font-size: 13.5px; line-height: 1.7; }
 
+      /* ---- language tabs (日本語 / English) ---- */
+      .lang-tabs {
+        display: inline-flex; margin-top: 12px;
+        border: 1.5px solid var(--line); border-radius: 8px; overflow: hidden;
+        background: var(--surface);
+      }
+      .lang-tabs button {
+        min-height: 40px; padding: 6px 18px;
+        background: var(--surface); color: var(--ink-soft);
+        border: none; font-size: 14.5px; font-weight: 700;
+        touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      }
+      .lang-tabs button + button { border-left: 1.5px solid var(--line); }
+      .lang-tabs button.selected { background: var(--accent); color: var(--accent-ink); }
+
       /* ---- description block (bottom of the page, below board,
          answer buttons and the start button) ---- */
       .desc-block { margin-top: 20px; }
@@ -549,6 +564,10 @@
     <div class="wrap">
       <header class="top">
         <h1>nバックトレーニング</h1>
+        <div class="lang-tabs" role="group" aria-label="Language">
+          <button type="button" id="langBtnJa" class="selected" aria-pressed="true">日本語</button>
+          <button type="button" id="langBtnEn" aria-pressed="false">English</button>
+        </div>
       </header>
 
       <div class="layout">
@@ -928,11 +947,326 @@
           return ALL_MOD_KEYS.slice();
         }
         function modNames(keys) {
-          return keys.map(function (k) {
+          var names = keys.map(function (k) {
             var found = MODS.filter(function (m) { return m.key === k; })[0];
             return found ? found.name : k;
-          }).join("・");
+          });
+          if (lang === "en") {
+            if (names.length <= 1) return names.join("");
+            if (names.length === 2) return names[0] + " and " + names[1];
+            return names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+          }
+          return names.join("・");
         }
+
+        /* ---------- language (日本語 / English) ----------
+           Display language only: game logic, judgement, accuracy
+           maths, defaults and the game store (STORE_KEY below) are
+           untouched. The chosen language is kept in its OWN
+           localStorage key, separate from the records, so existing
+           saved data is never modified by switching language.
+           Hiragana mode and the spoken kana stay Japanese; only
+           the displayed text switches. */
+        var LANG_KEY = "triple-nback-public-lang";
+        var lang = "ja";
+        try {
+          var savedLang = window.localStorage.getItem(LANG_KEY);
+          if (savedLang === "en" || savedLang === "ja") lang = savedLang;
+        } catch (e) { /* storage unavailable: stay in Japanese */ }
+        var MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        var I18N = {
+          ja: {
+            docTitle: "トリプルnバック・デュアルnバック無料トレーニング｜ブラウザ脳トレ",
+            appTitle: "nバックトレーニング",
+            cornerLabel: "正解率",
+            cornerAria: "今回の正解率",
+            hitsFmt: "的中 {h}回",
+            toTopFloat: "▲ 先頭へ",
+            toTopBtn: "▲ 先頭へ戻る",
+            backToTop: "先頭へ戻る",
+            panelTraining: "トレーニング",
+            panelSettings: "設定",
+            panelResult: "結果",
+            panelRecord: "記録",
+            panelHowto: "遊び方",
+            panelFaq: "よくある質問",
+            boardLabel: "{s}かける{s}の盤面",
+            kanaStageAria: "ひらがなの表示",
+            singleStageAria: "図形の表示（真ん中の1マス）",
+            nBadgeAria: "何個前と比べるか",
+            settings: "設定",
+            chevOpen: "▼ 開く",
+            chevClose: "▲ 閉じる",
+            mod_pos: "位置", mod_col: "色", mod_shp: "形", mod_voice: "音声", mod_kana: "ひらがな",
+            key_pos: "Aキー", key_col: "Sキー", key_shp: "Dキー", key_voice: "Fキー", key_kana: "Aキー",
+            modLabel: "比べる種類（1つ以上選んでください）",
+            modNote: "選んだ種類だけが出題・判定の対象になります。たとえば「位置だけ」「色と形」など自由に組み合わせられます。「音声」を選ぶと、図形の表示と同時に五十音が1つ読み上げられます。",
+            kanaModeLabel: "ひらがなモード",
+            kanaNote: "チェックを付けると、五十音の文字だけを比べるnバックになります。オンのあいだは「比べる種類」と「盤面の大きさ」は使いません（位置・色・形は出題されません）。",
+            nLabel: "むずかしさ（n）",
+            nNote: "「{n}つ前」と比べます",
+            mixLabel: "nを混ぜる",
+            mixBtn: "nを混ぜる（指示に従う）",
+            mixNote: "オンにすると、1回のゲームの中で試行ごとに「指示」が出て、その数だけ前と比べます。指示の数字は1〜nの間でランダムに出ます。オフのときは、最初から最後までnで固定です。",
+            gridLabel: "盤面の大きさ",
+            showLabel: "表示時間",
+            gapLabel: "間隔",
+            trialsLabel: "表示回数",
+            unitMs: "ミリ秒",
+            timesSuffix: "回",
+            matchLabelFmt: "{name}の一致回数",
+            settingsNote: "一致回数は種類ごとに設定できます。採点される回の中に、ちょうどその回数だけ「n個前と一致」が出ます。一致する場所は毎回ランダムに散らばります。上限は「表示回数 − n」です（例：表示12回・n=2なら上限10回）。表示回数やnを変えると上限も変わり、上限を超えた分は自動で上限まで下がります。選んでいない種類のスライダーは操作できません。",
+            resetBtn: "デフォルトに戻す",
+            resetConfirm: "本当に戻しますか？",
+            resetNote: "設定だけを最初の状態（n=2、比べる種類は位置・色・形、nを混ぜるはオフ、盤面3×3、表示回数12回、一致回数は位置・色・形・音声・ひらがな各3回、音声はオフなど）に戻します。記録は消えません。",
+            analysisTitle: "間違いの傾向",
+            resultTitle: "今回の結果",
+            overallName: "全体の正解率",
+            totOverallName: "全体の正解率（通算）",
+            recordTitle: "記録",
+            storageNote: "記録と設定はこの端末の中にだけ保存されます。外部のサーバーには送られません。別の端末や別のブラウザでは表示されません。",
+            historyEmpty: "まだ記録がありません。1回遊ぶと、ここに通算の正解率と履歴が出ます。",
+            clearAllBtn: "記録をすべて消す",
+            clearAllConfirm: "本当にすべて消しますか？",
+            deleteThisBtn: "この記録を消す",
+            deleteConfirm: "本当に消しますか？",
+            backToListBtn: "一覧に戻る",
+            detailTitleInit: "記録の詳細",
+            closeDetailAria: "詳細を閉じる",
+            stopBtn: "やめる",
+            howtoTitle: "遊び方",
+            howto1: "盤面に図形が1つずつ表示されます。<b>n個前</b>の図形と比べて、設定で選んだ種類が同じなら、そのボタンを押してください。たとえば位置だけを選べば位置だけ、色と形を選べばその2つだけを比べます。複数の条件が同時に当てはまることもあります。変わるのは選んだ種類だけです。位置を選んでいないときは盤面ではなく真ん中に1マスだけが大きく表示され、位置は固定です。色を選んでいないときは色は「あか」に、形を選んでいないときは形は「まる」に固定されます。",
+            howto2: "最初のn回は比べる相手がないので、採点されません。パソコンではキーボードの <b>A（位置）・S（色）・D（形）・F（音声）</b> でも答えられます（選んだ種類だけ有効です）。",
+            howto3: "色は あか・きいろ・みどり・みずいろ・あお・むらさき の6色、形は まる・しかく・さんかく・ひしがた・ほし・ろっかく の6種類です。盤面の大きさは設定で 2×2・3×3・4×4・5×5 から選べます。",
+            howto4: "設定で<b>音声</b>を選ぶと、図形が表示されるのと同時に、五十音の音が1つ読み上げられます。n個前と同じ音が聞こえたら<b>「音声」ボタン（Fキー）</b>を押してください。音が出るので、音量に気をつけてください。",
+            howto5: "設定の<b>ひらがなモード</b>にチェックを付けると、五十音の文字が1つずつ大きく中央に表示される、ひらがなだけのnバックになります。このとき位置・色・形は使いません。n個前と同じ文字が出たら<b>「ひらがな」ボタン（Aキー）</b>を押してください。",
+            howto6: "設定の<b>「nを混ぜる（指示に従う）」</b>をオンにすると、1回のゲームの中で試行ごとに<b>指示</b>（「1バック」「2バック」など）が画面に出て、その数だけ前と比べるようになります。指示の数字は1からnのあいだでランダムに出るので、毎回ちがう数だけ前を思い出す必要があります。オフのときは、最初から最後までnで固定です。",
+            faqTitle: "よくある質問（Q&A）",
+            faqQ1: "Q1: トリプルnバックとデュアルnバックの違いは何ですか？",
+            faqA1: "デュアルnバックは2つの要素を同時に覚えるトレーニングですが、トリプルnバックは「位置・色・形」の3つを同時に記憶・比較します。設定の「比べる種類」からチェックを付け替えることで、1種類から4種類同時まで自由に調整できます。",
+            faqQ2: "Q2: スマホやタブレットでも無料で遊べますか？",
+            faqA2: "はい、完全無料・登録不要でiPhone・Android・PCのどのブラウザからでも利用できます。PCではキーボードのA・S・D・Fキーで、スマホでは画面のボタンタップで操作できます。",
+            faqQ3: "Q3: これまでの成績や設定はどこに保存されますか？",
+            faqA3: "通算正解率や履歴、スライダーの設定はすべてお使いのブラウザ内だけに保存されます。外部サーバーへのデータ送信や会員登録は一切ありません。",
+            faqQ4: "Q4: 毎日何分くらい練習すればいいですか？",
+            faqA4: "1日10分〜15分程度（数セッション）を目安に継続するのがおすすめです。負荷が高いトレーニングのため、長時間やりすぎるよりも、毎日少しずつ続ける方が集中力を維持しやすくなります。",
+            descIntro: "このページは、ワーキングメモリ（作業記憶）を鍛える脳トレ『nバック（Nバック）』のトレーニングです。位置・色・形・音声の中から比べる種類を選び、n個前と同じかどうかを答えます。デュアルnバックの次の段階であるトリプルnバックに、無料・登録不要で挑戦できます。",
+            guideH2: "トリプルNバック（Triple N-Back）とは？",
+            guideP1: "トリプルNバックは、脳の作業記憶である<strong>「ワーキングメモリ」</strong>を鍛えるための認知トレーニングです。通常のNバック課題（位置や色などの1〜2要素）とは異なり、<strong>「位置」「色」「形」の3つの情報</strong>を同時に記憶・更新しながら、N回前と同じかどうかを瞬時に判定します。このアプリでは、設定で「音声」を4つ目の種類として追加したり、ひらがなだけを比べる「ひらがなモード」も選べます。",
+            guideH3a: "基本的なやり方とルール",
+            guideLi1: "<strong>レベル（N）を選ぶ：</strong>最初は「1-Back」または「2-Back」から始めるのがおすすめです。",
+            guideLi2: "<strong>3つの要素を記憶する：</strong>画面のマス目の「位置」、表示される図形の「色」、図形の「形」の3つを同時に覚えます。",
+            guideLi3: "<strong>N回前と一致したらボタンを押す：</strong>現在の刺激が「N回前」と同じであれば、該当する判定ボタン（位置・色・形）を押します。複数の要素が同時に一致することもあります。",
+            guideH3b: "シングル・ダブルとの違い",
+            guideP2: "1つの要素だけを記憶する「シングルNバック」や、位置と色の2要素を扱う「デュアルNバック」に比べ、トリプルNバックは3つの異なる情報を並列処理する必要があります。そのため情報処理の負荷が高くなります。",
+            guideH3c: "スコアを伸ばす練習のコツ",
+            guideTi1: "<strong>まずはシングル・デュアル感覚で慣れる：</strong>いきなり3つすべてを完璧に追おうとせず、最初は「位置と色」を中心に意識し、慣れたら「形」を加えると定着しやすくなります。",
+            guideTi2: "<strong>声に出す・頭の中でリハーサルする：</strong>「右上・あか・まる」のように3つの要素を短い言葉（チャンク）にまとめて心の中で唱えると、記憶が保持しやすくなります。",
+            guideTi3: "<strong>無理に高いNを目指さない：</strong>正答率が80%以上安定してから次のレベル（N+1）へ進むのがおすすめです。",
+            ready: "準備ができました",
+            starting: "まもなく始まります",
+            stopped: "途中でやめました",
+            finished: "おつかれさまでした",
+            trialOf: "{i}回目",
+            statusFixed: "n = {n} ／ {mods} ／ 全{total}回",
+            statusMixed: "n混在（1〜{n}）／ {mods} ／ 全{total}回",
+            startSubFixed: "n = {n} ／ 全{total}回",
+            startSubMixed: "n混在（1〜{n}）／ 全{total}回",
+            startFixed: "{n}バックを開始（約{sec}秒）",
+            startMixed: "開始（1〜{n}バック混在・約{sec}秒）",
+            correct: "正解", missed: "見逃し", falseAlarm: "押し間違い",
+            warnKeepOne: "1つは選んだままにしてください。全部は外せません。",
+            warnSelectOne: "比べる種類を1つ以上選んでください。",
+            accWord: "正解率",
+            detailBtnAria: "{i}回目の詳細を見る",
+            todaySummary: "今日の正解回数 <b>{h}</b>回　・　間違いなし100%のブロック <b>{p}</b>回　・　今日の合計時間 <b>{d}</b>",
+            detailTitleDyn: "{i}回目の詳細",
+            nDescFixed: "n = {n}",
+            nDescMixed: "n混在（1〜{n}）",
+            metaGrid: "盤面{g}×{g}",
+            metaTrials: "{total}回表示",
+            metaTime: "所要時間 約{d}",
+            rowNameAcc: "{name}（正解率 {acc}%）",
+            needMore: "記録が{min}回以上になると、あなたの間違いの傾向の分析がここに出ます（今は{count}回です）。",
+            noMistakes: "これまで間違いが1回もありません。見逃しも押し間違いも0回です。",
+            missMore: "間違いは全部で{t}回。そのうち見逃しが{m}回、押し間違いが{f}回で、見逃しの方が多い傾向です（同じなのに押しそびれることが多いタイプです）。",
+            faMore: "間違いは全部で{t}回。そのうち押し間違いが{f}回、見逃しが{m}回で、押し間違いの方が多い傾向です（似ているものに反応してしまうことが多いタイプです）。",
+            evenMistakes: "間違いは全部で{t}回。見逃し{m}回と押し間違い{f}回が同じくらいで、偏りは小さいです。",
+            perTypeSub: "種類ごとの内訳（全{count}回分）",
+            perTypeNums: "見逃し <b>{m}</b>回（{mp}%）　押し間違い <b>{f}</b>回（{fp}%）",
+            weakest: "いちばん苦手なのは「{name}」で、正解率は{acc}%です。",
+            trendSub: "正解率の移り変わり",
+            trendBase: "最初の{s}回は{a}%、最近の{s}回は{b}%",
+            trendUp: "で、{d}ポイント上がっています。",
+            trendDown: "で、{d}ポイント下がっています。",
+            trendSame: "で、ほぼ変わっていません。",
+            trendEnd: "です。",
+            byNSub: "むずかしさ（n）ごとの正解率",
+            byNRow: "正解率 <b>{a}</b>%　（{c}回）",
+            perfectSub: "間違いなしのブロック",
+            perfectLine: "1回も間違えなかったブロックは{p}回で、全体の{pct}%です。",
+            subKana: "ひらがなだけを覚える、nバックです。",
+            subFour: "{names}の4つを同時に覚える、nバックです。",
+            subTriple: "{names}の3つを同時に覚える、トリプルnバックです。",
+            subDual: "{names}の2つを同時に覚える、ダブルnバックです。",
+            subSingle: "{names}だけを覚える、シングルnバックです。"
+          },
+          en: {
+            docTitle: "Triple & Dual N-Back Training — Free Browser Brain Training",
+            appTitle: "N-Back Training",
+            cornerLabel: "Accuracy",
+            cornerAria: "Latest accuracy",
+            hitsFmt: "{h} hits",
+            toTopFloat: "▲ Top",
+            toTopBtn: "▲ Back to top",
+            backToTop: "Back to top",
+            panelTraining: "Training",
+            panelSettings: "Settings",
+            panelResult: "Result",
+            panelRecord: "Records",
+            panelHowto: "How to play",
+            panelFaq: "FAQ",
+            boardLabel: "{s} by {s} grid",
+            kanaStageAria: "Hiragana display",
+            singleStageAria: "Shape display (single center cell)",
+            nBadgeAria: "How many back to compare",
+            settings: "Settings",
+            chevOpen: "▼ Open",
+            chevClose: "▲ Close",
+            mod_pos: "Position", mod_col: "Color", mod_shp: "Shape", mod_voice: "Sound", mod_kana: "Hiragana",
+            key_pos: "Key A", key_col: "Key S", key_shp: "Key D", key_voice: "Key F", key_kana: "Key A",
+            modLabel: "What to compare (choose at least one)",
+            modNote: "Only the selected types appear and are scored. Combine them freely — position only, or color and shape, for example. With Sound on, one kana from the Japanese syllabary is read aloud each time a shape appears.",
+            kanaModeLabel: "Hiragana mode",
+            kanaNote: "When on, the game becomes an n-back using hiragana characters only. While it is on, \"What to compare\" and \"Grid size\" are not used (position, color and shape do not appear).",
+            nLabel: "Difficulty (n)",
+            nNote: "Compare with {n} back",
+            mixLabel: "Mix n",
+            mixBtn: "Mix n (follow the number shown)",
+            mixNote: "When on, each trial shows a number and you compare that many trials back. The number is random between 1 and n. When off, n stays fixed from start to finish.",
+            gridLabel: "Grid size",
+            showLabel: "Display time",
+            gapLabel: "Gap",
+            trialsLabel: "Number of trials",
+            unitMs: "ms",
+            timesSuffix: "",
+            matchLabelFmt: "{name} matches",
+            settingsNote: "You can set the number of matches for each type. Among the scored trials, exactly that many will match n back, scattered at random each game. The maximum is \"trials − n\" (for example, 12 trials with n = 2 gives a maximum of 10). Changing the number of trials or n changes the maximum, and any value above it is lowered automatically. Sliders for types you have not selected are disabled.",
+            resetBtn: "Reset to defaults",
+            resetConfirm: "Reset settings?",
+            resetNote: "Resets the settings only, back to the starting state (n = 2, comparing position, color and shape, Mix n off, 3×3 grid, 12 trials, 3 matches each for position, color, shape, sound and hiragana, sound off). Your records are kept.",
+            analysisTitle: "Mistake patterns",
+            resultTitle: "Your result",
+            overallName: "Overall accuracy",
+            totOverallName: "Overall accuracy (all games)",
+            recordTitle: "Records",
+            storageNote: "Records and settings are saved only on this device. Nothing is sent to an external server, and they will not appear on another device or browser.",
+            historyEmpty: "No records yet. Play once and your overall accuracy and history will appear here.",
+            clearAllBtn: "Delete all records",
+            clearAllConfirm: "Delete everything?",
+            deleteThisBtn: "Delete this record",
+            deleteConfirm: "Really delete?",
+            backToListBtn: "Back to list",
+            detailTitleInit: "Record details",
+            closeDetailAria: "Close details",
+            stopBtn: "Stop",
+            howtoTitle: "How to play",
+            howto1: "Shapes appear one at a time on the grid. Compare each shape with the one <b>n steps back</b>, and press the button for any selected type that matches. If you select position only, you compare position only; if you select color and shape, you compare just those two. Several types can match at the same time. Only the selected types change: when position is not selected, there is no grid — one large cell is shown in the center and the position stays fixed. When color is not selected, the color is fixed to Red, and when shape is not selected, the shape is fixed to Circle.",
+            howto2: "The first n trials have nothing to compare with, so they are not scored. On a computer you can also answer with the keyboard: <b>A (position), S (color), D (shape), F (sound)</b> — only the selected types are active.",
+            howto3: "There are 6 colors — Red, Yellow, Green, Light Blue, Blue and Purple — and 6 shapes — Circle, Square, Triangle, Diamond, Star and Hexagon. The grid size can be set to 2×2, 3×3, 4×4 or 5×5 in the settings.",
+            howto4: "If you select <b>Sound</b> in the settings, one kana sound is read aloud at the same time as each shape appears. When you hear the same sound as n steps back, press the <b>Sound button (F key)</b>. Sound will play, so please watch the volume.",
+            howto5: "Turn on <b>Hiragana mode</b> in the settings to play an n-back with hiragana characters only, shown one at a time, large, in the center. Position, color and shape are not used. When the same character as n steps back appears, press the <b>Hiragana button (A key)</b>.",
+            howto6: "Turn on <b>Mix n (follow the number shown)</b> in the settings and each trial shows an instruction number (\"1-back\", \"2-back\" and so on); you compare that many trials back. The number is random between 1 and n, so you have to recall a different distance each time. When off, n stays fixed from start to finish.",
+            faqTitle: "FAQ",
+            faqQ1: "Q1: What is the difference between triple and dual n-back?",
+            faqA1: "Dual n-back asks you to remember two elements at once; triple n-back uses three — position, color and shape — remembered and compared at the same time. In the \"What to compare\" settings you can switch the checks on and off to train with anything from one to four types at once.",
+            faqQ2: "Q2: Can I play for free on a phone or tablet?",
+            faqA2: "Yes. It is completely free with no sign-up, and works in any browser on iPhone, Android or PC. On a PC you can use the A, S, D and F keys; on a phone, tap the on-screen buttons.",
+            faqQ3: "Q3: Where are my results and settings saved?",
+            faqA3: "Your overall accuracy, history and slider settings are all saved only inside your browser. No data is sent to an external server and no account is needed.",
+            faqQ4: "Q4: How many minutes a day should I practice?",
+            faqA4: "About 10 to 15 minutes a day (a few sessions) is a good target. This training is demanding, so short daily sessions are easier to keep up than long ones.",
+            descIntro: "This page is a brain-training game for working memory called N-Back. Choose what to compare — position, color, shape and sound — and answer whether each one matches n steps back. Try triple n-back, the next step up from dual n-back, free with no sign-up.",
+            guideH2: "What is Triple N-Back?",
+            guideP1: "Triple N-Back is a cognitive training exercise for <strong>working memory</strong> — the brain's short-term workspace. Unlike ordinary n-back tasks (one or two elements, such as position or color), it asks you to remember and update <strong>three pieces of information — position, color and shape</strong> at the same time, judging instantly whether each matches N steps back. In this app you can also add Sound as a fourth type in the settings, or choose Hiragana mode to compare hiragana only.",
+            guideH3a: "The basics and rules",
+            guideLi1: "<strong>Choose a level (N):</strong> Start with 1-back or 2-back.",
+            guideLi2: "<strong>Memorize three elements:</strong> the position on the grid, the color of the shape, and the shape itself — all at the same time.",
+            guideLi3: "<strong>Press the button when it matches N back:</strong> if the current stimulus matches the one N steps back, press the matching button (position, color or shape). Several elements can match at once.",
+            guideH3b: "How it differs from single and dual n-back",
+            guideP2: "Compared with single n-back (one element) or dual n-back (two elements, such as position and color), triple n-back requires processing three different streams of information in parallel, which makes it considerably more demanding.",
+            guideH3c: "Tips for improving your score",
+            guideTi1: "<strong>Get used to it like single or dual first:</strong> don't try to track all three perfectly at once. Focus on position and color first, then add shape once you are comfortable.",
+            guideTi2: "<strong>Say it or rehearse it in your head:</strong> grouping the three elements into a short phrase — 'top right, red, circle' — makes them easier to hold in memory.",
+            guideTi3: "<strong>Don't rush to a higher N:</strong> move up to the next level (N+1) once your accuracy is steady at 80% or above.",
+            ready: "Ready",
+            starting: "Starting soon…",
+            stopped: "Stopped",
+            finished: "Well done — finished!",
+            trialOf: "Trial {i}",
+            statusFixed: "n={n} · {mods} · {total}",
+            statusMixed: "Mixed 1–{n} · {mods} · {total}",
+            startSubFixed: "n={n} · {total}",
+            startSubMixed: "Mixed 1–{n} · {total}",
+            startFixed: "Start {n}-back (about {sec}s)",
+            startMixed: "Start (mixed 1–{n} back, about {sec}s)",
+            correct: "Correct", missed: "Missed", falseAlarm: "False alarms",
+            warnKeepOne: "Keep at least one type selected — you can't turn them all off.",
+            warnSelectOne: "Please select at least one type to compare.",
+            accWord: "Accuracy",
+            detailBtnAria: "View details for game {i}",
+            todaySummary: "Today: <b>{h}</b> correct · <b>{p}</b> perfect 100% blocks · <b>{d}</b> total time",
+            detailTitleDyn: "Game {i} details",
+            nDescFixed: "n = {n}",
+            nDescMixed: "Mixed n (1–{n})",
+            metaGrid: "Grid {g}×{g}",
+            metaTrials: "{total} trials",
+            metaTime: "Time: about {d}",
+            rowNameAcc: "{name} (accuracy {acc}%)",
+            needMore: "Once you have {min} or more games on record, an analysis of your mistake patterns will appear here (you have {count} so far).",
+            noMistakes: "No mistakes so far — zero misses and zero false alarms.",
+            missMore: "You have made {t} mistakes in total: {m} misses and {f} false alarms. You tend to miss more — often failing to press when it was a match.",
+            faMore: "You have made {t} mistakes in total: {f} false alarms and {m} misses. You tend to press wrongly more — often reacting to things that only look similar.",
+            evenMistakes: "{t} mistakes in total, split evenly between misses ({m}) and false alarms ({f}) — no strong tendency either way.",
+            perTypeSub: "Breakdown by type (all {count} games)",
+            perTypeNums: "Missed <b>{m}</b> ({mp}%) · False alarms <b>{f}</b> ({fp}%)",
+            weakest: "Your weakest type is {name}, at {acc}% accuracy.",
+            trendSub: "How your accuracy has changed",
+            trendBase: "First {s} games: {a}% · Latest {s} games: {b}%",
+            trendUp: " — up {d} points.",
+            trendDown: " — down {d} points.",
+            trendSame: " — about the same.",
+            trendEnd: ".",
+            byNSub: "Accuracy by difficulty (n)",
+            byNRow: "Accuracy <b>{a}</b>% ({c} games)",
+            perfectSub: "Flawless blocks",
+            perfectLine: "Blocks with no mistakes at all: {p}, which is {pct}% of all your games.",
+            subKana: "An n-back where you memorize hiragana only.",
+            subFour: "An n-back where you memorize four things at once: {names}.",
+            subTriple: "Triple n-back: memorize {names} at the same time.",
+            subDual: "Dual n-back: memorize {names} at the same time.",
+            subSingle: "Single n-back: memorize {names} only."
+          }
+        };
+        function t(key) {
+          var d = I18N[lang];
+          if (d && d[key] !== undefined) return d[key];
+          return I18N.ja[key] !== undefined ? I18N.ja[key] : key;
+        }
+        function tf(key, vars) {
+          var s = t(key);
+          Object.keys(vars || {}).forEach(function (k) {
+            s = s.split("{" + k + "}").join(String(vars[k]));
+          });
+          return s;
+        }
+        /* Idle status line state, so a language switch can redraw
+           it; and the last finished game's result, so the result
+           panel and corner badge can be redrawn in the new
+           language without touching the stored records. */
+        var lastStatusKey = "ready";
+        var lastResultStats = null;
+        var lastResultMods = null;
 
         /* ---------- on-device storage (localStorage) ----------
            Records and settings live only in this browser on this device.
@@ -1029,7 +1363,7 @@
           cells = [];
           boardEl.style.setProperty("--cols", size);
           boardEl.className = "board cols-" + size;
-          boardEl.setAttribute("aria-label", size + "かける" + size + "の盤面");
+          boardEl.setAttribute("aria-label", tf("boardLabel", { s: size }));
           var count = size * size;
           for (var i = 0; i < count; i++) {
             var d = document.createElement("div");
@@ -1056,7 +1390,7 @@
             if (stats[k]) hits += (stats[k].hit || 0);
           });
           if (cornerAcc) cornerAcc.textContent = (acc === null ? "–" : String(acc)) + "%";
-          if (cornerHits) cornerHits.textContent = "的中 " + hits + "回";
+          if (cornerHits) cornerHits.textContent = tf("hitsFmt", { h: hits });
           cornerResult.hidden = false;
         }
         var nBadge = document.getElementById("nBadge");
@@ -1074,7 +1408,7 @@
           var open = settingsBody.hidden;
           settingsBody.hidden = !open;
           btnSettings.setAttribute("aria-expanded", open ? "true" : "false");
-          settingsChev.textContent = open ? "▲ 閉じる" : "▼ 開く";
+          settingsChev.textContent = open ? t("chevClose") : t("chevOpen");
           if (open && typeof renderAnalysis === "function") { try { renderAnalysis(); } catch (e) {} }
         });
         var ansBtns = {
@@ -1130,11 +1464,11 @@
           if (singleStage) singleStage.hidden = !useSingle;
           if (kanaStage) kanaStage.hidden = !kanaMode;
           if (headerSub) {
-            if (kanaMode) headerSub.textContent = "ひらがなだけを覚える、nバックです。";
-            else if (active.length === 4) headerSub.textContent = modNames(active) + "の4つを同時に覚える、nバックです。";
-            else if (active.length === 3) headerSub.textContent = modNames(active) + "の3つを同時に覚える、トリプルnバックです。";
-            else if (active.length === 2) headerSub.textContent = modNames(active) + "の2つを同時に覚える、ダブルnバックです。";
-            else headerSub.textContent = modNames(active) + "だけを覚える、シングルnバックです。";
+            if (kanaMode) headerSub.textContent = t("subKana");
+            else if (active.length === 4) headerSub.textContent = tf("subFour", { names: modNames(active) });
+            else if (active.length === 3) headerSub.textContent = tf("subTriple", { names: modNames(active) });
+            else if (active.length === 2) headerSub.textContent = tf("subDual", { names: modNames(active) });
+            else headerSub.textContent = tf("subSingle", { names: modNames(active) });
           }
           if (typeof updateMatchEnabled === "function") { try { updateMatchEnabled(); } catch (e) {} }
           if (typeof renderRecord === "function") { try { renderRecord(); } catch (e) {} }
@@ -1143,7 +1477,7 @@
           b.addEventListener("click", function () {
             var k = b.getAttribute("data-mod-toggle");
             if (currentMods[k] && activeModKeys().length <= 1) {
-              if (modWarn) modWarn.textContent = "1つは選んだままにしてください。全部は外せません。";
+              if (modWarn) modWarn.textContent = t("warnKeepOne");
               return;
             }
             currentMods[k] = !currentMods[k];
@@ -1197,7 +1531,7 @@
             sliderVals[k].textContent = sliders[k].value;
           });
           document.querySelectorAll(".match-scale-max").forEach(function (el) {
-            el.textContent = max + "回";
+            el.textContent = max + t("timesSuffix");
           });
         }
         function updateMatchEnabled() {
@@ -1229,9 +1563,9 @@
           if (isNaN(gapMs)) gapMs = 0;
           var sec = Math.round((900 + trials * (showMs + gapMs)) / 1000);
           if (mixN) {
-            btnStart.textContent = "開始（1〜" + currentN + "バック混在・約" + sec + "秒）";
+            btnStart.textContent = tf("startMixed", { n: currentN, sec: sec });
           } else {
-            btnStart.textContent = currentN + "バックを開始（約" + sec + "秒）";
+            btnStart.textContent = tf("startFixed", { n: currentN, sec: sec });
           }
         }
         Object.keys(sliders).forEach(function (k) {
@@ -1265,7 +1599,7 @@
             currentN = parseInt(b.getAttribute("data-n"), 10);
             nBtns.forEach(function (x) { x.classList.toggle("selected", x === b); });
             var note = document.querySelector(".n-note");
-            if (note) note.textContent = "「" + currentN + "つ前」と比べます";
+            if (note) note.textContent = tf("nNote", { n: currentN });
             updateMatchLimits();
             updateStartLabel();
             saveStore();
@@ -1305,7 +1639,7 @@
             x.classList.toggle("selected", parseInt(x.getAttribute("data-n"), 10) === 2);
           });
           var nNoteEl = document.querySelector(".n-note");
-          if (nNoteEl) nNoteEl.textContent = "「2つ前」と比べます";
+          if (nNoteEl) nNoteEl.textContent = tf("nNote", { n: 2 });
           var defSliders = { show: 2500, gap: 500, trials: 12, matchPos: 3, matchCol: 3, matchShp: 3, matchVoice: 3, matchKana: 3 };
           Object.keys(defSliders).forEach(function (k) {
             sliders[k].value = defSliders[k];
@@ -1328,18 +1662,210 @@
           btnResetDefaults.addEventListener("click", function () {
             if (!btnResetDefaults.classList.contains("confirm")) {
               btnResetDefaults.classList.add("confirm");
-              btnResetDefaults.textContent = "本当に戻しますか？";
+              btnResetDefaults.textContent = t("resetConfirm");
               setTimeout(function () {
                 btnResetDefaults.classList.remove("confirm");
-                btnResetDefaults.textContent = "デフォルトに戻す";
+                btnResetDefaults.textContent = t("resetBtn");
               }, 3000);
               return;
             }
             resetDefaults();
             btnResetDefaults.classList.remove("confirm");
-            btnResetDefaults.textContent = "デフォルトに戻す";
+            btnResetDefaults.textContent = t("resetBtn");
           });
         }
+
+        /* ---------- apply language to the whole page ----------
+           Redraws every visible text in the current language.
+           Static texts are addressed by selector; dynamic areas
+           are simply re-rendered with the same data, so records
+           and settings are never changed by switching language —
+           only how they are labelled. */
+        function setBtnText(btn, text) {
+          if (!btn) return;
+          for (var i = 0; i < btn.childNodes.length; i++) {
+            var node = btn.childNodes[i];
+            if (node.nodeType === 3 && node.nodeValue.replace(/\s/g, "")) { node.nodeValue = text; return; }
+          }
+        }
+        function applyLanguage() {
+          function setT(sel, key) { var e = document.querySelector(sel); if (e) e.textContent = t(key); }
+          function setH(sel, key) { var e = document.querySelector(sel); if (e) e.innerHTML = t(key); }
+          function setLabelText(forId, text) { var l = document.querySelector('label[for="' + forId + '"]'); if (l) l.textContent = text; }
+          function rowNote(labelId, key) {
+            var l = document.getElementById(labelId);
+            if (l && l.parentElement) {
+              var n = l.parentElement.querySelector(".mod-note");
+              if (n) n.textContent = t(key);
+            }
+          }
+          var modalOpen = (typeof detailModal !== "undefined") && detailModal && !detailModal.hidden
+            && (typeof detailIdx === "number") && detailIdx >= 0;
+
+          document.documentElement.lang = lang === "en" ? "en" : "ja";
+          document.title = t("docTitle");
+          var btnJa = document.getElementById("langBtnJa");
+          var btnEn = document.getElementById("langBtnEn");
+          if (btnJa) { btnJa.classList.toggle("selected", lang === "ja"); btnJa.setAttribute("aria-pressed", lang === "ja" ? "true" : "false"); }
+          if (btnEn) { btnEn.classList.toggle("selected", lang === "en"); btnEn.setAttribute("aria-pressed", lang === "en" ? "true" : "false"); }
+
+          MODS.forEach(function (m) { m.name = t("mod_" + m.key); });
+          COLOR_NAMES = lang === "en"
+            ? ["Red", "Yellow", "Green", "Light Blue", "Blue", "Purple"]
+            : ["あか", "きいろ", "みどり", "みずいろ", "あお", "むらさき"];
+          SHAPE_NAMES = lang === "en"
+            ? ["Circle", "Square", "Triangle", "Diamond", "Star", "Hexagon"]
+            : ["まる", "しかく", "さんかく", "ひしがた", "ほし", "ろっかく"];
+
+          /* header, corner badge, back-to-top */
+          setT("header.top h1", "appTitle");
+          setT(".corner-result-label", "cornerLabel");
+          if (cornerResult) cornerResult.setAttribute("aria-label", t("cornerAria"));
+          var toTopFloatEl = document.getElementById("toTopFloat");
+          if (toTopFloatEl) { toTopFloatEl.textContent = t("toTopFloat"); toTopFloatEl.setAttribute("aria-label", t("backToTop")); }
+          var btnToTopEl = document.getElementById("btnToTop");
+          if (btnToTopEl) btnToTopEl.textContent = t("toTopBtn");
+
+          /* panel aria labels */
+          var gamePanel = document.querySelector(".layout > section.panel");
+          if (gamePanel) gamePanel.setAttribute("aria-label", t("panelTraining"));
+          var sidePanels = document.querySelectorAll(".col-side > section.panel");
+          var sideKeys = ["panelSettings", "panelResult", "panelRecord", "panelHowto", "panelFaq"];
+          sidePanels.forEach(function (p, i) { if (sideKeys[i]) p.setAttribute("aria-label", t(sideKeys[i])); });
+          if (sidePanels[2]) {
+            var rh = sidePanels[2].querySelector("h2");
+            if (rh) rh.textContent = t("recordTitle");
+          }
+
+          /* game panel */
+          if (nBadge) nBadge.setAttribute("aria-label", t("nBadgeAria"));
+          if (kanaStage) kanaStage.setAttribute("aria-label", t("kanaStageAria"));
+          if (singleStage) singleStage.setAttribute("aria-label", t("singleStageAria"));
+          if (boardEl) boardEl.setAttribute("aria-label", tf("boardLabel", { s: currentGrid }));
+          MODS.forEach(function (m) {
+            var b = ansBtns[m.key];
+            if (!b) return;
+            var nm = b.querySelector(".ans-name");
+            if (nm) nm.textContent = m.name;
+            var ky = b.querySelector(".ans-key");
+            if (ky) ky.textContent = t("key_" + m.key);
+          });
+          setT("#btnStop", "stopBtn");
+
+          /* settings panel */
+          setT("#btnSettings > span:not(.chev)", "settings");
+          if (settingsChev) settingsChev.textContent = settingsBody.hidden ? t("chevOpen") : t("chevClose");
+          setT("#modLabel", "modLabel");
+          setT("#modsRow .mod-note", "modNote");
+          modToggleBtns.forEach(function (b) { setBtnText(b, t("mod_" + b.getAttribute("data-mod-toggle"))); });
+          setT("#kanaLabel", "kanaModeLabel");
+          setBtnText(btnKanaMode, t("mod_kana"));
+          rowNote("kanaLabel", "kanaNote");
+          setT("#nLabel", "nLabel");
+          var nNoteNow = document.querySelector(".n-note");
+          if (nNoteNow) nNoteNow.textContent = tf("nNote", { n: currentN });
+          setT("#mixLabel", "mixLabel");
+          setBtnText(btnMixMode, t("mixBtn"));
+          rowNote("mixLabel", "mixNote");
+          setLabelText("rngGrid", t("gridLabel"));
+          setLabelText("rngShow", t("showLabel"));
+          setLabelText("rngGap", t("gapLabel"));
+          setLabelText("rngTrials", t("trialsLabel"));
+          setLabelText("rngMatchPos", tf("matchLabelFmt", { name: t("mod_pos") }));
+          setLabelText("rngMatchCol", tf("matchLabelFmt", { name: t("mod_col") }));
+          setLabelText("rngMatchShp", tf("matchLabelFmt", { name: t("mod_shp") }));
+          setLabelText("rngMatchVoice", tf("matchLabelFmt", { name: t("mod_voice") }));
+          setLabelText("rngMatchKana", tf("matchLabelFmt", { name: t("mod_kana") }));
+          var unitEls = document.querySelectorAll(".slider-val .unit");
+          var unitKeys = ["unitMs", "unitMs", "timesSuffix", "timesSuffix", "timesSuffix", "timesSuffix", "timesSuffix", "timesSuffix"];
+          unitEls.forEach(function (u, i) { if (unitKeys[i]) u.textContent = t(unitKeys[i]); });
+          var trialsBlock = sliders.trials.closest(".slider-block");
+          if (trialsBlock) {
+            var ts = trialsBlock.querySelectorAll(".slider-scale span");
+            if (ts[0]) ts[0].textContent = "10" + t("timesSuffix");
+            if (ts[1]) ts[1].textContent = "60" + t("timesSuffix");
+          }
+          ["matchPos", "matchCol", "matchShp", "matchVoice", "matchKana"].forEach(function (k) {
+            var blk = sliders[k].closest(".slider-block");
+            if (blk) {
+              var f = blk.querySelector(".slider-scale span");
+              if (f) f.textContent = "1" + t("timesSuffix");
+            }
+          });
+          var noteEls = document.querySelectorAll(".settings-note");
+          if (noteEls[0]) noteEls[0].textContent = t("settingsNote");
+          if (noteEls[1]) noteEls[1].textContent = t("resetNote");
+          if (btnResetDefaults && !btnResetDefaults.classList.contains("confirm")) btnResetDefaults.textContent = t("resetBtn");
+          setT(".analysis-title", "analysisTitle");
+
+          /* result & record panels */
+          setT("#resultPanel h2", "resultTitle");
+          setT("#resultPanel .acc-box.overall .acc-name", "overallName");
+          setT("#totGrid .acc-box.overall .acc-name", "totOverallName");
+          document.querySelectorAll("[data-res-mod] .acc-name, [data-tot-mod] .acc-name").forEach(function (e) {
+            var p = e.parentElement;
+            var k = p ? (p.getAttribute("data-res-mod") || p.getAttribute("data-tot-mod")) : null;
+            if (k) e.textContent = t("mod_" + k);
+          });
+          setT(".storage-note", "storageNote");
+          var he = document.getElementById("historyEmpty");
+          if (he) he.textContent = t("historyEmpty");
+          var clearAllEl = document.getElementById("btnClearAll");
+          if (clearAllEl && !clearAllEl.classList.contains("confirm")) clearAllEl.textContent = t("clearAllBtn");
+
+          /* how to play, FAQ, description, guide */
+          setT(".howto h2", "howtoTitle");
+          var howtoPs = document.querySelectorAll(".howto p");
+          ["howto1", "howto2", "howto3", "howto4", "howto5", "howto6"].forEach(function (k, i) {
+            if (howtoPs[i]) howtoPs[i].innerHTML = t(k);
+          });
+          setT(".faq h2", "faqTitle");
+          var faqQs = document.querySelectorAll(".faq summary");
+          var faqAs = document.querySelectorAll(".faq details p");
+          ["faqQ1", "faqQ2", "faqQ3", "faqQ4"].forEach(function (k, i) { if (faqQs[i]) faqQs[i].textContent = t(k); });
+          ["faqA1", "faqA2", "faqA3", "faqA4"].forEach(function (k, i) { if (faqAs[i]) faqAs[i].textContent = t(k); });
+          setT(".desc-intro", "descIntro");
+          setT(".guide-section h2", "guideH2");
+          var guidePs = document.querySelectorAll(".guide-section > p");
+          if (guidePs[0]) guidePs[0].innerHTML = t("guideP1");
+          if (guidePs[1]) guidePs[1].textContent = t("guideP2");
+          var guideHs = document.querySelectorAll(".guide-section h3");
+          ["guideH3a", "guideH3b", "guideH3c"].forEach(function (k, i) { if (guideHs[i]) guideHs[i].textContent = t(k); });
+          var guideOls = document.querySelectorAll(".guide-section ol li");
+          ["guideLi1", "guideLi2", "guideLi3"].forEach(function (k, i) { if (guideOls[i]) guideOls[i].innerHTML = t(k); });
+          var guideUls = document.querySelectorAll(".guide-section ul li");
+          ["guideTi1", "guideTi2", "guideTi3"].forEach(function (k, i) { if (guideUls[i]) guideUls[i].innerHTML = t(k); });
+
+          /* per-game detail modal */
+          if (!modalOpen) setT("#detailTitle", "detailTitleInit");
+          setT(".detail-overall .do-name", "overallName");
+          setT("#btnDetailBack", "backToListBtn");
+          var bc = document.getElementById("btnDetailClose");
+          if (bc) bc.setAttribute("aria-label", t("closeDetailAria"));
+          if (typeof resetDetailDelete === "function") { try { resetDetailDelete(); } catch (e) {} }
+
+          /* dynamic areas: re-render labels from the same state */
+          updateMatchLimits();
+          updateStartLabel();
+          applyModsUI();
+          if (!playing) statusMain.textContent = t(lastStatusKey);
+          var rp = document.getElementById("resultPanel");
+          if (lastResultStats && rp && !rp.hidden) {
+            renderResults(lastResultStats, lastResultMods);
+            if (cornerResult && !cornerResult.hidden) showCornerResult(lastResultStats, lastResultMods);
+          }
+          if (modalOpen) openDetail(detailIdx);
+        }
+        function setLang(next) {
+          if (next !== "en" && next !== "ja") return;
+          lang = next;
+          try { window.localStorage.setItem(LANG_KEY, lang); } catch (e) { /* keep the choice in memory only */ }
+          applyLanguage();
+        }
+        var langBtnJaEl = document.getElementById("langBtnJa");
+        var langBtnEnEl = document.getElementById("langBtnEn");
+        if (langBtnJaEl) langBtnJaEl.addEventListener("click", function () { setLang("ja"); });
+        if (langBtnEnEl) langBtnEnEl.addEventListener("click", function () { setLang("en"); });
 
         /* restore saved settings, if any */
         if (saved && saved.settings) {
@@ -1367,7 +1893,7 @@
               x.classList.toggle("selected", parseInt(x.getAttribute("data-n"), 10) === currentN);
             });
             var note2 = document.querySelector(".n-note");
-            if (note2) note2.textContent = "「" + currentN + "つ前」と比べます";
+            if (note2) note2.textContent = tf("nNote", { n: currentN });
           }
           if (st.grid === 2 || st.grid === 3 || st.grid === 4 || st.grid === 5) {
             currentGrid = st.grid;
@@ -1387,6 +1913,7 @@
              field; they read as off, which is the default. */
           if (st.mixN === true) mixN = true;
         }
+        applyLanguage();
         updateMatchLimits();
         applyModsUI();
         applyMixUI();
@@ -1612,7 +2139,7 @@
           if (gameMods(g).indexOf("voice") >= 0) {
             speakVoice(g.seqs.voice.seq[i]);
           }
-          statusMain.textContent = (i + 1) + "回目";
+          statusMain.textContent = tf("trialOf", { i: i + 1 });
           if (g.mixed && g.backs) {
             /* The instruction badge stays up for the whole trial —
                showTrial runs at the start of the trial and nothing
@@ -1620,10 +2147,10 @@
                visible until the next trial replaces it. */
             nBadge.hidden = false;
             nBadgeNum.textContent = String(g.backs[i]);
-            statusSub.textContent = "n混在（1〜" + g.n + "）／ " + modNames(gameMods(g)) + " ／ 全" + g.total + "回";
+            statusSub.textContent = tf("statusMixed", { n: g.n, mods: modNames(gameMods(g)), total: g.total });
           } else {
             nBadge.hidden = true;
-            statusSub.textContent = "n = " + g.n + " ／ " + modNames(gameMods(g)) + " ／ 全" + g.total + "回";
+            statusSub.textContent = tf("statusFixed", { n: g.n, mods: modNames(gameMods(g)), total: g.total });
           }
           progressFill.style.width = ((i + 1) / g.total * 100) + "%";
         }
@@ -1633,7 +2160,7 @@
           showTrial();
           later(function () {
             clearBoard(); // hide stimulus; answers still accepted during the gap
-            statusMain.textContent = (g.idx + 1) + "回目";
+            statusMain.textContent = tf("trialOf", { i: g.idx + 1 });
             later(function () {
               evaluateCurrent();
               g.idx++;
@@ -1646,7 +2173,7 @@
         function startGame() {
           var active = kanaMode ? ["kana"] : activeModKeys();
           if (!active.length) {
-            if (modWarn) modWarn.textContent = "比べる種類を1つ以上選んでください。";
+            if (modWarn) modWarn.textContent = t("warnSelectOne");
             var sb = document.getElementById("settingsBody");
             if (sb && sb.hidden) btnSettings.click();
             return;
@@ -1700,10 +2227,10 @@
           btnStart.hidden = true;
           btnStop.hidden = false;
           setAnswersEnabled(true);
-          statusMain.textContent = "まもなく始まります";
+          statusMain.textContent = t("starting");
           statusSub.textContent = mixN
-            ? "n混在（1〜" + currentN + "）／ 全" + total + "回"
-            : "n = " + currentN + " ／ 全" + total + "回";
+            ? tf("startSubMixed", { n: currentN, total: total })
+            : tf("startSubFixed", { n: currentN, total: total });
           progressFill.style.width = "0%";
           later(runTrial, 900);
         }
@@ -1725,7 +2252,8 @@
         function stopGame() {
           endPlay();
           hideCornerResult();
-          statusMain.textContent = "途中でやめました";
+          lastStatusKey = "stopped";
+          statusMain.textContent = t("stopped");
           statusSub.textContent = "";
           progressFill.style.width = "0%";
         }
@@ -1792,7 +2320,8 @@
         function finishGame() {
           var finished = game;
           endPlay();
-          statusMain.textContent = "おつかれさまでした";
+          lastStatusKey = "finished";
+          statusMain.textContent = t("finished");
           statusSub.textContent = "";
           progressFill.style.width = "100%";
 
@@ -1803,6 +2332,8 @@
              back to the saved settings' timing (see gameDurationMs). */
           sessionGames.push({ n: finished.n, mixed: !!finished.mixed, grid: finished.grid, mods: gameMods(finished), total: finished.total, stats: finished.stats, at: new Date(), showMs: finished.showMs, gapMs: finished.gapMs });
           saveStore();
+          lastResultStats = finished.stats;
+          lastResultMods = gameMods(finished);
           renderResults(finished.stats, gameMods(finished));
           showCornerResult(finished.stats, gameMods(finished));
           renderRecord();
@@ -1829,7 +2360,7 @@
             row.innerHTML = '<span class="d-name"></span><span class="d-nums"></span>';
             row.querySelector(".d-name").textContent = m.name;
             row.querySelector(".d-nums").innerHTML =
-              "正解 <b>" + st.hit + "</b>　見逃し <b>" + st.miss + "</b>　押し間違い <b>" + st.fa + "</b>";
+              t("correct") + " <b>" + st.hit + "</b>　" + t("missed") + " <b>" + st.miss + "</b>　" + t("falseAlarm") + " <b>" + st.fa + "</b>";
             wrap.appendChild(row);
           });
           document.getElementById("resultPanel").hidden = false;
@@ -1868,7 +2399,7 @@
           if (count < ANALYSIS_MIN) {
             var p0 = document.createElement("p");
             p0.className = "empty-note";
-            p0.textContent = "記録が" + ANALYSIS_MIN + "回以上になると、あなたの間違いの傾向の分析がここに出ます（今は" + count + "回です）。";
+            p0.textContent = tf("needMore", { min: ANALYSIS_MIN, count: count });
             el.appendChild(p0);
             return;
           }
@@ -1881,19 +2412,19 @@
           var lead = document.createElement("p");
           lead.className = "analysis-lead";
           if (totMiss === 0 && totFa === 0) {
-            lead.textContent = "これまで間違いが1回もありません。見逃しも押し間違いも0回です。";
+            lead.textContent = t("noMistakes");
           } else if (totMiss > totFa) {
-            lead.textContent = "間違いは全部で" + (totMiss + totFa) + "回。そのうち見逃しが" + totMiss + "回、押し間違いが" + totFa + "回で、見逃しの方が多い傾向です（同じなのに押しそびれることが多いタイプです）。";
+            lead.textContent = tf("missMore", { t: totMiss + totFa, m: totMiss, f: totFa });
           } else if (totFa > totMiss) {
-            lead.textContent = "間違いは全部で" + (totMiss + totFa) + "回。そのうち押し間違いが" + totFa + "回、見逃しが" + totMiss + "回で、押し間違いの方が多い傾向です（似ているものに反応してしまうことが多いタイプです）。";
+            lead.textContent = tf("faMore", { t: totMiss + totFa, m: totMiss, f: totFa });
           } else {
-            lead.textContent = "間違いは全部で" + (totMiss + totFa) + "回。見逃し" + totMiss + "回と押し間違い" + totFa + "回が同じくらいで、偏りは小さいです。";
+            lead.textContent = tf("evenMistakes", { t: totMiss + totFa, m: totMiss, f: totFa });
           }
           el.appendChild(lead);
 
           var sub1 = document.createElement("p");
           sub1.className = "analysis-sub";
-          sub1.textContent = "種類ごとの内訳（全" + count + "回分）";
+          sub1.textContent = tf("perTypeSub", { count: count });
           el.appendChild(sub1);
           var list1 = document.createElement("div");
           list1.className = "detail-list";
@@ -1907,35 +2438,35 @@
               weakest = { name: m.name, acc: acc };
             }
             list1.appendChild(analysisRow(
-              m.name + "（正解率 " + fmt(acc) + "%）",
-              "見逃し <b>" + st.miss + "</b>回（" + fmt(pctOf(st.miss, judged)) + "%）　押し間違い <b>" + st.fa + "</b>回（" + fmt(pctOf(st.fa, judged)) + "%）"
+              tf("rowNameAcc", { name: m.name, acc: fmt(acc) }),
+              tf("perTypeNums", { m: st.miss, mp: fmt(pctOf(st.miss, judged)), f: st.fa, fp: fmt(pctOf(st.fa, judged)) })
             ));
           });
           el.appendChild(list1);
           if (weakest) {
             var pw = document.createElement("p");
             pw.className = "analysis-lead";
-            pw.textContent = "いちばん苦手なのは「" + weakest.name + "」で、正解率は" + weakest.acc + "%です。";
+            pw.textContent = tf("weakest", { name: weakest.name, acc: weakest.acc });
             el.appendChild(pw);
           }
 
           var sub2 = document.createElement("p");
           sub2.className = "analysis-sub";
-          sub2.textContent = "正解率の移り変わり";
+          sub2.textContent = t("trendSub");
           el.appendChild(sub2);
           var span = Math.min(ANALYSIS_SPAN, Math.floor(count / 2));
           var firstAcc = overallAcc(combinedStats(sessionGames.slice(0, span)));
           var lastAcc = overallAcc(combinedStats(sessionGames.slice(count - span)));
           var trend = document.createElement("p");
           trend.className = "analysis-lead";
-          var trendText = "最初の" + span + "回は" + fmt(firstAcc) + "%、最近の" + span + "回は" + fmt(lastAcc) + "%";
+          var trendText = tf("trendBase", { s: span, a: fmt(firstAcc), b: fmt(lastAcc) });
           if (firstAcc !== null && lastAcc !== null) {
             var diff = lastAcc - firstAcc;
-            if (diff >= 3) trendText += "で、" + diff + "ポイント上がっています。";
-            else if (diff <= -3) trendText += "で、" + (-diff) + "ポイント下がっています。";
-            else trendText += "で、ほぼ変わっていません。";
+            if (diff >= 3) trendText += tf("trendUp", { d: diff });
+            else if (diff <= -3) trendText += tf("trendDown", { d: -diff });
+            else trendText += t("trendSame");
           } else {
-            trendText += "です。";
+            trendText += t("trendEnd");
           }
           trend.textContent = trendText;
           el.appendChild(trend);
@@ -1946,7 +2477,7 @@
             if (!groups[key]) {
               groups[key] = {
                 n: g.n, mixed: !!g.mixed,
-                label: g.mixed ? ("n混在（1〜" + g.n + "）") : ("n = " + g.n),
+                label: g.mixed ? tf("nDescMixed", { n: g.n }) : tf("nDescFixed", { n: g.n }),
                 games: []
               };
             }
@@ -1958,14 +2489,14 @@
           if (groupList.length) {
             var sub3 = document.createElement("p");
             sub3.className = "analysis-sub";
-            sub3.textContent = "むずかしさ（n）ごとの正解率";
+            sub3.textContent = t("byNSub");
             el.appendChild(sub3);
             var list3 = document.createElement("div");
             list3.className = "detail-list";
             groupList.forEach(function (gr) {
               list3.appendChild(analysisRow(
                 gr.label,
-                "正解率 <b>" + fmt(overallAcc(combinedStats(gr.games))) + "</b>%　（" + gr.games.length + "回）"
+                tf("byNRow", { a: fmt(overallAcc(combinedStats(gr.games))), c: gr.games.length })
               ));
             });
             el.appendChild(list3);
@@ -1973,12 +2504,12 @@
 
           var sub4 = document.createElement("p");
           sub4.className = "analysis-sub";
-          sub4.textContent = "間違いなしのブロック";
+          sub4.textContent = t("perfectSub");
           el.appendChild(sub4);
           var perfect = sessionGames.filter(isPerfectGame).length;
           var pp = document.createElement("p");
           pp.className = "analysis-lead";
-          pp.textContent = "1回も間違えなかったブロックは" + perfect + "回で、全体の" + fmt(pctOf(perfect, count)) + "%です。";
+          pp.textContent = tf("perfectLine", { p: perfect, pct: fmt(pctOf(perfect, count)) });
           el.appendChild(pp);
         }
 
@@ -2012,13 +2543,17 @@
             var dd = g.at.getDate();
             var hh = ("0" + g.at.getHours()).slice(-2);
             var mm = ("0" + g.at.getMinutes()).slice(-2);
-            left.innerHTML = '<span class="h-when">' + mo + "月" + dd + "日 " + hh + ":" + mm + '</span>　正解率 <b>' + fmt(overallAccForGame(g)) + "%</b>";
+            var when = lang === "en"
+              ? (MONTHS_EN[mo - 1] + " " + dd + ", " + hh + ":" + mm)
+              : (mo + "月" + dd + "日 " + hh + ":" + mm);
+            var hSep = lang === "en" ? " · " : "　";
+            left.innerHTML = '<span class="h-when">' + when + '</span>' + hSep + t("accWord") + ' <b>' + fmt(overallAccForGame(g)) + "%</b>";
             var right = document.createElement("span");
             right.className = "h-right";
             var det = document.createElement("button");
             det.type = "button";
             det.className = "h-detail-btn";
-            det.setAttribute("aria-label", (realIdx + 1) + "回目の詳細を見る");
+            det.setAttribute("aria-label", tf("detailBtnAria", { i: realIdx + 1 }));
             det.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>';
             det.addEventListener("click", function () { openDetail(realIdx); });
             right.appendChild(det);
@@ -2053,7 +2588,7 @@
               var todayPerfect = todayGames.filter(isPerfectGame).length;
               var todayMs = 0;
               todayGames.forEach(function (g) { todayMs += gameDurationMs(g); });
-              sumEl.innerHTML = "今日の正解回数 <b>" + todayHits + "</b>回　・　間違いなし100%のブロック <b>" + todayPerfect + "</b>回　・　今日の合計時間 <b>" + fmtDuration(todayMs) + "</b>";
+              sumEl.innerHTML = tf("todaySummary", { h: todayHits, p: todayPerfect, d: fmtDuration(todayMs) });
               sumEl.hidden = false;
             } else {
               sumEl.hidden = true;
@@ -2079,14 +2614,14 @@
             var h = Math.floor(sec / 3600);
             var m = Math.round((sec % 3600) / 60);
             if (m === 60) { h += 1; m = 0; }
-            return h + "時間" + (m ? m + "分" : "");
+            return lang === "en" ? (h + "h" + (m ? " " + m + "m" : "")) : (h + "時間" + (m ? m + "分" : ""));
           }
           if (sec >= 60) {
             var mm2 = Math.floor(sec / 60);
             var ss = sec % 60;
-            return mm2 + "分" + (ss ? ss + "秒" : "");
+            return lang === "en" ? (mm2 + "m" + (ss ? " " + ss + "s" : "")) : (mm2 + "分" + (ss ? ss + "秒" : ""));
           }
-          return sec + "秒";
+          return lang === "en" ? (sec + "s") : (sec + "秒");
         }
 
         var detailModal = document.getElementById("detailModal");
@@ -2095,7 +2630,7 @@
         function resetDetailDelete() {
           if (!btnDetailDelete) return;
           btnDetailDelete.classList.remove("confirm");
-          btnDetailDelete.textContent = "この記録を消す";
+          btnDetailDelete.textContent = t("deleteThisBtn");
         }
         function openDetail(idx) {
           var g = sessionGames[idx];
@@ -2106,12 +2641,15 @@
           var dd = g.at.getDate();
           var hh = ("0" + g.at.getHours()).slice(-2);
           var mm = ("0" + g.at.getMinutes()).slice(-2);
-          document.getElementById("detailTitle").textContent = (idx + 1) + "回目の詳細";
-          var nDesc = g.mixed ? ("n混在（1〜" + g.n + "）") : ("n = " + g.n);
-          var meta = mo + "月" + dd + "日 " + hh + ":" + mm + " ／ " + nDesc + " ／ " + modNames(gMods);
+          document.getElementById("detailTitle").textContent = tf("detailTitleDyn", { i: idx + 1 });
+          var nDesc = g.mixed ? tf("nDescMixed", { n: g.n }) : tf("nDescFixed", { n: g.n });
+          var dWhen = lang === "en"
+            ? (MONTHS_EN[mo - 1] + " " + dd + ", " + hh + ":" + mm)
+            : (mo + "月" + dd + "日 " + hh + ":" + mm);
+          var meta = dWhen + " ／ " + nDesc + " ／ " + modNames(gMods);
           var gGrid = (g.grid === 2 || g.grid === 3 || g.grid === 4 || g.grid === 5) ? g.grid : 4;
-          if (gMods.indexOf("kana") < 0) meta += " ／ 盤面" + gGrid + "×" + gGrid;
-          meta += " ／ " + g.total + "回表示 ／ 所要時間 約" + fmtDuration(gameDurationMs(g));
+          if (gMods.indexOf("kana") < 0) meta += " ／ " + tf("metaGrid", { g: gGrid });
+          meta += " ／ " + tf("metaTrials", { total: g.total }) + " ／ " + tf("metaTime", { d: fmtDuration(gameDurationMs(g)) });
           document.getElementById("detailMeta").textContent = meta;
           document.getElementById("detailAcc").textContent = fmt(overallAccForGame(g));
           var rows = document.getElementById("detailRows");
@@ -2123,9 +2661,9 @@
             var row = document.createElement("div");
             row.className = "detail-row";
             row.innerHTML = '<span class="d-name"></span><span class="d-nums"></span>';
-            row.querySelector(".d-name").textContent = m.name + "（正解率 " + fmt(accOf(st)) + "%）";
+            row.querySelector(".d-name").textContent = tf("rowNameAcc", { name: m.name, acc: fmt(accOf(st)) });
             row.querySelector(".d-nums").innerHTML =
-              "正解 <b>" + st.hit + "</b>　見逃し <b>" + st.miss + "</b>　押し間違い <b>" + st.fa + "</b>";
+              t("correct") + " <b>" + st.hit + "</b>　" + t("missed") + " <b>" + st.miss + "</b>　" + t("falseAlarm") + " <b>" + st.fa + "</b>";
             rows.appendChild(row);
           });
           resetDetailDelete();
@@ -2148,7 +2686,7 @@
             if (detailIdx < 0 || !sessionGames[detailIdx]) { closeDetail(); return; }
             if (!btnDetailDelete.classList.contains("confirm")) {
               btnDetailDelete.classList.add("confirm");
-              btnDetailDelete.textContent = "本当に消しますか？";
+              btnDetailDelete.textContent = t("deleteConfirm");
               setTimeout(resetDetailDelete, 3000);
               return;
             }
@@ -2163,17 +2701,17 @@
         btnClearAll.addEventListener("click", function () {
           if (!btnClearAll.classList.contains("confirm")) {
             btnClearAll.classList.add("confirm");
-            btnClearAll.textContent = "本当にすべて消しますか？";
+            btnClearAll.textContent = t("clearAllConfirm");
             setTimeout(function () {
               btnClearAll.classList.remove("confirm");
-              btnClearAll.textContent = "記録をすべて消す";
+              btnClearAll.textContent = t("clearAllBtn");
             }, 3000);
             return;
           }
           sessionGames = [];
           saveStore();
           btnClearAll.classList.remove("confirm");
-          btnClearAll.textContent = "記録をすべて消す";
+          btnClearAll.textContent = t("clearAllBtn");
           renderRecord();
         });
 
