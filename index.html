@@ -1105,6 +1105,16 @@
             byNRow: "正解率 <b>{a}</b>%　（{c}回）",
             perfectSub: "間違いなしのブロック",
             perfectLine: "1回も間違えなかったブロックは{p}回で、全体の{pct}%です。",
+            posSub: "間違える位置の傾向",
+            posNeedMore: "あと{rest}回で出ます（今{count}回）",
+            posEarly: "序盤",
+            posMid: "中盤",
+            posLate: "終盤",
+            posRate: "間違い率 <b>{r}</b>%",
+            posAdviceEarly: "序盤に間違いが多いです。最初の数回は覚える材料をためる時間です。焦らず、まず並びを頭に入れましょう。",
+            posAdviceMid: "中盤に間違いが多いです。覚える量が増える所です。直前のものだけに集中を絞ると楽になります。",
+            posAdviceLate: "終盤に間違いが多いです。疲れが出やすい所です。後半は一度深呼吸して、最新のものに集中しましょう。",
+            posAdviceEven: "位置による偏りは小さいです。全体を通して安定しています。",
             subKana: "ひらがなだけを覚える、nバックです。",
             subFour: "{names}の4つを同時に覚える、nバックです。",
             subTriple: "{names}の3つを同時に覚える、トリプルnバックです。",
@@ -1241,6 +1251,16 @@
             byNRow: "Accuracy <b>{a}</b>% ({c} games)",
             perfectSub: "Flawless blocks",
             perfectLine: "Blocks with no mistakes at all: {p}, which is {pct}% of all your games.",
+            posSub: "When mistakes happen",
+            posNeedMore: "Available after {rest} more games ({count} so far)",
+            posEarly: "Early",
+            posMid: "Middle",
+            posLate: "Late",
+            posRate: "Mistake rate <b>{r}</b>%",
+            posAdviceEarly: "You make the most mistakes early on. The first few trials are for building up what you need to remember — don't rush; get the sequence into your head first.",
+            posAdviceMid: "You make the most mistakes in the middle, where the amount to remember grows. It gets easier if you narrow your focus to just the most recent items.",
+            posAdviceLate: "You make the most mistakes near the end, where tiredness sets in. In the second half, take a deep breath and focus on the newest items.",
+            posAdviceEven: "There is little difference by position — you stay steady throughout.",
             subKana: "An n-back where you memorize hiragana only.",
             subFour: "An n-back where you memorize four things at once: {names}.",
             subTriple: "Triple n-back: memorize {names} at the same time.",
@@ -1310,7 +1330,7 @@
                 match: sliders.matchPos.value
               },
               games: sessionGames.map(function (g) {
-                return { n: g.n, mixed: !!g.mixed, grid: g.grid, mods: gameMods(g), total: g.total, at: g.at.getTime(), stats: g.stats };
+                return { n: g.n, mixed: !!g.mixed, grid: g.grid, mods: gameMods(g), total: g.total, at: g.at.getTime(), stats: g.stats, trialData: g.trialData };
               })
             }));
           } catch (e) { /* storage full or blocked: keep playing in-memory */ }
@@ -2094,8 +2114,37 @@
           else if (k === "f") press("voice");
         });
 
+        /* Per-trial record for the "when mistakes happen" analysis.
+           For every trial and every compared type, note the outcome:
+           "hit" (matched and pressed), "miss" (matched but not
+           pressed) or "fa" (pressed but not a match). A correct
+           rejection (no match, no press) is NOT recorded. Each entry
+           also carries the n that trial was judged against: the
+           session n in a fixed-n game, or the trial's own
+           instruction number in a mixed-n game. This runs for all
+           trials (including the unscored warm-up ones); the analysis
+           later keeps only the trials that could actually be judged.
+           The stats accumulation below is completely separate and
+           unchanged. */
+        function recordTrial(g, i) {
+          if (!Array.isArray(g.trialData)) g.trialData = [];
+          var trialN = (g.mixed && g.backs && typeof g.backs[i] === "number") ? g.backs[i] : g.n;
+          var rec = { n: trialN, r: {} };
+          var active = gameMods(g);
+          MODS.forEach(function (m) {
+            if (active.indexOf(m.key) < 0) return;
+            var isMatch = !!g.seqs[m.key].matchSet[i];
+            var pressed = !!g.pressed[m.key];
+            if (isMatch && pressed) rec.r[m.key] = "hit";
+            else if (isMatch && !pressed) rec.r[m.key] = "miss";
+            else if (!isMatch && pressed) rec.r[m.key] = "fa";
+          });
+          g.trialData[i] = rec;
+        }
+
         function evaluateCurrent() {
           var g = game, i = g.idx;
+          recordTrial(g, i);
           if (i < g.n) return; // first n trials are not scored
           var active = gameMods(g);
           MODS.forEach(function (m) {
@@ -2211,6 +2260,7 @@
             single: active.indexOf("pos") < 0,
             idx: 0, pressed: { pos: false, col: false, shp: false, voice: false, kana: false },
             stats: newStats(),
+            trialData: [],
             seqs: {
               pos: genFor(active.indexOf("pos") >= 0, matchPos, currentGrid * currentGrid),
               col: genFor(active.indexOf("col") >= 0, matchCol, 6),
@@ -2263,7 +2313,7 @@
         if (saved && Array.isArray(saved.games)) {
           saved.games.forEach(function (g) {
             if (g && g.stats) {
-              sessionGames.push({ n: g.n, mixed: !!g.mixed, grid: g.grid, mods: gameMods(g), total: g.total, stats: g.stats, at: new Date(g.at) });
+              sessionGames.push({ n: g.n, mixed: !!g.mixed, grid: g.grid, mods: gameMods(g), total: g.total, stats: g.stats, trialData: g.trialData, at: new Date(g.at) });
             }
           });
         }
@@ -2330,7 +2380,7 @@
              writes a fixed field set, so they are never persisted and
              the saved format does not change; restored games fall
              back to the saved settings' timing (see gameDurationMs). */
-          sessionGames.push({ n: finished.n, mixed: !!finished.mixed, grid: finished.grid, mods: gameMods(finished), total: finished.total, stats: finished.stats, at: new Date(), showMs: finished.showMs, gapMs: finished.gapMs });
+          sessionGames.push({ n: finished.n, mixed: !!finished.mixed, grid: finished.grid, mods: gameMods(finished), total: finished.total, stats: finished.stats, trialData: finished.trialData, at: new Date(), showMs: finished.showMs, gapMs: finished.gapMs });
           saveStore();
           lastResultStats = finished.stats;
           lastResultMods = gameMods(finished);
@@ -2379,6 +2429,10 @@
            - the share of perfect blocks (no mistake at all). */
         var ANALYSIS_MIN = 50;
         var ANALYSIS_SPAN = 25;
+        /* The position subsection below has its own, independent
+           threshold: it counts only sessions that carry trialData
+           (games played since per-trial recording was added). */
+        var POS_ANALYSIS_MIN = 20;
         function pctOf(num, den) {
           if (!den) return null;
           return Math.round(num / den * 100);
@@ -2401,6 +2455,7 @@
             p0.className = "empty-note";
             p0.textContent = tf("needMore", { min: ANALYSIS_MIN, count: count });
             el.appendChild(p0);
+            renderPositionAnalysis(el);
             return;
           }
           var all = combinedStats(sessionGames);
@@ -2511,6 +2566,75 @@
           pp.className = "analysis-lead";
           pp.textContent = tf("perfectLine", { p: perfect, pct: fmt(pctOf(perfect, count)) });
           el.appendChild(pp);
+
+          renderPositionAnalysis(el);
+        }
+
+        /* ---------- when mistakes happen (block position) ----------
+           Subsection of the analysis above, with its own threshold
+           of POS_ANALYSIS_MIN sessions that carry trialData; older
+           records have no trialData and are simply not counted.
+           Per session, only the trials that could be judged are
+           kept (trial index >= that trial's own n), and that
+           sequence is split into thirds — early / middle / late.
+           Across all such sessions, each third's mistake rate is
+           (misses + false alarms) / judgement opportunities, where
+           one opportunity is one compared type in one judged trial.
+           The advice line follows the third with the highest rate,
+           unless the three rates are within 5 points of each other. */
+        function renderPositionAnalysis(el) {
+          var sub = document.createElement("p");
+          sub.className = "analysis-sub";
+          sub.textContent = t("posSub");
+          el.appendChild(sub);
+          var withData = sessionGames.filter(function (g) {
+            return g && Array.isArray(g.trialData) && g.trialData.length > 0;
+          });
+          if (withData.length < POS_ANALYSIS_MIN) {
+            var p = document.createElement("p");
+            p.className = "analysis-lead";
+            p.textContent = tf("posNeedMore", { rest: POS_ANALYSIS_MIN - withData.length, count: withData.length });
+            el.appendChild(p);
+            return;
+          }
+          var segMistakes = [0, 0, 0];
+          var segOpps = [0, 0, 0];
+          withData.forEach(function (g) {
+            var oppPerTrial = gameMods(g).length;
+            var judged = [];
+            g.trialData.forEach(function (rec, i) {
+              if (rec && typeof rec.n === "number" && i >= rec.n) judged.push(rec);
+            });
+            var L = judged.length;
+            judged.forEach(function (rec, j) {
+              var seg = Math.min(2, Math.floor(j * 3 / L));
+              segOpps[seg] += oppPerTrial;
+              if (rec.r) {
+                Object.keys(rec.r).forEach(function (k) {
+                  if (rec.r[k] === "miss" || rec.r[k] === "fa") segMistakes[seg]++;
+                });
+              }
+            });
+          });
+          var rates = segMistakes.map(function (m, s) { return pctOf(m, segOpps[s]); });
+          var list = document.createElement("div");
+          list.className = "detail-list";
+          ["posEarly", "posMid", "posLate"].forEach(function (key, s) {
+            list.appendChild(analysisRow(t(key), tf("posRate", { r: fmt(rates[s]) })));
+          });
+          el.appendChild(list);
+          var nums = rates.map(function (r) { return r === null ? 0 : r; });
+          var maxR = Math.max(nums[0], nums[1], nums[2]);
+          var minR = Math.min(nums[0], nums[1], nums[2]);
+          var adviceKey;
+          if (maxR - minR < 5) adviceKey = "posAdviceEven";
+          else if (nums[0] === maxR) adviceKey = "posAdviceEarly";
+          else if (nums[1] === maxR) adviceKey = "posAdviceMid";
+          else adviceKey = "posAdviceLate";
+          var ap = document.createElement("p");
+          ap.className = "analysis-lead";
+          ap.textContent = t(adviceKey);
+          el.appendChild(ap);
         }
 
         function renderRecord() {
