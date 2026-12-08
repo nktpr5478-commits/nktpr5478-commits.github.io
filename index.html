@@ -792,7 +792,7 @@
             <p class="storage-note">記録と設定はこの端末の中にだけ保存されます。外部のサーバーには送られません。別の端末や別のブラウザでは表示されません。</p>
             <div class="acc-grid" id="totGrid">
               <div class="acc-box overall">
-                <div class="acc-name">全体の正解率（通算）</div>
+                <div class="acc-name">今日の正解率</div>
                 <div class="acc-num"><span id="totAll">–</span><span class="pct">%</span></div>
               </div>
               <div class="acc-box" data-tot-mod="pos">
@@ -816,7 +816,7 @@
                 <div class="acc-num"><span id="totKana">–</span><span class="pct">%</span></div>
               </div>
             </div>
-            <p class="empty-note" id="historyEmpty">まだ記録がありません。1回遊ぶと、ここに通算の正解率と履歴が出ます。</p>
+            <p class="empty-note" id="historyEmpty">今日の記録はまだありません。1回遊ぶと、ここに今日の正解率と履歴が出ます。</p>
             <ul class="history-list" id="historyList"></ul>
             <p class="history-summary" id="historySummary" hidden></p>
             <div class="record-actions" id="recordActions" hidden>
@@ -847,7 +847,7 @@
             </details>
             <details>
               <summary>Q3: これまでの成績や設定はどこに保存されますか？</summary>
-              <p>通算正解率や履歴、スライダーの設定はすべてお使いのブラウザ内だけに保存されます。外部サーバーへのデータ送信や会員登録は一切ありません。</p>
+              <p>今日の正解率や履歴、スライダーの設定はすべてお使いのブラウザ内だけに保存されます。外部サーバーへのデータ送信や会員登録は一切ありません。</p>
             </details>
             <details>
               <summary>Q4: 毎日何分くらい練習すればいいですか？</summary>
@@ -1022,10 +1022,10 @@
             analysisTitle: "間違いの傾向",
             resultTitle: "今回の結果",
             overallName: "全体の正解率",
-            totOverallName: "全体の正解率（通算）",
+            totOverallName: "今日の正解率",
             recordTitle: "記録",
             storageNote: "記録と設定はこの端末の中にだけ保存されます。外部のサーバーには送られません。別の端末や別のブラウザでは表示されません。",
-            historyEmpty: "まだ記録がありません。1回遊ぶと、ここに通算の正解率と履歴が出ます。",
+            historyEmpty: "今日の記録はまだありません。1回遊ぶと、ここに今日の正解率と履歴が出ます。",
             clearAllBtn: "記録をすべて消す",
             clearAllConfirm: "本当にすべて消しますか？",
             deleteThisBtn: "この記録を消す",
@@ -1047,7 +1047,7 @@
             faqQ2: "Q2: スマホやタブレットでも無料で遊べますか？",
             faqA2: "はい、完全無料・登録不要でiPhone・Android・PCのどのブラウザからでも利用できます。PCではキーボードのA・S・D・Fキーで、スマホでは画面のボタンタップで操作できます。",
             faqQ3: "Q3: これまでの成績や設定はどこに保存されますか？",
-            faqA3: "通算正解率や履歴、スライダーの設定はすべてお使いのブラウザ内だけに保存されます。外部サーバーへのデータ送信や会員登録は一切ありません。",
+            faqA3: "今日の正解率や履歴、スライダーの設定はすべてお使いのブラウザ内だけに保存されます。外部サーバーへのデータ送信や会員登録は一切ありません。",
             faqQ4: "Q4: 毎日何分くらい練習すればいいですか？",
             faqA4: "1日10分〜15分程度（数セッション）を目安に継続するのがおすすめです。負荷が高いトレーニングのため、長時間やりすぎるよりも、毎日少しずつ続ける方が集中力を維持しやすくなります。",
             descIntro: "このページは、ワーキングメモリ（作業記憶）を鍛える脳トレ『nバック（Nバック）』のトレーニングです。位置・色・形・音声の中から比べる種類を選び、n個前と同じかどうかを答えます。デュアルnバックの次の段階であるトリプルnバックに、無料・登録不要で挑戦できます。",
@@ -1168,10 +1168,10 @@
             analysisTitle: "Mistake patterns",
             resultTitle: "Your result",
             overallName: "Overall accuracy",
-            totOverallName: "Overall accuracy (all games)",
+            totOverallName: "Today's accuracy",
             recordTitle: "Records",
             storageNote: "Records and settings are saved only on this device. Nothing is sent to an external server, and they will not appear on another device or browser.",
-            historyEmpty: "No records yet. Play once and your overall accuracy and history will appear here.",
+            historyEmpty: "No games today yet. Play once and today's accuracy and today's history will appear here.",
             clearAllBtn: "Delete all records",
             clearAllConfirm: "Delete everything?",
             deleteThisBtn: "Delete this record",
@@ -1193,7 +1193,7 @@
             faqQ2: "Q2: Can I play for free on a phone or tablet?",
             faqA2: "Yes. It is completely free with no sign-up, and works in any browser on iPhone, Android or PC. On a PC you can use the A, S, D and F keys; on a phone, tap the on-screen buttons.",
             faqQ3: "Q3: Where are my results and settings saved?",
-            faqA3: "Your overall accuracy, history and slider settings are all saved only inside your browser. No data is sent to an external server and no account is needed.",
+            faqA3: "Your accuracy for today, today's history and slider settings are all saved only inside your browser. No data is sent to an external server and no account is needed.",
             faqQ4: "Q4: How many minutes a day should I practice?",
             faqA4: "About 10 to 15 minutes a day (a few sessions) is a good target. This training is demanding, so short daily sessions are easier to keep up than long ones.",
             descIntro: "This page is a brain-training game for working memory called N-Back. Choose what to compare — position, color, shape and sound — and answer whether each one matches n steps back. Try triple n-back, the next step up from dual n-back, free with no sign-up.",
@@ -2637,9 +2637,34 @@
           el.appendChild(ap);
         }
 
+        /* The day stamp of the most recent record-panel render, so
+           the midnight watcher below can tell when the calendar day
+           has rolled over while the page stays open. */
+        var recordDayStart = null;
         function renderRecord() {
           var active = kanaMode ? ["kana"] : activeModKeys();
-          var stats = combinedStats(sessionGames, active);
+          /* This panel shows TODAY only: the accuracy boxes and the
+             per-game list below cover the local calendar day, so
+             when the date changes they reset on their own. The
+             stored records themselves are kept — the mistake-pattern
+             analysis in the settings panel still uses all of them,
+             and "delete all records" still clears everything.
+             "Today" is the local calendar day: from today's 00:00
+             up to (not including) tomorrow's 00:00. Comparing epoch
+             ms (not the date fields) keeps a record with a broken
+             timestamp out of the count instead of ever letting it
+             throw or slip in. */
+          var now = new Date();
+          var dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+          var dayEnd = dayStart + 24 * 60 * 60 * 1000;
+          recordDayStart = dayStart;
+          var todayEntries = [];
+          sessionGames.forEach(function (g, idx) {
+            var gt = (g.at && typeof g.at.getTime === "function") ? g.at.getTime() : NaN;
+            if (gt >= dayStart && gt < dayEnd) todayEntries.push({ g: g, idx: idx });
+          });
+          var todayGames = todayEntries.map(function (e) { return e.g; });
+          var stats = combinedStats(todayGames, active);
           document.getElementById("totAll").textContent = fmt(overallAcc(stats, active));
           document.getElementById("totPos").textContent = fmt(accOf(stats.pos));
           document.getElementById("totCol").textContent = fmt(accOf(stats.col));
@@ -2649,17 +2674,19 @@
           document.querySelectorAll("[data-tot-mod]").forEach(function (el) {
             el.hidden = active.indexOf(el.getAttribute("data-tot-mod")) < 0;
           });
-          document.getElementById("historyEmpty").hidden = sessionGames.length > 0;
+          document.getElementById("historyEmpty").hidden = todayGames.length > 0;
           document.getElementById("recordActions").hidden = sessionGames.length === 0;
           /* History rows stay short on purpose: date/time played and
-             the accuracy only. Everything else about a game (per-type
-             breakdown, settings) lives in the detail panel opened by
-             the magnifier button, so a long history no longer eats
+             the accuracy only, and only today's games are listed.
+             Everything else about a game (per-type breakdown,
+             settings) lives in the detail panel opened by the
+             magnifier button, so a long history no longer eats
              the page. */
           var list = document.getElementById("historyList");
           list.innerHTML = "";
-          sessionGames.slice().reverse().forEach(function (g, revIdx) {
-            var realIdx = sessionGames.length - 1 - revIdx;
+          todayEntries.slice().reverse().forEach(function (entry) {
+            var g = entry.g;
+            var realIdx = entry.idx;
             var li = document.createElement("li");
             var left = document.createElement("span");
             left.className = "h-main";
@@ -2693,19 +2720,7 @@
              at the user's request.) */
           var sumEl = document.getElementById("historySummary");
           if (sumEl) {
-            if (sessionGames.length) {
-              /* "Today" is the local calendar day: from today's
-                 00:00 up to (not including) tomorrow's 00:00.
-                 Comparing epoch ms (not the date fields) keeps a
-                 record with a broken timestamp out of the count
-                 instead of ever letting it throw or slip in. */
-              var now = new Date();
-              var dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-              var dayEnd = dayStart + 24 * 60 * 60 * 1000;
-              var todayGames = sessionGames.filter(function (g) {
-                var t = (g.at && typeof g.at.getTime === "function") ? g.at.getTime() : NaN;
-                return t >= dayStart && t < dayEnd;
-              });
+            if (todayGames.length) {
               var todayHits = 0;
               var todayStats = combinedStats(todayGames);
               MODS.forEach(function (m) { todayHits += (todayStats[m.key].hit || 0); });
@@ -2720,6 +2735,17 @@
           }
           renderAnalysis();
         }
+
+        /* If the page stays open across midnight, re-render the
+           record panel as soon as the calendar day changes, so the
+           "today" figures and list roll over to the new day by
+           themselves without a reload. */
+        setInterval(function () {
+          if (recordDayStart === null) return;
+          var n2 = new Date();
+          var ds = new Date(n2.getFullYear(), n2.getMonth(), n2.getDate()).getTime();
+          if (ds !== recordDayStart) renderRecord();
+        }, 30000);
 
         /* ---------- per-game duration & detail panel ---------- */
         /* A game's planned duration, using the same formula as the
