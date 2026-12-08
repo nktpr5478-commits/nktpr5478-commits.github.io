@@ -917,6 +917,14 @@
         var SHAPE_NAMES = ["まる", "しかく", "さんかく", "ひしがた", "ほし", "ろっかく"];
         /* gojuon: the 46 basic kana (ゐ・ゑ excluded) */
         var KANA = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん".split("");
+        /* The kana stimulus set follows the UI language: hiragana in
+           Japanese, the alphabet in English (English speakers cannot
+           read hiragana). Used both for the on-screen kana mode and
+           for the spoken voice sounds. `lang` is declared further
+           down; this is only called once a game starts, after the
+           language has been resolved. */
+        var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+        function symbolSet() { return lang === "en" ? LETTERS : KANA; }
         var MODS = [
           { key: "pos", name: "位置" },
           { key: "col", name: "色" },
@@ -965,8 +973,11 @@
            untouched. The chosen language is kept in its OWN
            localStorage key, separate from the records, so existing
            saved data is never modified by switching language.
-           Hiragana mode and the spoken kana stay Japanese; only
-           the displayed text switches. */
+           One exception: the kana stimulus set follows the
+           language — hiragana in Japanese, the alphabet (A–Z) in
+           English, both on screen and read aloud. A game keeps the
+           set it started with, even if the language is switched
+           mid-game. */
         var LANG_KEY = "triple-nback-public-lang";
         var lang = "ja";
         try {
@@ -1137,18 +1148,18 @@
             panelHowto: "How to play",
             panelFaq: "FAQ",
             boardLabel: "{s} by {s} grid",
-            kanaStageAria: "Hiragana display",
+            kanaStageAria: "Letter display",
             singleStageAria: "Shape display (single center cell)",
             nBadgeAria: "How many back to compare",
             settings: "Settings",
             chevOpen: "▼ Open",
             chevClose: "▲ Close",
-            mod_pos: "Position", mod_col: "Color", mod_shp: "Shape", mod_voice: "Sound", mod_kana: "Hiragana",
+            mod_pos: "Position", mod_col: "Color", mod_shp: "Shape", mod_voice: "Sound", mod_kana: "Letters",
             key_pos: "Key A", key_col: "Key S", key_shp: "Key D", key_voice: "Key F", key_kana: "Key A",
             modLabel: "What to compare (choose at least one)",
-            modNote: "Only the selected types appear and are scored. Combine them freely — position only, or color and shape, for example. With Sound on, one kana from the Japanese syllabary is read aloud each time a shape appears.",
-            kanaModeLabel: "Hiragana mode",
-            kanaNote: "When on, the game becomes an n-back using hiragana characters only. While it is on, \"What to compare\" and \"Grid size\" are not used (position, color and shape do not appear).",
+            modNote: "Only the selected types appear and are scored. Combine them freely — position only, or color and shape, for example. With Sound on, one letter of the alphabet is read aloud each time a shape appears.",
+            kanaModeLabel: "Letter mode",
+            kanaNote: "When on, the game becomes an n-back using alphabet letters only. While it is on, \"What to compare\" and \"Grid size\" are not used (position, color and shape do not appear).",
             nLabel: "Difficulty (n)",
             nNote: "Compare with {n} back",
             mixLabel: "Mix n",
@@ -1164,7 +1175,7 @@
             settingsNote: "You can set the number of matches for each type. Among the scored trials, exactly that many will match n back, scattered at random each game. The maximum is \"trials − n\" (for example, 12 trials with n = 2 gives a maximum of 10). Changing the number of trials or n changes the maximum, and any value above it is lowered automatically. Sliders for types you have not selected are disabled.",
             resetBtn: "Reset to defaults",
             resetConfirm: "Reset settings?",
-            resetNote: "Resets the settings only, back to the starting state (n = 2, comparing position, color and shape, Mix n off, 3×3 grid, 12 trials, 3 matches each for position, color, shape, sound and hiragana, sound off). Your records are kept.",
+            resetNote: "Resets the settings only, back to the starting state (n = 2, comparing position, color and shape, Mix n off, 3×3 grid, 12 trials, 3 matches each for position, color, shape, sound and letters, sound off). Your records are kept.",
             analysisTitle: "Mistake patterns",
             resultTitle: "Your result",
             overallName: "Overall accuracy",
@@ -1184,8 +1195,8 @@
             howto1: "Shapes appear one at a time on the grid. Compare each shape with the one <b>n steps back</b>, and press the button for any selected type that matches. If you select position only, you compare position only; if you select color and shape, you compare just those two. Several types can match at the same time. Only the selected types change: when position is not selected, there is no grid — one large cell is shown in the center and the position stays fixed. When color is not selected, the color is fixed to Red, and when shape is not selected, the shape is fixed to Circle.",
             howto2: "The first n trials have nothing to compare with, so they are not scored. On a computer you can also answer with the keyboard: <b>A (position), S (color), D (shape), F (sound)</b> — only the selected types are active.",
             howto3: "There are 6 colors — Red, Yellow, Green, Light Blue, Blue and Purple — and 6 shapes — Circle, Square, Triangle, Diamond, Star and Hexagon. The grid size can be set to 2×2, 3×3, 4×4 or 5×5 in the settings.",
-            howto4: "If you select <b>Sound</b> in the settings, one kana sound is read aloud at the same time as each shape appears. When you hear the same sound as n steps back, press the <b>Sound button (F key)</b>. Sound will play, so please watch the volume.",
-            howto5: "Turn on <b>Hiragana mode</b> in the settings to play an n-back with hiragana characters only, shown one at a time, large, in the center. Position, color and shape are not used. When the same character as n steps back appears, press the <b>Hiragana button (A key)</b>.",
+            howto4: "If you select <b>Sound</b> in the settings, one letter is read aloud at the same time as each shape appears. When you hear the same sound as n steps back, press the <b>Sound button (F key)</b>. Sound will play, so please watch the volume.",
+            howto5: "Turn on <b>Letter mode</b> in the settings to play an n-back with alphabet letters only, shown one at a time, large, in the center. Position, color and shape are not used. When the same letter as n steps back appears, press the <b>Letters button (A key)</b>.",
             howto6: "Turn on <b>Mix n (follow the number shown)</b> in the settings and each trial shows an instruction number (\"1-back\", \"2-back\" and so on); you compare that many trials back. The number is random between 1 and n, so you have to recall a different distance each time. When off, n stays fixed from start to finish.",
             faqTitle: "FAQ",
             faqQ1: "Q1: What is the difference between triple and dual n-back?",
@@ -1198,7 +1209,7 @@
             faqA4: "About 10 to 15 minutes a day (a few sessions) is a good target. This training is demanding, so short daily sessions are easier to keep up than long ones.",
             descIntro: "This page is a brain-training game for working memory called N-Back. Choose what to compare — position, color, shape and sound — and answer whether each one matches n steps back. Try triple n-back, the next step up from dual n-back, free with no sign-up.",
             guideH2: "What is Triple N-Back?",
-            guideP1: "Triple N-Back is a cognitive training exercise for <strong>working memory</strong> — the brain's short-term workspace. Unlike ordinary n-back tasks (one or two elements, such as position or color), it asks you to remember and update <strong>three pieces of information — position, color and shape</strong> at the same time, judging instantly whether each matches N steps back. In this app you can also add Sound as a fourth type in the settings, or choose Hiragana mode to compare hiragana only.",
+            guideP1: "Triple N-Back is a cognitive training exercise for <strong>working memory</strong> — the brain's short-term workspace. Unlike ordinary n-back tasks (one or two elements, such as position or color), it asks you to remember and update <strong>three pieces of information — position, color and shape</strong> at the same time, judging instantly whether each matches N steps back. In this app you can also add Sound as a fourth type in the settings, or choose Letter mode to compare letters only.",
             guideH3a: "The basics and rules",
             guideLi1: "<strong>Choose a level (N):</strong> Start with 1-back or 2-back.",
             guideLi2: "<strong>Memorize three elements:</strong> the position on the grid, the color of the shape, and the shape itself — all at the same time.",
@@ -1261,7 +1272,7 @@
             posAdviceMid: "You make the most mistakes in the middle, where the amount to remember grows. It gets easier if you narrow your focus to just the most recent items.",
             posAdviceLate: "You make the most mistakes near the end, where tiredness sets in. In the second half, take a deep breath and focus on the newest items.",
             posAdviceEven: "There is little difference by position — you stay steady throughout.",
-            subKana: "An n-back where you memorize hiragana only.",
+            subKana: "An n-back where you memorize letters only.",
             subFour: "An n-back where you memorize four things at once: {names}.",
             subTriple: "Triple n-back: memorize {names} at the same time.",
             subDual: "Dual n-back: memorize {names} at the same time.",
@@ -2039,22 +2050,24 @@
           if (kanaChar) kanaChar.textContent = "";
         }
 
-        /* Voice modality: read one gojuon kana aloud with the
-           device's speech synthesis, at the same moment the shape
-           is shown. Any previous utterance is cancelled first so
-           voices never overlap. If speech synthesis is missing or
-           blocked, the game simply continues silently. */
+        /* Voice modality: read one symbol aloud with the device's
+           speech synthesis, at the same moment the shape is shown —
+           a kana in Japanese, a letter of the alphabet in English
+           (spoken with an English voice). Any previous utterance is
+           cancelled first so voices never overlap. If speech
+           synthesis is missing or blocked, the game simply
+           continues silently. */
         function stopSpeech() {
           try {
             if ("speechSynthesis" in window) window.speechSynthesis.cancel();
           } catch (e) { /* ignore */ }
         }
-        function speakVoice(idx) {
+        function speakVoice(text, speechLang) {
           if (!("speechSynthesis" in window)) return;
           try {
             window.speechSynthesis.cancel();
-            var u = new SpeechSynthesisUtterance(KANA[idx]);
-            u.lang = "ja-JP";
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = speechLang || "ja-JP";
             u.rate = 1;
             window.speechSynthesis.speak(u);
           } catch (e) { /* ignore: keep playing silently */ }
@@ -2165,7 +2178,7 @@
           clearPressed();
           clearBoard();
           if (gameMods(g).indexOf("kana") >= 0) {
-            kanaChar.textContent = KANA[g.seqs.kana.seq[i]];
+            kanaChar.textContent = g.symbols[g.seqs.kana.seq[i]];
           } else {
             /* Only the compared types may vary. A type that is not
                compared stays fixed the whole game: 形 is まる
@@ -2186,7 +2199,7 @@
             }
           }
           if (gameMods(g).indexOf("voice") >= 0) {
-            speakVoice(g.seqs.voice.seq[i]);
+            speakVoice(g.symbols[g.seqs.voice.seq[i]], g.speechLang);
           }
           statusMain.textContent = tf("trialOf", { i: i + 1 });
           if (g.mixed && g.backs) {
@@ -2253,8 +2266,14 @@
             if (mixN) return genModalityVar(total, currentN, backs, matchCount, valueCount);
             return genModality(total, currentN, matchCount, valueCount);
           }
+          /* The symbol set is captured at game start (hiragana in
+             Japanese, the alphabet in English), so the game keeps
+             the set it started with even if the language is
+             switched while playing. */
+          var symbols = symbolSet();
           game = {
             n: currentN, mixed: mixN, backs: backs, grid: currentGrid, mods: active.slice(), total: total, showMs: showMs, gapMs: gapMs,
+            symbols: symbols, speechLang: lang === "en" ? "en-US" : "ja-JP",
             /* single: 位置 is not compared, so the stimulus is drawn
                in the one large centre cell instead of the grid. */
             single: active.indexOf("pos") < 0,
@@ -2265,8 +2284,8 @@
               pos: genFor(active.indexOf("pos") >= 0, matchPos, currentGrid * currentGrid),
               col: genFor(active.indexOf("col") >= 0, matchCol, 6),
               shp: genFor(active.indexOf("shp") >= 0, matchShp, 6),
-              voice: genFor(active.indexOf("voice") >= 0, matchVoice, KANA.length),
-              kana: genFor(active.indexOf("kana") >= 0, matchKana, KANA.length)
+              voice: genFor(active.indexOf("voice") >= 0, matchVoice, symbols.length),
+              kana: genFor(active.indexOf("kana") >= 0, matchKana, symbols.length)
             }
           };
           playing = true;
