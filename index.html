@@ -2085,23 +2085,14 @@
            event never fires. */
         var speakSeq = 0;
         var speakTimer = null;
-        var jawTimer = null;
         function setCrocSpeaking(on, seq) {
           if (typeof seq === "number" && seq !== speakSeq) return;
           if (!singleStage) return;
           var face = singleStage.querySelector(".croc-face");
           if (face) face.classList.toggle("speaking", !!on);
           var jaw = face ? face.querySelector(".jaw") : null;
-          if (jawTimer) { clearInterval(jawTimer); jawTimer = null; }
-          if (on && jaw) {
-            var jawRotated = true;
-            jaw.style.transform = "rotate(6deg)";
-            jawTimer = setInterval(function () {
-              jawRotated = !jawRotated;
-              jaw.style.transform = jawRotated ? "rotate(6deg)" : "";
-            }, 190);
-          } else if (jaw) {
-            jaw.style.transform = "";
+          if (jaw) {
+            jaw.style.transform = on ? "rotate(6deg)" : "";
           }
         }
 
