@@ -2229,11 +2229,13 @@
           return inLang[0];
         }
         /* JAW_LEAD_MS: how many milliseconds the actual speak() call
-           is delayed after the crocodile's jaw opens. The jaw opens
-           immediately, so it leads the sound by this amount and the
-           two look simultaneous. Tune this single value to adjust
-           the lead. */
-        var JAW_LEAD_MS = 80;
+           is delayed after the crocodile's jaw opens.
+           口と音を同時にするため0。ずれる場合はここで調整。
+           When 0, speak() is called immediately without a timer so
+           the jaw and the sound start at the same moment; when
+           greater than 0, speak() follows via later() by this
+           amount. */
+        var JAW_LEAD_MS = 0;
         function speakVoice(text, speechLang) {
           if (!("speechSynthesis" in window)) return;
           try {
@@ -2244,28 +2246,36 @@
             var voice = pickVoice(u.lang);
             if (voice) u.voice = voice;
             /* The crocodile's jaw moves only for this utterance: it
-               opens now, immediately, and the actual speak() call
-               follows JAW_LEAD_MS later via later(), so a pending
-               utterance is cancelled together with the game's other
-               timers when play stops. The jaw comes off when the
-               utterance ends (onend/onerror), with a ~1s safety
-               timer in case the event never fires; both are set
-               inside the delayed callback so they count from the
-               moment speak() is actually called. The sequence
-               number guards against a previous utterance's late
-               end event — or a stale delayed callback — affecting
-               this one's jaw. */
+               opens now, immediately. When JAW_LEAD_MS is 0, the
+               actual speak() call happens right here at the same
+               moment — not via later(), since even a 0ms timer
+               defers to a later task and slips by a few ms. When
+               JAW_LEAD_MS is greater than 0, speak() follows via
+               later() by that amount, so a pending utterance is
+               cancelled together with the game's other timers when
+               play stops. The jaw comes off when the utterance
+               ends (onend/onerror), with a ~1s safety timer in
+               case the event never fires; both are set inside
+               doSpeak so they count from the moment speak() is
+               actually called. The sequence number guards against
+               a previous utterance's late end event — or a stale
+               delayed callback — affecting this one's jaw. */
             var seq = ++speakSeq;
             setCrocSpeaking(true, seq);
             if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
-            later(function () {
+            var doSpeak = function () {
               if (seq !== speakSeq) return;
               var speechDone = function () { setCrocSpeaking(false, seq); };
               u.onend = speechDone;
               u.onerror = speechDone;
               speakTimer = setTimeout(function () { setCrocSpeaking(false, seq); }, 1000);
               window.speechSynthesis.speak(u);
-            }, JAW_LEAD_MS);
+            };
+            if (JAW_LEAD_MS > 0) {
+              later(doSpeak, JAW_LEAD_MS);
+            } else {
+              doSpeak();
+            }
           } catch (e) { /* ignore: keep playing silently */ }
         }
 
