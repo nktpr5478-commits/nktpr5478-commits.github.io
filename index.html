@@ -2062,13 +2062,65 @@
             if ("speechSynthesis" in window) window.speechSynthesis.cancel();
           } catch (e) { /* ignore */ }
         }
+        /* Voice choice: the device default voice can be a low-quality
+           one that makes a single kana hard to tell apart, so the
+           clearest available voice is picked explicitly. The voice
+           list is cached and refreshed whenever the browser reports
+           a change (voices often load asynchronously). Priority for
+           each language: a voice whose name marks it as enhanced /
+           premium / high quality, then the Google voice for that
+           language, then any voice in that language. If no voice is
+           available yet, no voice is set and the device default is
+           used, exactly as before. */
+        var cachedVoices = [];
+        function refreshVoices() {
+          try {
+            if ("speechSynthesis" in window) {
+              var list = window.speechSynthesis.getVoices();
+              if (list && list.length) cachedVoices = list;
+            }
+          } catch (e) { /* ignore */ }
+        }
+        if ("speechSynthesis" in window) {
+          refreshVoices();
+          try {
+            if (typeof window.speechSynthesis.addEventListener === "function") {
+              window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
+            } else {
+              window.speechSynthesis.onvoiceschanged = refreshVoices;
+            }
+          } catch (e) { /* ignore */ }
+        }
+        function pickVoice(speechLang) {
+          if (!cachedVoices.length) refreshVoices();
+          if (!cachedVoices.length) return null;
+          var lang = (speechLang || "ja-JP").toLowerCase();
+          var prefix = lang.split("-")[0];
+          var inLang = cachedVoices.filter(function (v) {
+            return v.lang && v.lang.toLowerCase().indexOf(prefix) === 0;
+          });
+          if (!inLang.length) return null;
+          var i, v;
+          for (i = 0; i < inLang.length; i++) {
+            v = inLang[i];
+            if (/enhanced|premium|高品質/i.test(v.name || "")) return v;
+          }
+          var googleName = prefix === "ja" ? "google 日本語" : "google us english";
+          for (i = 0; i < inLang.length; i++) {
+            v = inLang[i];
+            if ((v.name || "").toLowerCase().indexOf(googleName) >= 0) return v;
+          }
+          return inLang[0];
+        }
         function speakVoice(text, speechLang) {
           if (!("speechSynthesis" in window)) return;
           try {
             window.speechSynthesis.cancel();
             var u = new SpeechSynthesisUtterance(text);
             u.lang = speechLang || "ja-JP";
-            u.rate = 1;
+            u.rate = 0.85;
+            var voice = pickVoice(u.lang);
+            if (voice) u.voice = voice;
             window.speechSynthesis.speak(u);
           } catch (e) { /* ignore: keep playing silently */ }
         }
