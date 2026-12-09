@@ -2228,6 +2228,12 @@
           }
           return inLang[0];
         }
+        /* JAW_LEAD_MS: how many milliseconds the actual speak() call
+           is delayed after the crocodile's jaw opens. The jaw opens
+           immediately, so it leads the sound by this amount and the
+           two look simultaneous. Tune this single value to adjust
+           the lead. */
+        var JAW_LEAD_MS = 80;
         function speakVoice(text, speechLang) {
           if (!("speechSynthesis" in window)) return;
           try {
@@ -2237,20 +2243,29 @@
             u.rate = 0.85;
             var voice = pickVoice(u.lang);
             if (voice) u.voice = voice;
-            /* The crocodile's jaw moves only for this utterance: the
-               .speaking class goes on now and comes off when the
+            /* The crocodile's jaw moves only for this utterance: it
+               opens now, immediately, and the actual speak() call
+               follows JAW_LEAD_MS later via later(), so a pending
+               utterance is cancelled together with the game's other
+               timers when play stops. The jaw comes off when the
                utterance ends (onend/onerror), with a ~1s safety
-               timer in case the event never fires. The sequence
+               timer in case the event never fires; both are set
+               inside the delayed callback so they count from the
+               moment speak() is actually called. The sequence
                number guards against a previous utterance's late
-               end event clearing this one's class. */
+               end event — or a stale delayed callback — affecting
+               this one's jaw. */
             var seq = ++speakSeq;
             setCrocSpeaking(true, seq);
             if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
-            var speechDone = function () { setCrocSpeaking(false, seq); };
-            u.onend = speechDone;
-            u.onerror = speechDone;
-            speakTimer = setTimeout(function () { setCrocSpeaking(false, seq); }, 1000);
-            window.speechSynthesis.speak(u);
+            later(function () {
+              if (seq !== speakSeq) return;
+              var speechDone = function () { setCrocSpeaking(false, seq); };
+              u.onend = speechDone;
+              u.onerror = speechDone;
+              speakTimer = setTimeout(function () { setCrocSpeaking(false, seq); }, 1000);
+              window.speechSynthesis.speak(u);
+            }, JAW_LEAD_MS);
           } catch (e) { /* ignore: keep playing silently */ }
         }
 
