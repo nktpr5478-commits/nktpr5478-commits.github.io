@@ -213,16 +213,27 @@
       }
       .single-stage.active { background: var(--cell-active); border-color: var(--accent); }
       .single-stage svg { width: 72%; height: 72%; display: block; }
+      /* Voice-only games: the owl sits in the centre with no cell
+         around it at all — the stage's background and border stay
+         transparent, in the .active state too. */
+      .single-stage.owl-stage { background: transparent; border-color: transparent; }
+      .single-stage.owl-stage.active { background: transparent; border-color: transparent; }
 
       /* ---- owl (voice-only games) ----
-         When only 音声 is compared, the single centre cell shows
-         this owl instead of the fixed red circle; its mouth under
-         the beak keeps opening wide and closing for as long as the
-         stimulus is on screen (it disappears with clearBoard like
-         any figure). */
+         When only 音声 is compared, the owl sits in the centre
+         with no frame around it and stays on screen for the
+         whole game; only its mouth moves, and only while the
+         symbol is actually being spoken. By default the mouth
+         is closed (squashed flat, hidden behind the beak) with
+         no animation; the .speaking class on the owl's svg —
+         set by speakVoice for the duration of the utterance —
+         switches the opening/closing animation on. */
       .scream-face .mouth {
         transform-box: fill-box;
         transform-origin: center;
+        transform: scaleY(.1);
+      }
+      .scream-face.speaking .mouth {
         animation: scream-mouth .4s ease-in-out infinite alternate;
       }
       @keyframes scream-mouth {
@@ -568,7 +579,7 @@
       @media (prefers-reduced-motion: reduce) {
         .progress-fill { transition: none; }
         .ans-btn { transition: none; }
-        .scream-face .mouth { animation: none; }
+        .scream-face.speaking .mouth { animation: none; }
       }
     </style>
   </head>
@@ -1402,10 +1413,13 @@
           return '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="' + fill + '">' + inner + "</g></svg>";
         }
 
-        /* Owl shown in the single centre cell for a voice-only game
-           (位置・色・形 none selected): a teal owl whose dark mouth
-           under the beak opens and closes via the .scream-face CSS
-           animation, as if shouting along with the spoken symbol. */
+        /* Owl shown for a voice-only game (位置・色・形 none
+           selected): a teal owl whose dark mouth under the beak
+           opens and closes while the symbol is being spoken (the
+           .speaking class on the svg drives the .scream-face CSS
+           animation). It is drawn once at game start, sits
+           frameless in the centre and stays on screen until the
+           game ends — see showOwl / hideOwl. */
         function owlSVG() {
           return '<svg class="scream-face" viewBox="0 0 100 100" aria-hidden="true">'
             + '<circle cx="28" cy="87" r="8" fill="#124f63"/>'
@@ -2073,6 +2087,44 @@
         var timers = [];
         var game = null; // {n, total, seqs, idx, pressed, stats}
 
+        /* Voice-only games keep the owl on screen for the whole
+           game: owlShown marks that the single stage currently
+           holds the owl, so clearBoard leaves it alone between
+           trials. showOwl also gives the stage its frameless
+           .owl-stage look; hideOwl restores the normal stage. */
+        var owlShown = false;
+        function isVoiceOnlyGame(g) {
+          if (!g || !g.single) return false;
+          var m = gameMods(g);
+          return m.indexOf("kana") < 0 && m.indexOf("col") < 0 && m.indexOf("shp") < 0;
+        }
+        function showOwl() {
+          if (!singleStage) return;
+          singleStage.classList.add("owl-stage");
+          singleStage.innerHTML = owlSVG();
+          owlShown = true;
+        }
+        function hideOwl() {
+          if (!singleStage) return;
+          singleStage.classList.remove("owl-stage");
+          if (owlShown) singleStage.innerHTML = "";
+          owlShown = false;
+        }
+        /* The owl's mouth moves only while a symbol is actually
+           being spoken. speakSeq numbers each utterance, so the
+           end event of an earlier (cancelled) utterance can never
+           switch off the mouth of the one currently speaking; a
+           ~1s safety timer covers environments where the end
+           event never fires. */
+        var speakSeq = 0;
+        var speakTimer = null;
+        function setOwlSpeaking(on, seq) {
+          if (typeof seq === "number" && seq !== speakSeq) return;
+          if (!singleStage) return;
+          var face = singleStage.querySelector(".scream-face");
+          if (face) face.classList.toggle("speaking", !!on);
+        }
+
         function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
         function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
@@ -2100,7 +2152,10 @@
         }
         function clearBoard() {
           cells.forEach(function (c) { c.classList.remove("active"); c.innerHTML = ""; });
-          if (singleStage) { singleStage.classList.remove("active"); singleStage.innerHTML = ""; }
+          /* While the owl is up (voice-only game) the single stage
+             is left untouched: the owl stays lit for the whole game
+             instead of blinking off between trials. */
+          if (singleStage && !owlShown) { singleStage.classList.remove("active"); singleStage.innerHTML = ""; }
           if (kanaChar) kanaChar.textContent = "";
         }
 
@@ -2112,6 +2167,8 @@
            synthesis is missing or blocked, the game simply
            continues silently. */
         function stopSpeech() {
+          if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
+          setOwlSpeaking(false);
           try {
             if ("speechSynthesis" in window) window.speechSynthesis.cancel();
           } catch (e) { /* ignore */ }
@@ -2175,6 +2232,19 @@
             u.rate = 0.85;
             var voice = pickVoice(u.lang);
             if (voice) u.voice = voice;
+            /* The owl's mouth moves only for this utterance: the
+               .speaking class goes on now and comes off when the
+               utterance ends (onend/onerror), with a ~1s safety
+               timer in case the event never fires. The sequence
+               number guards against a previous utterance's late
+               end event clearing this one's class. */
+            var seq = ++speakSeq;
+            setOwlSpeaking(true, seq);
+            if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
+            var speechDone = function () { setOwlSpeaking(false, seq); };
+            u.onend = speechDone;
+            u.onerror = speechDone;
+            speakTimer = setTimeout(function () { setOwlSpeaking(false, seq); }, 1000);
             window.speechSynthesis.speak(u);
           } catch (e) { /* ignore: keep playing silently */ }
         }
@@ -2296,13 +2366,17 @@
             if (g.single) {
               /* No 位置 in this game: one large centre cell, position
                  never changes. */
-              singleStage.classList.add("active");
               if (modsNow.indexOf("col") < 0 && modsNow.indexOf("shp") < 0) {
                 /* Voice-only game (位置・色・形 none compared):
-                   nothing visual varies, so show the shouting face
-                   instead of the fixed red circle. */
-                singleStage.innerHTML = owlSVG();
+                   the owl was drawn once at game start and stays
+                   on screen, frameless, for the whole game —
+                   nothing is redrawn or re-lit per trial; only its
+                   mouth moves, while the voice speaks. showOwl
+                   here is only a fallback in case the owl is
+                   somehow not on stage yet. */
+                if (!owlShown) showOwl();
               } else {
+                singleStage.classList.add("active");
                 singleStage.innerHTML = shapeSVG(shpIdx, colIdx);
               }
             } else {
@@ -2401,6 +2475,10 @@
               kana: genFor(active.indexOf("kana") >= 0, matchKana, symbols.length)
             }
           };
+          /* Voice-only game: draw the owl once, right now; it
+             stays on screen, frameless, for the whole game and
+             is taken down again in endPlay. */
+          if (isVoiceOnlyGame(game)) showOwl();
           playing = true;
           hideCornerResult();
           document.getElementById("resultPanel").hidden = true;
@@ -2421,6 +2499,7 @@
           playing = false;
           clearTimers();
           stopSpeech();
+          hideOwl();
           clearBoard();
           clearPressed();
           nBadge.hidden = true;
