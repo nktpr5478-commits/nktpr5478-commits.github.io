@@ -214,6 +214,21 @@
       .single-stage.active { background: var(--cell-active); border-color: var(--accent); }
       .single-stage svg { width: 72%; height: 72%; display: block; }
 
+      /* ---- screaming face (voice-only games) ----
+         When only 音声 is compared, the single centre cell shows
+         this face instead of the fixed red circle; its mouth keeps
+         opening wide and closing for as long as the stimulus is on
+         screen (it disappears with clearBoard like any figure). */
+      .scream-face .mouth {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: scream-mouth .4s ease-in-out infinite alternate;
+      }
+      @keyframes scream-mouth {
+        from { transform: scaleY(.1); }
+        to { transform: scaleY(1); }
+      }
+
       .progress-track { height: 6px; background: var(--surface-2); border-radius: 3px; margin: 16px 0 4px; overflow: hidden; }
       .progress-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 3px; transition: width .2s linear; }
 
@@ -552,6 +567,7 @@
       @media (prefers-reduced-motion: reduce) {
         .progress-fill { transition: none; }
         .ans-btn { transition: none; }
+        .scream-face .mouth { animation: none; }
       }
     </style>
   </head>
@@ -1383,6 +1399,19 @@
             default: inner = '<polygon points="50,6 88,28 88,72 50,94 12,72 12,28"/>'; break;
           }
           return '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="' + fill + '">' + inner + "</g></svg>";
+        }
+
+        /* Face shown in the single centre cell for a voice-only game
+           (位置・色・形 none selected): a plain round face whose
+           mouth opens and closes via the .scream-face CSS animation,
+           as if shouting along with the spoken symbol. */
+        function faceSVG() {
+          return '<svg class="scream-face" viewBox="0 0 100 100" aria-hidden="true">'
+            + '<circle cx="50" cy="50" r="44" fill="#ffd9a3" stroke="#d99a4e" stroke-width="3"/>'
+            + '<circle cx="36" cy="40" r="4.5" fill="#3a2a1a"/>'
+            + '<circle cx="64" cy="40" r="4.5" fill="#3a2a1a"/>'
+            + '<ellipse class="mouth" cx="50" cy="66" rx="13" ry="15" fill="#7a2e22"/>'
+            + "</svg>";
         }
 
         /* ---------- dom ---------- */
@@ -2243,7 +2272,14 @@
               /* No 位置 in this game: one large centre cell, position
                  never changes. */
               singleStage.classList.add("active");
-              singleStage.innerHTML = shapeSVG(shpIdx, colIdx);
+              if (modsNow.indexOf("col") < 0 && modsNow.indexOf("shp") < 0) {
+                /* Voice-only game (位置・色・形 none compared):
+                   nothing visual varies, so show the shouting face
+                   instead of the fixed red circle. */
+                singleStage.innerHTML = faceSVG();
+              } else {
+                singleStage.innerHTML = shapeSVG(shpIdx, colIdx);
+              }
             } else {
               var pos = g.seqs.pos.seq[i];
               cells[pos].classList.add("active");
