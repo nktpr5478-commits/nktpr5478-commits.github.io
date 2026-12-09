@@ -1090,7 +1090,7 @@
             warnSelectOne: "比べる種類を1つ以上選んでください。",
             accWord: "正解率",
             detailBtnAria: "{i}回目の詳細を見る",
-            todaySummary: "今日の正解回数 <b>{h}</b>回　・　間違いなし100%のブロック <b>{p}</b>回　・　今日の合計時間 <b>{d}</b>",
+            todaySummary: "今日の正解率 <b>{a}%</b>　・　今日の正解回数 <b>{h}</b>回　・　間違いなし100%のブロック <b>{p}</b>回　・　今日の合計時間 <b>{d}</b>",
             detailTitleDyn: "{i}回目の詳細",
             nDescFixed: "n = {n}",
             nDescMixed: "n混在（1〜{n}）",
@@ -1236,7 +1236,7 @@
             warnSelectOne: "Please select at least one type to compare.",
             accWord: "Accuracy",
             detailBtnAria: "View details for game {i}",
-            todaySummary: "Today: <b>{h}</b> correct · <b>{p}</b> perfect 100% blocks · <b>{d}</b> total time",
+            todaySummary: "Today's accuracy <b>{a}%</b> · <b>{h}</b> correct · <b>{p}</b> perfect 100% blocks · <b>{d}</b> total time",
             detailTitleDyn: "Game {i} details",
             nDescFixed: "n = {n}",
             nDescMixed: "Mixed n (1–{n})",
@@ -2730,13 +2730,14 @@
             li.appendChild(left); li.appendChild(right);
             list.appendChild(li);
           });
-          /* Under the list, today's numbers are shown: the total
-             number of correct answers (hits) across today's games,
-             how many of today's blocks were perfect — finished
-             with no mistake at all (100%) — and today's total
-             playing time. Today's games only, all types. (The
-             all-time totals of time and games were dropped earlier
-             at the user's request.) */
+          /* Under the list, today's numbers are shown: today's
+             overall accuracy (the same figure as the 今日の正解率
+             box above), the total number of correct answers (hits)
+             across today's games, how many of today's blocks were
+             perfect — finished with no mistake at all (100%) — and
+             today's total playing time. Today's games only, all
+             types. (The all-time totals of time and games were
+             dropped earlier at the user's request.) */
           var sumEl = document.getElementById("historySummary");
           if (sumEl) {
             if (todayGames.length) {
@@ -2746,7 +2747,7 @@
               var todayPerfect = todayGames.filter(isPerfectGame).length;
               var todayMs = 0;
               todayGames.forEach(function (g) { todayMs += gameDurationMs(g); });
-              sumEl.innerHTML = tf("todaySummary", { h: todayHits, p: todayPerfect, d: fmtDuration(todayMs) });
+              sumEl.innerHTML = tf("todaySummary", { a: fmt(overallAcc(stats, active)), h: todayHits, p: todayPerfect, d: fmtDuration(todayMs) });
               sumEl.hidden = false;
             } else {
               sumEl.hidden = true;
