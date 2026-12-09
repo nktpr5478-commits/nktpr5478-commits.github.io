@@ -1538,6 +1538,15 @@
           }
           if (typeof updateMatchEnabled === "function") { try { updateMatchEnabled(); } catch (e) {} }
           if (typeof renderRecord === "function") { try { renderRecord(); } catch (e) {} }
+          /* Keep the idle stage in step with the settings: with
+             音声 as the only compared type, the crocodile is already
+             on stage before the game starts. refreshIdleStage lives
+             with the game state further down; idleStageReady stays
+             false until that section has run, so the applyModsUI
+             calls during initial page setup skip this (the
+             game-state section calls refreshIdleStage once itself,
+             after the saved settings have been restored). */
+          if (idleStageReady) { try { refreshIdleStage(); } catch (e) {} }
         }
         modToggleBtns.forEach(function (b) {
           b.addEventListener("click", function () {
@@ -2066,7 +2075,7 @@
           return m.indexOf("kana") < 0 && m.indexOf("col") < 0 && m.indexOf("shp") < 0;
         }
         function showCroc() {
-          if (!singleStage) return;
+          if (!singleStage || crocShown) return;
           singleStage.classList.add("croc-stage");
           singleStage.innerHTML = crocSVG();
           crocShown = true;
@@ -2077,6 +2086,31 @@
           if (crocShown) singleStage.innerHTML = "";
           crocShown = false;
         }
+        /* Idle stage: with 音声 as the only compared type (and
+           ひらがなモード off), the crocodile is on stage from the
+           start, before any game begins — not only once 開始 is
+           pressed. refreshIdleStage decides the not-playing stage
+           from the current SETTINGS (not from a running game): it
+           shows the crocodile for a voice-only setup and takes it
+           down again as soon as any other type is selected, so the
+           stage falls back to the usual empty cell / board. It runs
+           when the settings change (via applyModsUI), at the end of
+           endPlay, and once just below — this section runs after
+           the saved settings have been restored, which covers page
+           load. While a game is running it does nothing, and the
+           jaw never moves here: it only moves while a symbol is
+           being spoken. */
+        var idleStageReady = false;
+        function settingsVoiceOnly() {
+          return !kanaMode && !!currentMods.voice && !currentMods.pos && !currentMods.col && !currentMods.shp;
+        }
+        function refreshIdleStage() {
+          if (playing || !singleStage) return;
+          if (settingsVoiceOnly()) showCroc();
+          else hideCroc();
+        }
+        idleStageReady = true;
+        refreshIdleStage();
         /* The crocodile's jaw moves only while a symbol is actually
            being spoken. speakSeq numbers each utterance, so the
            end event of an earlier (cancelled) utterance can never
@@ -2479,6 +2513,11 @@
           btnSettings.disabled = false;
           btnStart.hidden = false;
           btnStop.hidden = true;
+          /* Back to the idle stage: if the settings are still
+             voice-only, the crocodile comes straight back (it was
+             taken down by hideCroc above), so it stays on stage
+             between games too. */
+          refreshIdleStage();
         }
 
         function stopGame() {
