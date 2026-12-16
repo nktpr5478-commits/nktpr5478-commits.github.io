@@ -2377,6 +2377,16 @@
           else if (k === "f") press("voice");
         });
 
+        /* The one definition of a scored trial, shared by scoring,
+           per-trial recording and the mistake-pattern analysis:
+           the first g.n trials are warm-up and never scored. In a
+           mixed-n game g.n is the maximum instruction number, so a
+           warm-up trial stays unscored even when its own instruction
+           number is smaller than its index. */
+        function isScoredTrial(g, i) {
+          return typeof g.n === "number" && i >= g.n;
+        }
+
         /* Per-trial record for the "when mistakes happen" analysis.
            For every trial and every compared type, note the outcome:
            "hit" (matched and pressed), "miss" (matched but not
@@ -2384,15 +2394,17 @@
            rejection (no match, no press) is NOT recorded. Each entry
            also carries the n that trial was judged against: the
            session n in a fixed-n game, or the trial's own
-           instruction number in a mixed-n game. This runs for all
+           instruction number in a mixed-n game, plus whether the
+           trial was scored (isScoredTrial). This runs for all
            trials (including the unscored warm-up ones); the analysis
-           later keeps only the trials that could actually be judged.
-           The stats accumulation below is completely separate and
-           unchanged. */
+           later keeps only the scored ones. Records saved before the
+           scored flag existed are judged by the same rule from the
+           game's n. The stats accumulation below is completely
+           separate and unchanged. */
         function recordTrial(g, i) {
           if (!Array.isArray(g.trialData)) g.trialData = [];
           var trialN = (g.mixed && g.backs && typeof g.backs[i] === "number") ? g.backs[i] : g.n;
-          var rec = { n: trialN, r: {} };
+          var rec = { n: trialN, scored: isScoredTrial(g, i), r: {} };
           var active = gameMods(g);
           MODS.forEach(function (m) {
             if (active.indexOf(m.key) < 0) return;
@@ -2408,7 +2420,7 @@
         function evaluateCurrent() {
           var g = game, i = g.idx;
           recordTrial(g, i);
-          if (i < g.n) return; // first n trials are not scored
+          if (!isScoredTrial(g, i)) return; // first n trials are not scored
           var active = gameMods(g);
           MODS.forEach(function (m) {
             if (active.indexOf(m.key) < 0) return;
@@ -2870,9 +2882,14 @@
            Subsection of the analysis above, with its own threshold
            of POS_ANALYSIS_MIN sessions that carry trialData; older
            records have no trialData and are simply not counted.
-           Per session, only the trials that could be judged are
-           kept (trial index >= that trial's own n), and that
-           sequence is split into thirds — early / middle / late.
+           Per session, only the scored trials are kept — the same
+           isScoredTrial rule as scoring itself (trial index >= the
+           game's n, the maximum in a mixed-n game), never the
+           trial's own instruction number, so mixed-n warm-up trials
+           cannot leak in. Records saved before the per-trial scored
+           flag existed fall back to that same rule from the game's
+           n. The kept sequence is split into thirds — early /
+           middle / late.
            Across all such sessions, each third's mistake rate is
            (misses + false alarms) / judgement opportunities, where
            one opportunity is one compared type in one judged trial.
@@ -2899,7 +2916,9 @@
             var oppPerTrial = gameMods(g).length;
             var judged = [];
             g.trialData.forEach(function (rec, i) {
-              if (rec && typeof rec.n === "number" && i >= rec.n) judged.push(rec);
+              if (!rec) return;
+              var scored = (typeof rec.scored === "boolean") ? rec.scored : isScoredTrial(g, i);
+              if (scored) judged.push(rec);
             });
             var L = judged.length;
             judged.forEach(function (rec, j) {
