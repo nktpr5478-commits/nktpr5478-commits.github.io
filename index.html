@@ -1147,6 +1147,8 @@
             metaGrid: "盤面{g}×{g}",
             metaTrials: "{total}回表示",
             metaTime: "所要時間 約{d}",
+            metaTimeUnknown: "所要時間 不明（旧記録）",
+            todayTimeUnknownNote: "（旧記録分は不明）",
             rowNameAcc: "{name}（正解率 {acc}%）",
             needMore: "記録が{min}回以上になると、あなたの間違いの傾向の分析がここに出ます（今は{count}回です）。",
             noMistakes: "これまで間違いが1回もありません。見逃しも押し間違いも0回です。",
@@ -1293,6 +1295,8 @@
             metaGrid: "Grid {g}×{g}",
             metaTrials: "{total} trials",
             metaTime: "Time: about {d}",
+            metaTimeUnknown: "Time: unknown (older record)",
+            todayTimeUnknownNote: " (older records unknown)",
             rowNameAcc: "{name} (accuracy {acc}%)",
             needMore: "Once you have {min} or more games on record, an analysis of your mistake patterns will appear here (you have {count} so far).",
             noMistakes: "No mistakes so far — zero misses and zero false alarms.",
@@ -1391,7 +1395,16 @@
                 match: sliders.matchPos.value
               },
               games: sessionGames.map(function (g) {
-                return { n: g.n, mixed: !!g.mixed, grid: g.grid, mods: gameMods(g), total: g.total, at: g.at.getTime(), stats: g.stats, trialData: g.trialData };
+                var rec = { n: g.n, mixed: !!g.mixed, grid: g.grid, mods: gameMods(g), total: g.total, at: g.at.getTime(), stats: g.stats, trialData: g.trialData };
+                /* Timing fields (record version 2): persisted so a
+                   game's duration never changes with later settings.
+                   0 is a valid gap, so test finiteness, not truthiness.
+                   Older records without them stay as they are. */
+                if (isFinite(g.showMs)) rec.showMs = g.showMs;
+                if (isFinite(g.gapMs)) rec.gapMs = g.gapMs;
+                if (isFinite(g.durationMs)) rec.durationMs = g.durationMs;
+                if (isFinite(g.version)) rec.version = g.version;
+                return rec;
               })
             }));
           } catch (e) { /* storage full or blocked: keep playing in-memory */ }
@@ -2590,7 +2603,12 @@
         if (saved && Array.isArray(saved.games)) {
           saved.games.forEach(function (g) {
             if (g && g.stats) {
-              sessionGames.push({ n: g.n, mixed: !!g.mixed, grid: g.grid, mods: gameMods(g), total: g.total, stats: g.stats, trialData: g.trialData, at: new Date(g.at) });
+              var restored = { n: g.n, mixed: !!g.mixed, grid: g.grid, mods: gameMods(g), total: g.total, stats: g.stats, trialData: g.trialData, at: new Date(g.at) };
+              if (isFinite(g.showMs)) restored.showMs = g.showMs;
+              if (isFinite(g.gapMs)) restored.gapMs = g.gapMs;
+              if (isFinite(g.durationMs)) restored.durationMs = g.durationMs;
+              if (isFinite(g.version)) restored.version = g.version;
+              sessionGames.push(restored);
             }
           });
         }
@@ -2652,12 +2670,13 @@
           statusSub.textContent = "";
           progressFill.style.width = "100%";
 
-          /* showMs/gapMs ride along in memory only, so this session's
-             games can show their exact planned duration. saveStore()
-             writes a fixed field set, so they are never persisted and
-             the saved format does not change; restored games fall
-             back to the saved settings' timing (see gameDurationMs). */
-          sessionGames.push({ n: finished.n, mixed: !!finished.mixed, grid: finished.grid, mods: gameMods(finished), total: finished.total, stats: finished.stats, trialData: finished.trialData, at: new Date(), showMs: finished.showMs, gapMs: finished.gapMs });
+          /* Persist this game's own timing (record version 2):
+             showMs/gapMs as played (gap 0 is valid) and the planned
+             durationMs (0.9s lead-in + trials x (show + gap), the
+             same formula as the start button's estimate), so the
+             history time stays fixed across reloads and later
+             setting changes. */
+          sessionGames.push({ n: finished.n, mixed: !!finished.mixed, grid: finished.grid, mods: gameMods(finished), total: finished.total, stats: finished.stats, trialData: finished.trialData, at: new Date(), showMs: finished.showMs, gapMs: finished.gapMs, durationMs: 900 + finished.total * (finished.showMs + finished.gapMs), version: 2 });
           saveStore();
           lastResultStats = finished.stats;
           lastResultMods = gameMods(finished);
@@ -3004,8 +3023,12 @@
               MODS.forEach(function (m) { todayHits += (todayStats[m.key].hit || 0); });
               var todayPerfect = todayGames.filter(isPerfectGame).length;
               var todayMs = 0;
-              todayGames.forEach(function (g) { todayMs += gameDurationMs(g); });
-              sumEl.innerHTML = tf("todaySummary", { a: fmt(overallAcc(stats, active)), h: todayHits, p: todayPerfect, d: fmtDuration(todayMs) });
+              var todayUnknown = false;
+              todayGames.forEach(function (g) {
+                var dms = gameDurationMs(g);
+                if (dms === null) todayUnknown = true; else todayMs += dms;
+              });
+              sumEl.innerHTML = tf("todaySummary", { a: fmt(overallAcc(stats, active)), h: todayHits, p: todayPerfect, d: fmtDuration(todayMs) }) + (todayUnknown ? t("todayTimeUnknownNote") : "");
               sumEl.hidden = false;
             } else {
               sumEl.hidden = true;
@@ -3026,15 +3049,17 @@
         }, 30000);
 
         /* ---------- per-game duration & detail panel ---------- */
-        /* A game's planned duration, using the same formula as the
-           start button's estimate: 0.9s lead-in + trials x (show +
-           gap). Games finished in this session carry their own
-           showMs/gapMs; restored games use the saved settings'
-           current timing, so the figure is an estimate there. */
+        /* A game's planned duration, from the timing saved with the
+           game itself (durationMs, or showMs/gapMs — gap 0 counts).
+           Older records saved before timing was persisted return
+           null (unknown) instead of borrowing the current settings,
+           so their displayed time never shifts when settings change. */
         function gameDurationMs(g) {
-          var show = (typeof g.showMs === "number") ? g.showMs : (parseInt(sliders.show.value, 10) || 2500);
-          var gap = (typeof g.gapMs === "number") ? g.gapMs : (parseInt(sliders.gap.value, 10) || 500);
-          return 900 + (g.total || 0) * (show + gap);
+          if (isFinite(g.durationMs)) return g.durationMs;
+          if (isFinite(g.showMs) && isFinite(g.gapMs)) {
+            return 900 + (g.total || 0) * (g.showMs + g.gapMs);
+          }
+          return null;
         }
         function fmtDuration(ms) {
           var sec = Math.round(ms / 1000);
@@ -3077,7 +3102,8 @@
           var meta = dWhen + " ／ " + nDesc + " ／ " + modNames(gMods);
           var gGrid = (g.grid === 2 || g.grid === 3 || g.grid === 4 || g.grid === 5) ? g.grid : 4;
           if (gMods.indexOf("kana") < 0) meta += " ／ " + tf("metaGrid", { g: gGrid });
-          meta += " ／ " + tf("metaTrials", { total: g.total }) + " ／ " + tf("metaTime", { d: fmtDuration(gameDurationMs(g)) });
+          var durMs = gameDurationMs(g);
+          meta += " ／ " + tf("metaTrials", { total: g.total }) + " ／ " + (durMs === null ? t("metaTimeUnknown") : tf("metaTime", { d: fmtDuration(durMs) }));
           document.getElementById("detailMeta").textContent = meta;
           document.getElementById("detailAcc").textContent = fmt(overallAccForGame(g));
           var rows = document.getElementById("detailRows");
