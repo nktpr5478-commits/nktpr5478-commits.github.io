@@ -1081,7 +1081,7 @@
 
           <section class="panel" aria-label="記録">
             <h2>記録</h2>
-            <p class="storage-note">記録と設定はこの端末の中にだけ保存されます。外部のサーバーには送られません。別の端末や別のブラウザでは表示されません。</p>
+            <p class="storage-note">練習成績や設定はお使いのブラウザ内に保存されます。当サイトでは利用状況を把握するためにアクセス解析を使用しています。会員登録は必要ありません。別の端末や別のブラウザでは表示されません。</p>
             <div class="acc-grid" id="totGrid">
               <div class="acc-box overall">
                 <div class="acc-name">今日の正解率</div>
@@ -1111,6 +1111,10 @@
             <p class="empty-note" id="historyEmpty">今日の記録はまだありません。1回遊ぶと、ここに今日の正解率と履歴が出ます。</p>
             <ul class="history-list" id="historyList"></ul>
             <p class="history-summary" id="historySummary" hidden></p>
+            <button type="button" id="btnExportBackup" class="btn-to-top">記録をバックアップ</button>
+            <button type="button" id="btnImportBackup" class="btn-to-top">記録を復元</button>
+            <input type="file" id="importBackupFile" accept="application/json,.json" hidden>
+            <p class="empty-note" id="importBackupStatus" role="status" hidden></p>
             <div class="record-actions" id="recordActions" hidden>
               <button type="button" class="btn-clear" id="btnClearAll">記録をすべて消す</button>
             </div>
@@ -1139,7 +1143,7 @@
             </details>
             <details>
               <summary>Q3: これまでの成績や設定はどこに保存されますか？</summary>
-              <p>今日の正解率や履歴、スライダーの設定はすべてお使いのブラウザ内だけに保存されます。外部サーバーへのデータ送信や会員登録は一切ありません。</p>
+              <p>練習成績や設定はお使いのブラウザ内に保存されます。当サイトでは利用状況を把握するためにアクセス解析を使用しています。会員登録は必要ありません。</p>
             </details>
             <details>
               <summary>Q4: 毎日何分くらい練習すればいいですか？</summary>
@@ -1346,9 +1350,11 @@
             overallName: "全体の正解率",
             totOverallName: "今日の正解率",
             recordTitle: "記録",
-            storageNote: "記録と設定はこの端末の中にだけ保存されます。外部のサーバーには送られません。別の端末や別のブラウザでは表示されません。",
+            storageNote: "練習成績や設定はお使いのブラウザ内に保存されます。当サイトでは利用状況を把握するためにアクセス解析を使用しています。会員登録は必要ありません。別の端末や別のブラウザでは表示されません。",
             historyEmpty: "今日の記録はまだありません。1回遊ぶと、ここに今日の正解率と履歴が出ます。",
             clearAllBtn: "記録をすべて消す",
+            exportBackupBtn: "記録をバックアップ",
+            importBackupBtn: "記録を復元",
             clearAllConfirm: "本当にすべて消しますか？",
             deleteThisBtn: "この記録を消す",
             deleteConfirm: "本当に消しますか？",
@@ -1369,7 +1375,7 @@
             faqQ2: "Q2: スマホやタブレットでも無料で遊べますか？",
             faqA2: "はい、完全無料・登録不要でiPhone・Android・PCのどのブラウザからでも利用できます。PCではキーボードのA・S・D・Fキーで、スマホでは画面のボタンタップで操作できます。",
             faqQ3: "Q3: これまでの成績や設定はどこに保存されますか？",
-            faqA3: "今日の正解率や履歴、スライダーの設定はすべてお使いのブラウザ内だけに保存されます。外部サーバーへのデータ送信や会員登録は一切ありません。",
+            faqA3: "練習成績や設定はお使いのブラウザ内に保存されます。当サイトでは利用状況を把握するためにアクセス解析を使用しています。会員登録は必要ありません。",
             faqQ4: "Q4: 毎日何分くらい練習すればいいですか？",
             faqA4: "1日10分〜15分程度（数セッション）を目安に継続するのがおすすめです。負荷が高いトレーニングのため、長時間やりすぎるよりも、毎日少しずつ続ける方が集中力を維持しやすくなります。",
             descIntro: "このページは、ワーキングメモリ（作業記憶）を鍛える脳トレ『nバック（Nバック）』のトレーニングです。位置・色・形・音声の中から比べる種類を選び、n個前と同じかどうかを答えます。デュアルnバックの次の段階であるトリプルnバックに、無料・登録不要で挑戦できます。",
@@ -1497,9 +1503,11 @@
             overallName: "Overall accuracy",
             totOverallName: "Today's accuracy",
             recordTitle: "Records",
-            storageNote: "Records and settings are saved only on this device. Nothing is sent to an external server, and they will not appear on another device or browser.",
+            storageNote: "Your results and settings are saved inside your browser. This site uses access analytics to understand how it is used. No account is needed, and records will not appear on another device or browser.",
             historyEmpty: "No games today yet. Play once and today's accuracy and today's history will appear here.",
             clearAllBtn: "Delete all records",
+            exportBackupBtn: "Back up records",
+            importBackupBtn: "Restore records",
             clearAllConfirm: "Delete everything?",
             deleteThisBtn: "Delete this record",
             deleteConfirm: "Really delete?",
@@ -1520,7 +1528,7 @@
             faqQ2: "Q2: Can I play for free on a phone or tablet?",
             faqA2: "Yes. It is completely free with no sign-up, and works in any browser on iPhone, Android or PC. On a PC you can use the A, S, D and F keys; on a phone, tap the on-screen buttons.",
             faqQ3: "Q3: Where are my results and settings saved?",
-            faqA3: "Your accuracy for today, today's history and slider settings are all saved only inside your browser. No data is sent to an external server and no account is needed.",
+            faqA3: "Your results and settings are saved inside your browser. This site uses access analytics to understand how it is used. No account is needed.",
             faqQ4: "Q4: How many minutes a day should I practice?",
             faqA4: "About 10 to 15 minutes a day (a few sessions) is a good target. This training is demanding, so short daily sessions are easier to keep up than long ones.",
             descIntro: "This page is a brain-training game for working memory called N-Back. Choose what to compare — position, color, shape and sound — and answer whether each one matches n steps back. Try triple n-back, the next step up from dual n-back, free with no sign-up.",
@@ -1621,8 +1629,8 @@
         var lastResultMods = null;
 
         /* ---------- on-device storage (localStorage) ----------
-           Records and settings live only in this browser on this device.
-           Nothing is sent to any server. If storage is unavailable
+           Records and settings live only in this browser on this device
+           (access analytics aside). If storage is unavailable
            (private mode etc.), the app falls back to in-memory only. */
         var STORE_KEY = "triple-nback-public-v1";
         var storeOK = false;
@@ -1640,8 +1648,33 @@
             return raw ? JSON.parse(raw) : null;
           } catch (e) { return null; }
         }
+        function showStorageWarning() {
+          var el = document.getElementById("storageWarning");
+          if (!el) {
+            el = document.createElement("div");
+            el.id = "storageWarning";
+            el.setAttribute("role", "alert");
+            el.style.cssText =
+              "background:#fff3cd;" +
+              "color:#664d03;" +
+              "border:2px solid #ffca2c;" +
+              "padding:12px;" +
+              "margin:10px;" +
+              "border-radius:10px;" +
+              "font-size:16px;" +
+              "font-weight:bold;";
+            document.body.prepend(el);
+          }
+          el.hidden = false;
+          el.textContent = lang === "en"
+            ? "Records could not be saved. Please back up your records before closing this page."
+            : "記録を保存できませんでした。ページを閉じる前に記録をバックアップしてください。";
+        }
         function saveStore() {
-          if (!storeOK) return;
+          if (!storeOK) {
+            showStorageWarning();
+            return false;
+          }
           try {
             window.localStorage.setItem(STORE_KEY, JSON.stringify({
               gridDefaultMigratedV1: true,
@@ -1674,7 +1707,14 @@
                 return rec;
               })
             }));
-          } catch (e) { /* storage full or blocked: keep playing in-memory */ }
+          } catch (e) {
+            console.error("N-back save failed", e);
+            showStorageWarning();
+            return false;
+          }
+          var warning = document.getElementById("storageWarning");
+          if (warning) warning.hidden = true;
+          return true;
         }
         var saved = loadStore();
 
@@ -1715,7 +1755,7 @@
           switch (shapeIdx) {
             case 0: inner = '<circle cx="50" cy="50" r="37"/>'; break;
             case 1: inner = '<rect x="15" y="15" width="70" height="70" rx="5"/>'; break;
-            case 2: inner = '<polygon points="50,13 88,84 12,84"/>'; break;
+            case 2: inner = '<polygon points="50,5 95,90 5,90"/>'; break;
             case 3: inner = '<rect x="36" y="12" width="28" height="76" rx="4"/><rect x="12" y="36" width="76" height="28" rx="4"/>'; break;
             case 4: inner = '<polygon points="50,5 62,37 96,37 68,58 79,93 50,71 21,93 32,58 4,37 38,37"/>'; break;
             default: inner = '<path d="M50,87 C45,83 12,59 12,35 C12,21 22,12 34,12 C42,12 48,17 50,26 C52,17 58,12 66,12 C78,12 88,21 88,35 C88,59 55,83 50,87 Z"/>'; break;
@@ -2235,6 +2275,10 @@
           if (he) he.textContent = t("historyEmpty");
           var clearAllEl = document.getElementById("btnClearAll");
           if (clearAllEl && !clearAllEl.classList.contains("confirm")) clearAllEl.textContent = t("clearAllBtn");
+          var exportEl = document.getElementById("btnExportBackup");
+          if (exportEl) exportEl.textContent = t("exportBackupBtn");
+          var importEl = document.getElementById("btnImportBackup");
+          if (importEl) importEl.textContent = t("importBackupBtn");
 
           /* how to play, FAQ, description, guide */
           setT(".howto h2", "howtoTitle");
@@ -2663,16 +2707,34 @@
              the stimulus has already advanced; pointerdown fires per
              touch, immediately, for each button independently, so a
              simultaneous position + colour press records both.
-             The click listener stays as a fallback for environments
-             without pointer events (and for synthetic clicks). A
-             follow-up click after pointerdown just re-triggers the
-             flash; game.pressed is a boolean, so a press is never
-             counted twice and never toggled off. */
-          ansBtns[m.key].addEventListener("pointerdown", function (e) {
-            if (e && e.preventDefault) e.preventDefault();
-            press(m.key);
-          });
-          ansBtns[m.key].addEventListener("click", function () { press(m.key); });
+             The click listener only answers keyboard / assistive
+             activation (detail 0), so the click that follows a
+             pointerdown — possibly after the next trial has begun —
+             never answers again. Without PointerEvent, click alone
+             is used. */
+          var btn = ansBtns[m.key];
+          if ("PointerEvent" in window) {
+            btn.addEventListener("pointerdown", function (e) {
+              if (e.button !== 0) return;
+              if (btn.disabled) return;
+              e.preventDefault();
+              press(m.key);
+            }, { passive: false });
+            btn.addEventListener("click", function (e) {
+              /* Keyboard / assistive-technology activation only:
+                 a pointer click after pointerdown must not answer
+                 again (it could land on the next trial). */
+              if (e.detail === 0 && !btn.disabled) {
+                press(m.key);
+              }
+            });
+          } else {
+            btn.addEventListener("click", function () {
+              if (!btn.disabled) {
+                press(m.key);
+              }
+            });
+          }
         });
         document.addEventListener("keydown", function (e) {
           if (!playing || e.repeat) return;
@@ -3320,7 +3382,6 @@
            has rolled over while the page stays open. */
         var recordDayStart = null;
         function renderRecord() {
-          var active = kanaMode ? ["kana"] : activeModKeys();
           /* This panel shows TODAY only: the accuracy boxes and the
              per-game list below cover the local calendar day, so
              when the date changes they reset on their own. The
@@ -3342,6 +3403,16 @@
             if (gt >= dayStart && gt < dayEnd) todayEntries.push({ g: g, idx: idx });
           });
           var todayGames = todayEntries.map(function (e) { return e.g; });
+          /* Aggregate over every type actually played today, not
+             the types selected right now, so changing the settings
+             never changes today's accuracy / hits / time. */
+          var active = todayGames.length
+            ? ALL_MOD_KEYS.filter(function (key) {
+                return todayGames.some(function (g) {
+                  return gameMods(g).indexOf(key) >= 0;
+                });
+              })
+            : (kanaMode ? ["kana"] : activeModKeys());
           var stats = combinedStats(todayGames, active);
           document.getElementById("totAll").textContent = fmt(overallAcc(stats, active));
           document.getElementById("totPos").textContent = fmt(accOf(stats.pos));
@@ -3530,6 +3601,215 @@
             saveStore();
             closeDetail();
             renderRecord();
+          });
+        }
+
+        /* ---------- record backup (export / import) ----------
+           Export downloads every record (with its practice time
+           and per-trial mistake data) as one JSON file. Import
+           validates the whole file first, shows how many records
+           and which period it covers, then adds only records that
+           are not already here — existing records are never
+           overwritten or deleted, and if saving fails the records
+           from before the import are kept. */
+        function exportNbackBackup() {
+          try {
+            var backup = {
+              format: "nback-backup",
+              version: 1,
+              exportedAt: new Date().toISOString(),
+              settings: {
+                n: currentN,
+                mixN: mixN,
+                grid: currentGrid,
+                mods: activeModKeys(),
+                kana: kanaMode,
+                show: sliders.show.value,
+                gap: sliders.gap.value,
+                trials: sliders.trials.value,
+                matchPos: sliders.matchPos.value,
+                matchCol: sliders.matchCol.value,
+                matchShp: sliders.matchShp.value,
+                matchVoice: sliders.matchVoice.value,
+                matchKana: sliders.matchKana.value
+              },
+              games: sessionGames.map(function (g) {
+                return Object.assign({}, g, {
+                  at: g.at.getTime(),
+                  mods: gameMods(g)
+                });
+              })
+            };
+            var json = JSON.stringify(backup, null, 2);
+            var blob = new Blob([json], { type: "application/json" });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            var stamp = new Date().toISOString().replace(/[:.]/g, "-");
+            a.href = url;
+            a.download = "nback-backup-" + stamp + ".json";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+          } catch (e) {
+            console.error(e);
+            alert(lang === "en" ? "Backup failed." : "バックアップに失敗しました。");
+          }
+        }
+
+        function backupGameKey(g) {
+          return [g.at, g.n, g.mixed ? 1 : 0, g.grid, g.total,
+            gameMods(g).join(","), JSON.stringify(g.stats),
+            isFinite(g.durationMs) ? g.durationMs : "",
+            isFinite(g.showMs) ? g.showMs : "",
+            isFinite(g.gapMs) ? g.gapMs : ""].join("|");
+        }
+        function validBackupGame(g) {
+          if (!g || typeof g !== "object" || Array.isArray(g)) return false;
+          if (!Number.isInteger(g.n) || g.n < 1 || g.n > 5) return false;
+          if (typeof g.mixed !== "boolean" && typeof g.mixed !== "undefined") return false;
+          if ([2, 3, 4, 5].indexOf(g.grid) < 0) return false;
+          if (!Number.isInteger(g.total) || g.total < 1 || g.total > 1000) return false;
+          if (!isFinite(g.at) || g.at < 946684800000 || g.at > 4102444800000) return false;
+          if (!Array.isArray(g.mods) || !g.mods.length) return false;
+          for (var i = 0; i < g.mods.length; i++) {
+            if (ALL_MOD_KEYS.indexOf(g.mods[i]) < 0) return false;
+          }
+          if (!g.stats || typeof g.stats !== "object" || Array.isArray(g.stats)) return false;
+          for (var j = 0; j < g.mods.length; j++) {
+            var st = g.stats[g.mods[j]];
+            if (!st || typeof st !== "object") return false;
+            var fields = ["hit", "miss", "fa", "cr"];
+            for (var k = 0; k < fields.length; k++) {
+              if (!Number.isInteger(st[fields[k]]) || st[fields[k]] < 0) return false;
+            }
+          }
+          if (typeof g.trialData !== "undefined" && !Array.isArray(g.trialData)) return false;
+          if (Array.isArray(g.trialData)) {
+            for (var t = 0; t < g.trialData.length; t++) {
+              var rec = g.trialData[t];
+              if (rec !== null && (typeof rec !== "object" || Array.isArray(rec))) return false;
+            }
+          }
+          var nums = ["showMs", "gapMs", "durationMs", "version"];
+          for (var q = 0; q < nums.length; q++) {
+            if (typeof g[nums[q]] !== "undefined" && !isFinite(g[nums[q]])) return false;
+          }
+          return true;
+        }
+        function importStatus(msg) {
+          var el = document.getElementById("importBackupStatus");
+          if (el) { el.textContent = msg; el.hidden = !msg; }
+        }
+        function fmtBackupDate(ms) {
+          var d = new Date(ms);
+          return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate();
+        }
+        function importNbackBackupText(text) {
+          var en = lang === "en";
+          if (playing) {
+            alert(en ? "Records cannot be restored while playing." : "練習中は復元できません。");
+            return;
+          }
+          var data;
+          try { data = JSON.parse(text); } catch (e) { data = null; }
+          if (!data || typeof data !== "object" || Array.isArray(data) ||
+              data.format !== "nback-backup" || data.version !== 1 ||
+              !Array.isArray(data.games) ||
+              (typeof data.settings !== "undefined" &&
+               (!data.settings || typeof data.settings !== "object" || Array.isArray(data.settings))) ||
+              !data.games.every(validBackupGame)) {
+            alert(en ? "This file could not be read as an n-back backup. Nothing was changed."
+                     : "このファイルはnバックのバックアップとして読み込めませんでした。記録は変更していません。");
+            importStatus(en ? "Restore cancelled: the file was not a valid backup."
+                            : "復元を取り消しました。ファイルの形式が正しくありません。");
+            return;
+          }
+          var seen = {};
+          sessionGames.forEach(function (g) {
+            seen[backupGameKey(Object.assign({}, g, { at: g.at.getTime() }))] = true;
+          });
+          var fresh = [];
+          var dup = 0;
+          data.games.forEach(function (g) {
+            var key = backupGameKey(g);
+            if (seen[key]) { dup++; return; }
+            seen[key] = true;
+            var restored = { n: g.n, mixed: !!g.mixed, grid: g.grid, mods: gameMods(g),
+              total: g.total, stats: g.stats, trialData: g.trialData, at: new Date(g.at) };
+            if (isFinite(g.showMs)) restored.showMs = g.showMs;
+            if (isFinite(g.gapMs)) restored.gapMs = g.gapMs;
+            if (isFinite(g.durationMs)) restored.durationMs = g.durationMs;
+            if (isFinite(g.version)) restored.version = g.version;
+            fresh.push(restored);
+          });
+          var period = "";
+          if (data.games.length) {
+            var times = data.games.map(function (g) { return g.at; });
+            period = fmtBackupDate(Math.min.apply(null, times)) + " 〜 " +
+                     fmtBackupDate(Math.max.apply(null, times));
+          }
+          var msg = en
+            ? ("Restore this backup?\nRecords in file: " + data.games.length +
+               "\nPeriod: " + period +
+               "\nNew records to add: " + fresh.length +
+               "\nDuplicates skipped: " + dup +
+               "\nExisting records will not be overwritten.")
+            : ("このバックアップを復元しますか？\nファイル内の記録: " + data.games.length + "件" +
+               "\n対象期間: " + period +
+               "\n新しく追加する記録: " + fresh.length + "件" +
+               "\n重複のため追加しない記録: " + dup + "件" +
+               "\n今ある記録は上書きされません。");
+          if (!window.confirm(msg)) {
+            importStatus(en ? "Restore cancelled." : "復元を取り消しました。");
+            return;
+          }
+          if (playing) {
+            alert(en ? "Records cannot be restored while playing." : "練習中は復元できません。");
+            return;
+          }
+          var before = sessionGames.slice();
+          sessionGames = before.concat(fresh).sort(function (a, b) {
+            return a.at.getTime() - b.at.getTime();
+          });
+          if (saveStore() === false) {
+            sessionGames = before;
+            renderRecord();
+            alert(en ? "Saving failed, so the records from before the restore were kept."
+                     : "保存に失敗したため、復元前の記録をそのまま維持しました。");
+            importStatus(en ? "Restore failed while saving; previous records kept."
+                            : "保存に失敗したため、復元前の記録を維持しました。");
+            return;
+          }
+          renderRecord();
+          importStatus(en
+            ? ("Restored " + fresh.length + " record(s). Duplicates skipped: " + dup + ".")
+            : (fresh.length + "件の記録を復元しました。重複のため追加しなかった記録: " + dup + "件。"));
+        }
+        var btnExportBackup = document.getElementById("btnExportBackup");
+        if (btnExportBackup) btnExportBackup.addEventListener("click", exportNbackBackup);
+        var btnImportBackup = document.getElementById("btnImportBackup");
+        var importBackupFile = document.getElementById("importBackupFile");
+        if (btnImportBackup && importBackupFile) {
+          btnImportBackup.addEventListener("click", function () {
+            if (playing) {
+              alert(lang === "en" ? "Records cannot be restored while playing."
+                                  : "練習中は復元できません。");
+              return;
+            }
+            importBackupFile.click();
+          });
+          importBackupFile.addEventListener("change", function () {
+            var file = importBackupFile.files && importBackupFile.files[0];
+            importBackupFile.value = "";
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function () { importNbackBackupText(String(reader.result || "")); };
+            reader.onerror = function () {
+              alert(lang === "en" ? "The file could not be read. Nothing was changed."
+                                  : "ファイルを読み込めませんでした。記録は変更していません。");
+            };
+            reader.readAsText(file);
           });
         }
 
