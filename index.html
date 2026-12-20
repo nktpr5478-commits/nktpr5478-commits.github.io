@@ -541,6 +541,53 @@
         .ans-btn { min-height: 88px; }
         .ans-btn .ans-name { font-size: 24px; }
       }
+      /* ---- one-screen layout + focus while playing ----
+         On phones the board is capped by the viewport height
+         (100dvh, so the browser toolbar is accounted for) after
+         reserving room for the compact header, the status line,
+         the mixed-n digit area, the progress bar, the answer
+         buttons and the start/stop button. That keeps board +
+         answer buttons + start button on one screen without
+         scrolling; on taller screens the usual 400px cap wins.
+         While a game runs, body.playing hides the header (title,
+         language tabs), the side column (settings, records,
+         how-to, FAQ) and the description/guide below, so only
+         the board and the answer buttons remain. Everything
+         comes back in endPlay; nothing is removed from the page. */
+      body.playing header.top,
+      body.playing .col-side,
+      body.playing .desc-block,
+      body.playing .guide-section { display: none; }
+      body.playing .wrap { padding-top: 12px; }
+      @media (max-width: 767px) {
+        .wrap { padding: 10px 12px 40px; }
+        header.top { margin-bottom: 10px; }
+        header.top h1 { font-size: 23px; margin-bottom: 4px; }
+        header.top .en-notice { display: none; }
+        .lang-tabs { margin-top: 8px; }
+        .lang-tabs button { min-height: 38px; padding: 4px 16px; }
+        .layout { gap: 14px; }
+        .panel { padding: 14px; }
+        .status-row { margin-bottom: 8px; }
+        .n-badge { height: 40px; line-height: 40px; margin-bottom: 6px; }
+        .n-badge .n-badge-num { font-size: 36px; }
+        .board, .kana-stage, .single-stage {
+          max-width: min(400px, max(180px, calc(100dvh - 378px)));
+        }
+        .progress-track { margin: 10px 0 2px; }
+        .answers { gap: 8px; margin-top: 10px; }
+        .ans-btn { min-height: 64px; padding: 8px 4px; }
+        .btn-start { min-height: 52px; padding: 10px; }
+        .panel .btn-start, .btn-stop { margin-top: 12px; }
+      }
+      /* Short landscape screens: same idea, less reserved room
+         because the header is hidden while playing. */
+      @media (max-height: 500px) {
+        .board, .kana-stage, .single-stage {
+          max-width: min(400px, max(160px, calc(100dvh - 285px)));
+        }
+      }
+
       /* ---- corner result (fixed, shown only after a game finishes) ---- */
       .corner-result {
         position: fixed;
@@ -2599,6 +2646,11 @@
              is taken down again in endPlay. */
           if (isVoiceOnlyGame(game)) showCroc();
           playing = true;
+          /* Focus display: hide header/side column/guide while
+             playing (see body.playing CSS) and return to the top
+             so the board and answer buttons fill the screen. */
+          document.body.classList.add("playing");
+          window.scrollTo(0, 0);
           hideCornerResult();
           document.getElementById("resultPanel").hidden = true;
           fieldset.disabled = true;
@@ -2616,6 +2668,7 @@
 
         function endPlay() {
           playing = false;
+          document.body.classList.remove("playing");
           clearTimers();
           stopSpeech();
           hideCroc();
