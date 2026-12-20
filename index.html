@@ -611,9 +611,10 @@
          reserving room for everything else on the first screen:
          the compact header, the status line, the mixed-n digit
          area, the warm-up note, the progress bar, the answer
-         buttons, the quick settings above the start button
-         (n and compared types, ~195px) and the start button
-         itself. Since 2026-12-20 the board is NOT shrunk to fit
+         buttons, the start button and the quick settings
+         below it (n and compared types, ~195px; moved below
+         the start button on phones 2026-12-21). Since
+         2026-12-20 the board is NOT shrunk to fit
          all of that on phones before a game (the cells were too
          small); it uses the full panel width and the start
          button may need a short scroll. While a game runs,
@@ -1856,30 +1857,40 @@
         var answersRow = document.getElementById("answersRow");
         var warmupNote = document.getElementById("warmupNote");
         var quickFieldset = document.getElementById("quickFieldset");
-        /* Difficulty (n) and compared types: on phones/tablets
+        /* Difficulty (n) and compared types: on phones
+           (767px and below) they sit below the start button
+           (2026-12-21, at the owner's request); on tablets
            they sit above the start button for quick changes;
            on PC (wide screens) they belong inside the settings
            panel, so the board can be bigger and the start
            button still fits on the first screen. The same
            element is moved, so its state and listeners are
-           kept; resizing across the boundary moves it back. */
+           kept; resizing across a boundary moves it back. */
         var quickHomeParent = quickFieldset ? quickFieldset.parentNode : null;
         var desktopMq = window.matchMedia ? window.matchMedia("(min-width: 1025px)") : null;
+        var phoneMq = window.matchMedia ? window.matchMedia("(max-width: 767px)") : null;
         function placeQuickSettings() {
           if (!quickFieldset || !fieldset || !btnStart || !quickHomeParent) return;
           if (desktopMq && desktopMq.matches) {
             if (quickFieldset.parentNode !== fieldset) {
               fieldset.insertBefore(quickFieldset, fieldset.firstChild);
             }
-          } else if (quickFieldset.parentNode !== quickHomeParent) {
+          } else if (phoneMq && phoneMq.matches) {
+            if (quickFieldset.parentNode !== quickHomeParent ||
+                quickFieldset.previousElementSibling !== btnStart) {
+              quickHomeParent.insertBefore(quickFieldset, btnStart.nextSibling);
+            }
+          } else if (quickFieldset.parentNode !== quickHomeParent ||
+                     quickFieldset.nextElementSibling !== btnStart) {
             quickHomeParent.insertBefore(quickFieldset, btnStart);
           }
         }
         placeQuickSettings();
-        if (desktopMq) {
-          if (desktopMq.addEventListener) desktopMq.addEventListener("change", placeQuickSettings);
-          else if (desktopMq.addListener) desktopMq.addListener(placeQuickSettings);
-        }
+        [desktopMq, phoneMq].forEach(function (mq) {
+          if (!mq) return;
+          if (mq.addEventListener) mq.addEventListener("change", placeQuickSettings);
+          else if (mq.addListener) mq.addListener(placeQuickSettings);
+        });
         var finishBox = document.getElementById("finishBox");
         var finishAcc = document.getElementById("finishAcc");
         var btnRetry = document.getElementById("btnRetry");
