@@ -570,6 +570,27 @@
         .ans-btn { min-height: 88px; }
         .ans-btn .ans-name { font-size: 24px; }
       }
+      /* ---- wide PC: board on the screen's centre line ----
+         Three columns with equal flexible sides: the game
+         panel sits in the middle column, so the board's centre
+         matches the screen's centre, and the side column
+         (settings, records, how-to, FAQ) stays to its right,
+         capped at 320px and narrower on smaller wide screens.
+         The header aligns with the game panel, and the text
+         below keeps its previous width. While playing, the
+         side column is hidden and the game panel stays in the
+         centred middle column. Narrower PCs (1025–1249px)
+         keep the two-column layout above, where a centred
+         board would leave the side column too narrow. */
+      @media (min-width: 1250px) {
+        .wrap { max-width: 1500px; }
+        header.top { max-width: 640px; }
+        .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 640px) minmax(0, 1fr); }
+        .layout > .panel { grid-column: 2; }
+        .col-side { grid-column: 3; width: min(320px, 100%); justify-self: start; }
+        body.playing .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr); }
+        .desc-block, .guide-section { max-width: 980px; margin-left: auto; margin-right: auto; }
+      }
       /* ---- one-screen layout + focus while playing ----
          On phones the board is capped by the viewport height
          (100dvh, so the browser toolbar is accounted for) after
