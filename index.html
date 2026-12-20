@@ -633,6 +633,40 @@
           max-width: min(400px, max(160px, calc(100dvh - 285px)));
         }
       }
+      /* PC (wide screens): the same one-screen cap as phones.
+         Before a game everything above and below the board —
+         header with language tabs, status line, mixed-n digit
+         area, warm-up note, progress bar, answer buttons, the
+         quick settings (difficulty 1-5 and what to compare)
+         and the start button — takes ~728px including the
+         panel's bottom padding (Japanese header, the taller
+         case), so reserve 740px and the start button fits
+         without scrolling: at a 1000px-tall viewport the board
+         is 260px and the start button ends at ~969px. On
+         taller screens the usual 520px cap wins. A fourth
+         answer button (voice) wraps to a second row (+98px),
+         so reserve that extra room too. While playing, the
+         header and quick settings are hidden, so the reserve
+         drops to ~380px and the board grows back towards
+         520px, as on phones. */
+      @media (min-width: 1025px) {
+        .board, .kana-stage, .single-stage {
+          max-width: min(520px, max(170px, calc(100dvh - 740px)));
+        }
+        .panel:has(#btnVoice:not([hidden])) .board,
+        .panel:has(#btnVoice:not([hidden])) .kana-stage,
+        .panel:has(#btnVoice:not([hidden])) .single-stage {
+          max-width: min(520px, max(170px, calc(100dvh - 838px)));
+        }
+        body.playing .board, body.playing .kana-stage, body.playing .single-stage {
+          max-width: min(520px, max(170px, calc(100dvh - 380px)));
+        }
+        body.playing .panel:has(#btnVoice:not([hidden])) .board,
+        body.playing .panel:has(#btnVoice:not([hidden])) .kana-stage,
+        body.playing .panel:has(#btnVoice:not([hidden])) .single-stage {
+          max-width: min(520px, max(170px, calc(100dvh - 478px)));
+        }
+      }
 
       /* ---- corner result (fixed, shown only after a game finishes) ---- */
       .corner-result {
