@@ -634,29 +634,30 @@
         }
       }
       /* PC (wide screens): the same one-screen cap as phones.
-         Before a game everything above and below the board —
-         header with language tabs, status line, mixed-n digit
-         area, warm-up note, progress bar, answer buttons, the
-         quick settings (difficulty 1-5 and what to compare)
-         and the start button — takes ~728px including the
-         panel's bottom padding (Japanese header, the taller
-         case), so reserve 740px and the start button fits
-         without scrolling: at a 1000px-tall viewport the board
-         is 260px and the start button ends at ~969px. On
+         On PC the difficulty (n) and compared-types controls
+         live inside the settings panel (see placeQuickSettings),
+         not above the start button, so before a game everything
+         above and below the board — header with language tabs,
+         status line, mixed-n digit area, warm-up note, progress
+         bar, answer buttons and the start button — takes ~548px
+         including the panel's bottom padding (Japanese header,
+         the taller case). Reserve 560px and the start button
+         fits without scrolling: at a 1000px-tall viewport the
+         board is 440px and the start button ends at ~988px. On
          taller screens the usual 520px cap wins. A fourth
          answer button (voice) wraps to a second row (+98px),
          so reserve that extra room too. While playing, the
-         header and quick settings are hidden, so the reserve
+         header and side column are hidden, so the reserve
          drops to ~380px and the board grows back towards
          520px, as on phones. */
       @media (min-width: 1025px) {
         .board, .kana-stage, .single-stage {
-          max-width: min(520px, max(170px, calc(100dvh - 740px)));
+          max-width: min(520px, max(170px, calc(100dvh - 560px)));
         }
         .panel:has(#btnVoice:not([hidden])) .board,
         .panel:has(#btnVoice:not([hidden])) .kana-stage,
         .panel:has(#btnVoice:not([hidden])) .single-stage {
-          max-width: min(520px, max(170px, calc(100dvh - 838px)));
+          max-width: min(520px, max(170px, calc(100dvh - 658px)));
         }
         body.playing .board, body.playing .kana-stage, body.playing .single-stage {
           max-width: min(520px, max(170px, calc(100dvh - 380px)));
@@ -723,6 +724,12 @@
       .quick-settings .mod-note { display: none; }
       .quick-settings .mod-seg button { min-width: 0; flex: 1 1 0; min-height: 48px; padding: 6px 4px; font-size: 16px; }
       .quick-settings .n-seg button { flex: 1 1 0; width: auto; min-height: 44px; }
+      /* On PC the same controls sit at the top of the settings
+         panel instead of above the start button (moved by
+         placeQuickSettings); there the explanation note shows,
+         as it did when these were ordinary settings. */
+      .settings-body .quick-settings { margin: 0 0 18px; }
+      .settings-body .quick-settings .mod-note { display: block; }
       .warmup-note {
         height: 28px; line-height: 28px; text-align: center;
         font-weight: 900; font-size: 16px; color: var(--ink-soft);
@@ -1746,6 +1753,30 @@
         var answersRow = document.getElementById("answersRow");
         var warmupNote = document.getElementById("warmupNote");
         var quickFieldset = document.getElementById("quickFieldset");
+        /* Difficulty (n) and compared types: on phones/tablets
+           they sit above the start button for quick changes;
+           on PC (wide screens) they belong inside the settings
+           panel, so the board can be bigger and the start
+           button still fits on the first screen. The same
+           element is moved, so its state and listeners are
+           kept; resizing across the boundary moves it back. */
+        var quickHomeParent = quickFieldset ? quickFieldset.parentNode : null;
+        var desktopMq = window.matchMedia ? window.matchMedia("(min-width: 1025px)") : null;
+        function placeQuickSettings() {
+          if (!quickFieldset || !fieldset || !btnStart || !quickHomeParent) return;
+          if (desktopMq && desktopMq.matches) {
+            if (quickFieldset.parentNode !== fieldset) {
+              fieldset.insertBefore(quickFieldset, fieldset.firstChild);
+            }
+          } else if (quickFieldset.parentNode !== quickHomeParent) {
+            quickHomeParent.insertBefore(quickFieldset, btnStart);
+          }
+        }
+        placeQuickSettings();
+        if (desktopMq) {
+          if (desktopMq.addEventListener) desktopMq.addEventListener("change", placeQuickSettings);
+          else if (desktopMq.addListener) desktopMq.addListener(placeQuickSettings);
+        }
         var finishBox = document.getElementById("finishBox");
         var finishAcc = document.getElementById("finishAcc");
         var btnRetry = document.getElementById("btnRetry");
