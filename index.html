@@ -52,9 +52,9 @@
         --accent-ink: #ffffff;
         --warn: #b3402a;
         --good: #0e6b5c;
-        --cell: #9a9a9a;
-        --cell-line: #4f4f4f;
-        --cell-active: #b8b8b8;
+        --cell: #e6e8e7;
+        --cell-line: #7a8581;
+        --cell-active: #ffffff;
         --shadow: 0 1px 2px rgba(20, 40, 35, .06), 0 8px 24px rgba(20, 40, 35, .06);
       }
       @media (prefers-color-scheme: dark) {
@@ -70,9 +70,9 @@
           --accent-ink: #0b1512;
           --warn: #e07a5f;
           --good: #4cc3ab;
-          --cell: #9a9a9a;
-          --cell-line: #3f3f3f;
-          --cell-active: #b8b8b8;
+          --cell: #d5dad8;
+          --cell-line: #5a6360;
+          --cell-active: #f1f4f3;
           --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
         }
       }
@@ -206,7 +206,7 @@
         background: var(--cell); border: 1.5px solid var(--cell-line); border-radius: 8px;
         display: flex; align-items: center; justify-content: center;
       }
-      .kana-char { font-size: clamp(120px, 40vw, 190px); font-weight: 900; line-height: 1; }
+      .kana-char { font-size: clamp(120px, 40vw, 190px); font-weight: 900; line-height: 1; color: #1c2422; }
       .is-off { opacity: .45; }
 
       /* ---- single-cell stage ----
@@ -1661,7 +1661,15 @@
         }
 
         function shapeSVG(shapeIdx, colorIdx) {
-          var fill = "hsl(" + colorIdx * 60 + ", 82%, 52%)";
+          var COLORS = [
+            "#d92b2b", // 0: あか
+            "#d99b00", // 1: きいろ
+            "#1a8f4c", // 2: みどり
+            "#0099c4", // 3: みずいろ
+            "#1e4fd6", // 4: あお
+            "#7b2cbf"  // 5: むらさき
+          ];
+          var fill = COLORS[colorIdx] || COLORS[0];
           var inner;
           switch (shapeIdx) {
             case 0: inner = '<circle cx="50" cy="50" r="37"/>'; break;
