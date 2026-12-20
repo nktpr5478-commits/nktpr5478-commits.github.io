@@ -622,10 +622,12 @@
          the header (title, language tabs), the quick settings,
          the side column (settings, records, how-to, FAQ) and
          the description/guide below, so only the board and the
-         answer buttons remain — and the reserve drops to
-         ~330px so the board does not shrink more than needed
-         while playing. Everything comes back in endPlay;
-         nothing is removed from the page. */
+         answer buttons remain. On phones the header instead
+         keeps its height as blank space and the board keeps
+         its full width, so the cells stay in exactly the
+         same place before and after the start button is
+         pressed (2026-12-21). Everything comes back in
+         endPlay; nothing is removed from the page. */
       body.playing header.top,
       body.playing .col-side,
       body.playing .quick-settings,
@@ -653,28 +655,23 @@
           width: 100%;
           max-width: 100%;
         }
-        /* While playing the header and quick settings are
-           hidden, so reserve only ~330px and let the board
-           grow back (400px cap still applies). */
+        /* While playing, keep the cells exactly where they
+           were before the start button was pressed
+           (2026-12-21, owner's request): the header keeps
+           its height as blank space instead of collapsing
+           (visibility, not display), the top padding stays
+           the same, and the board keeps the full panel
+           width instead of being capped by viewport height.
+           The space below the board is narrower too: the
+           progress bar and answer places sit 4px below it
+           (was 10px + 2px + 10px around the progress bar). */
+        body.playing header.top { display: block; visibility: hidden; }
+        body.playing .wrap { padding-top: 10px; }
         body.playing .board, body.playing .kana-stage, body.playing .single-stage {
-          max-width: min(400px, max(170px, calc(100dvh - 330px)));
+          max-width: 100%;
         }
-        /* A fourth answer button (音声) wraps to a second row
-           (+84px), and the single hiragana button is taller
-           (+16px); reserve that extra room too so the start
-           button still fits before a game. */
-        body.playing .panel:has(#btnVoice:not([hidden])) .board,
-        body.playing .panel:has(#btnVoice:not([hidden])) .kana-stage,
-        body.playing .panel:has(#btnVoice:not([hidden])) .single-stage {
-          max-width: min(400px, max(170px, calc(100dvh - 414px)));
-        }
-        body.playing .panel:has(.answers.kana-only) .board,
-        body.playing .panel:has(.answers.kana-only) .kana-stage,
-        body.playing .panel:has(.answers.kana-only) .single-stage {
-          max-width: min(400px, max(170px, calc(100dvh - 346px)));
-        }
-        .progress-track { margin: 10px 0 2px; }
-        .answers { gap: 12px; margin-top: 10px; }
+        .progress-track { margin: 4px 0 0; }
+        .answers { gap: 12px; margin-top: 4px; }
         .ans-btn { min-height: 72px; padding: 8px 4px; }
         .answers.kana-only .ans-btn { min-height: 84px; }
         .quick-settings { margin-top: 10px; gap: 8px; }
@@ -687,6 +684,16 @@
          because the header is hidden while playing. */
       @media (max-width: 1024px) and (max-height: 500px) {
         .board, .kana-stage, .single-stage {
+          max-width: min(400px, max(160px, calc(100dvh - 285px)));
+        }
+      }
+      /* Phone landscape: the same cap before and while
+         playing, so the cells do not move or resize when a
+         game starts (the playing rule above would otherwise
+         win over the landscape cap). */
+      @media (max-width: 767px) and (max-height: 500px) {
+        .board, .kana-stage, .single-stage,
+        body.playing .board, body.playing .kana-stage, body.playing .single-stage {
           max-width: min(400px, max(160px, calc(100dvh - 285px)));
         }
       }
