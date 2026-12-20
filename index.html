@@ -104,7 +104,6 @@
         font-size: 28px; line-height: 1.3; margin: 0 0 6px; letter-spacing: .02em;
       }
       header.top p { margin: 0; color: var(--ink-soft); font-size: 15px; }
-      header.top .en-notice { margin-top: 2px; text-align: center; font-size: 13px; line-height: 1.5; }
       header.top .intro { margin: 10px 0 0; font-size: 13.5px; line-height: 1.7; }
 
       /* ---- language tabs (日本語 / English) ---- */
@@ -526,11 +525,17 @@
         .guide-section h2 { font-size: 22px; }
       }
 
-      /* ---- tablet ---- */
+      /* ---- tablet / PC ----
+         One centred column (680px): the game panel sits in the
+         middle of the screen so the board's centre line matches
+         the screen's, and the side column (settings, records,
+         how-to, FAQ) stacks below it in the same column. The
+         header aligns with that column. */
       @media (min-width: 768px) {
         .wrap { max-width: 1060px; padding: 28px 24px 56px; }
+        header.top { max-width: 680px; margin-left: auto; margin-right: auto; }
         header.top h1 { font-size: 34px; }
-        .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+        .layout { grid-template-columns: minmax(0, 680px); justify-content: center; }
         .board { max-width: 480px; }
         .kana-stage { max-width: 480px; }
         .single-stage { max-width: 480px; }
@@ -539,7 +544,6 @@
       /* ---- PC ---- */
       @media (min-width: 1025px) {
         .wrap { max-width: 1180px; }
-        .layout { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
         .board { max-width: 520px; }
         .kana-stage { max-width: 520px; }
         .single-stage { max-width: 520px; }
@@ -575,7 +579,6 @@
         .wrap { padding: 10px 12px 40px; }
         header.top { margin-bottom: 10px; }
         header.top h1 { font-size: 23px; margin-bottom: 4px; }
-        header.top .en-notice { display: none; }
         .lang-tabs { margin-top: 8px; }
         .lang-tabs button { min-height: 38px; padding: 4px 16px; }
         .layout { gap: 14px; }
@@ -802,7 +805,6 @@
     <div class="wrap">
       <header class="top">
         <h1>nバックトレーニング</h1>
-        <p class="en-notice" id="enNotice" lang="en">Triple N-Back Training — a free working-memory game. No sign-up. Tap “English” above for the English version.</p>
         <div class="lang-tabs" role="group" aria-label="Language">
           <button type="button" id="langBtnJa" class="selected" aria-pressed="true">Japanese</button>
           <button type="button" id="langBtnEn" aria-pressed="false">English</button>
@@ -2090,8 +2092,6 @@
 
           /* header, corner badge, back-to-top */
           setT("header.top h1", "appTitle");
-          var enNoticeEl = document.getElementById("enNotice");
-          if (enNoticeEl) enNoticeEl.hidden = lang !== "ja";
           setT(".corner-result-label", "cornerLabel");
           if (cornerResult) cornerResult.setAttribute("aria-label", t("cornerAria"));
           var toTopFloatEl = document.getElementById("toTopFloat");
