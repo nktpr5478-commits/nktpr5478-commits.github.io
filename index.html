@@ -530,7 +530,8 @@
          middle of the screen so the board's centre line matches
          the screen's, and the side column (settings, records,
          how-to, FAQ) stacks below it in the same column. The
-         header aligns with that column. */
+         header aligns with that column. Wide PC screens switch
+         to two columns instead (see the PC block below). */
       @media (min-width: 768px) {
         .wrap { max-width: 1060px; padding: 28px 24px 56px; }
         header.top { max-width: 680px; margin-left: auto; margin-right: auto; }
@@ -541,9 +542,28 @@
         .single-stage { max-width: 480px; }
         .acc-grid { grid-template-columns: repeat(2, 1fr); }
       }
-      /* ---- PC ---- */
+      /* ---- PC ----
+         Two columns again on wide screens: the game panel, then
+         the side column (settings, records, how-to, FAQ) to its
+         right, the pair centred as a group so the board stays as
+         near the middle as the side column allows. The side
+         column is kept narrow and compact. While playing, the
+         side column is hidden and the game panel returns to a
+         single centred column. Phones and tablets keep the
+         single centred column above. */
       @media (min-width: 1025px) {
         .wrap { max-width: 1180px; }
+        header.top { max-width: 980px; }
+        .layout { grid-template-columns: minmax(0, 640px) 320px; gap: 20px; justify-content: center; }
+        body.playing .layout { grid-template-columns: minmax(0, 680px); }
+        .col-side { gap: 14px; }
+        .col-side .panel { padding: 14px; }
+        .col-side .acc-grid { gap: 8px; margin-bottom: 10px; }
+        .col-side .acc-box { padding: 8px 10px; }
+        .col-side .acc-box .acc-num { font-size: 26px; }
+        .col-side .acc-box.overall .acc-num { font-size: 32px; }
+        .col-side .storage-note { font-size: 12px; margin-bottom: 8px; }
+        .col-side .btn-to-top { margin-top: 10px; padding: 9px; min-height: 44px; font-size: 15px; }
         .board { max-width: 520px; }
         .kana-stage { max-width: 520px; }
         .single-stage { max-width: 520px; }
