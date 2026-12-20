@@ -583,6 +583,39 @@
         .progress-fill { transition: none; }
         .ans-btn { transition: none; }
       }
+
+      /* ---- print / PDF ----
+         Keep each list item, Q&A entry and accuracy box whole on one
+         page so text is not sliced across a page break, keep headings
+         with the text that follows, and show the FAQ answers expanded
+         (the beforeprint handler also opens the <details> elements).
+         Accuracy labels such as 「色」 are forced to print in full. */
+      @media print {
+        .guide-section li,
+        .guide-section p,
+        .faq details,
+        .acc-box,
+        .detail-row,
+        .history-list li {
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+        .guide-section h2,
+        .guide-section h3,
+        .panel h2,
+        .faq summary {
+          break-after: avoid;
+          page-break-after: avoid;
+        }
+        .faq details > p { display: block !important; }
+        .acc-box .acc-name {
+          display: block;
+          visibility: visible;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .to-top-float, .corner-result { display: none !important; }
+      }
     </style>
   </head>
   <body>
@@ -3218,6 +3251,26 @@
 
         /* show any records restored from this device */
         renderRecord();
+
+        /* print / PDF: expand the FAQ <details> so Q1-Q4 answers are
+           readable in the PDF, then restore their previous state. */
+        var faqWasOpen = null;
+        window.addEventListener("beforeprint", function () {
+          var items = document.querySelectorAll(".faq details");
+          faqWasOpen = [];
+          for (var i = 0; i < items.length; i++) {
+            faqWasOpen.push(items[i].open);
+            items[i].open = true;
+          }
+        });
+        window.addEventListener("afterprint", function () {
+          if (!faqWasOpen) return;
+          var items = document.querySelectorAll(".faq details");
+          for (var i = 0; i < items.length && i < faqWasOpen.length; i++) {
+            items[i].open = faqWasOpen[i];
+          }
+          faqWasOpen = null;
+        });
       })();
     </script>
     <script data-goatcounter="https://nktpr5478.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
