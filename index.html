@@ -264,10 +264,15 @@
       .ans-btn .ans-name { font-size: 21px; font-weight: 900; line-height: 1.2; }
       .ans-btn .ans-key { font-size: 12px; color: var(--ink-soft); }
       .ans-btn:disabled { opacity: .45; cursor: default; }
+      /* Pressed answer controls light bright yellow once (the
+         .pressed class is removed after ~0.45s in press()), the
+         same as the main app. Settings on/off controls keep
+         their green-teal colour; only these answer controls
+         change. Dark text stays readable on the yellow. */
       .ans-btn.pressed {
-        background: var(--accent); border-color: var(--accent-strong); color: var(--accent-ink);
+        background: #ffdf00; border-color: #c9a400; color: #1c2422;
       }
-      .ans-btn.pressed .ans-key { color: var(--accent-ink); opacity: .85; }
+      .ans-btn.pressed .ans-key { color: #1c2422; opacity: .85; }
       .ans-btn:not(:disabled):active { transform: scale(.97); }
 
       .main-actions { display: grid; gap: 10px; margin-top: 16px; }
@@ -544,16 +549,22 @@
       /* ---- one-screen layout + focus while playing ----
          On phones the board is capped by the viewport height
          (100dvh, so the browser toolbar is accounted for) after
-         reserving room for the compact header, the status line,
-         the mixed-n digit area, the progress bar, the answer
-         buttons and the start/stop button. That keeps board +
-         answer buttons + start button on one screen without
-         scrolling; on taller screens the usual 400px cap wins.
-         While a game runs, body.playing hides the header (title,
-         language tabs), the side column (settings, records,
-         how-to, FAQ) and the description/guide below, so only
-         the board and the answer buttons remain. Everything
-         comes back in endPlay; nothing is removed from the page. */
+         reserving room for everything else on the first screen:
+         the compact header, the status line, the mixed-n digit
+         area, the warm-up note, the progress bar, the answer
+         buttons, the quick settings above the start button
+         (n and compared types, ~195px) and the start button
+         itself. That reserve is ~605px, so on an 844px-tall
+         phone the board is ~239px and the start button still
+         fits without scrolling; on taller screens the usual
+         400px cap wins. While a game runs, body.playing hides
+         the header (title, language tabs), the quick settings,
+         the side column (settings, records, how-to, FAQ) and
+         the description/guide below, so only the board and the
+         answer buttons remain — and the reserve drops to
+         ~330px so the board does not shrink more than needed
+         while playing. Everything comes back in endPlay;
+         nothing is removed from the page. */
       body.playing header.top,
       body.playing .col-side,
       body.playing .quick-settings,
@@ -573,7 +584,37 @@
         .n-badge { height: 40px; line-height: 40px; margin-bottom: 6px; }
         .n-badge .n-badge-num { font-size: 36px; }
         .board, .kana-stage, .single-stage {
-          max-width: min(400px, max(170px, calc(100dvh - 520px)));
+          max-width: min(400px, max(170px, calc(100dvh - 605px)));
+        }
+        /* While playing the header and quick settings are
+           hidden, so reserve only ~330px and let the board
+           grow back (400px cap still applies). */
+        body.playing .board, body.playing .kana-stage, body.playing .single-stage {
+          max-width: min(400px, max(170px, calc(100dvh - 330px)));
+        }
+        /* A fourth answer button (音声) wraps to a second row
+           (+84px), and the single hiragana button is taller
+           (+16px); reserve that extra room too so the start
+           button still fits before a game. */
+        .panel:has(#btnVoice:not([hidden])) .board,
+        .panel:has(#btnVoice:not([hidden])) .kana-stage,
+        .panel:has(#btnVoice:not([hidden])) .single-stage {
+          max-width: min(400px, max(170px, calc(100dvh - 689px)));
+        }
+        body.playing .panel:has(#btnVoice:not([hidden])) .board,
+        body.playing .panel:has(#btnVoice:not([hidden])) .kana-stage,
+        body.playing .panel:has(#btnVoice:not([hidden])) .single-stage {
+          max-width: min(400px, max(170px, calc(100dvh - 414px)));
+        }
+        .panel:has(.answers.kana-only) .board,
+        .panel:has(.answers.kana-only) .kana-stage,
+        .panel:has(.answers.kana-only) .single-stage {
+          max-width: min(400px, max(170px, calc(100dvh - 621px)));
+        }
+        body.playing .panel:has(.answers.kana-only) .board,
+        body.playing .panel:has(.answers.kana-only) .kana-stage,
+        body.playing .panel:has(.answers.kana-only) .single-stage {
+          max-width: min(400px, max(170px, calc(100dvh - 346px)));
         }
         .progress-track { margin: 10px 0 2px; }
         .answers { gap: 12px; margin-top: 10px; }
@@ -2482,17 +2523,17 @@
              re-triggers the flash feedback below. */
           game.pressed[key] = true;
           ansBtns[key].classList.add("pressed");
-          /* Flash only: remove the highlight after ~35ms — midway
-             between the original ~50ms and the shortened ~20ms, per
-             the user's request. Scoring uses game.pressed above, so
-             the display timing never affects judgement. Each new
-             press restarts the timer, so the button lights up again
-             on every press. */
+          /* Flash only: the bright-yellow highlight (see
+             .ans-btn.pressed) is removed after ~0.45s, the same
+             as the main app — one press, one light. Scoring uses
+             game.pressed above, so the display timing never
+             affects judgement. Each new press restarts the
+             timer, so the button lights up again on every press. */
           if (pressedTimers[key]) { clearTimeout(pressedTimers[key]); delete pressedTimers[key]; }
           pressedTimers[key] = setTimeout(function () {
             ansBtns[key].classList.remove("pressed");
             delete pressedTimers[key];
-          }, 35);
+          }, 450);
           /* Keyboard presses also dent the on-screen button
              briefly, so it is clear which key was hit. */
           if (viaKey) {
