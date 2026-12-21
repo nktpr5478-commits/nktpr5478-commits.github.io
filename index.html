@@ -198,7 +198,7 @@
         display: flex; align-items: center; justify-content: center;
       }
       .cell.active { background: var(--cell-active); border-color: var(--accent); }
-      .cell svg { width: 72%; height: 72%; display: block; }
+      .cell svg { width: 100%; height: 100%; display: block; }
       /* Shape figures fill the whole cell so their viewBox units
          read directly as % of the cell (see SHAPE_SIZE_CONFIG).
          The crocodile keeps the 72% size above. */
@@ -224,7 +224,7 @@
         display: flex; align-items: center; justify-content: center;
       }
       .single-stage.active { background: var(--cell-active); border-color: var(--accent); }
-      .single-stage svg { width: 72%; height: 72%; display: block; }
+      .single-stage svg { width: 100%; height: 100%; display: block; }
       /* Voice-only games: the crocodile sits in the centre with no cell
          around it at all — the stage's background and border stay
          transparent, in the .active state too. */
@@ -1803,46 +1803,31 @@
           var idx = COLORS[colorIdx] ? colorIdx : 0;
           var fill = COLORS[idx];
           var stroke = STROKES[idx];
-          /* Relative shape sizes (Gemini's rule, 2026-12-21):
-             size = bounding extent as % of the cell's inner
-             square (the svg fills the cell, viewBox 0 0 100 100,
-             so units are %). base = the drawn figure's current
-             bounding extent, cx/cy = its bounding-box centre;
-             each figure is scaled about that centre to size, so
-             proportions never distort. Only the triangle gets an
-             upward optical shift (shiftY) so it does not look
-             bottom-heavy; the other five stay centred. */
-          var SHAPE_SIZE_CONFIG = [
-            { size: 68, base: 74, cx: 50, cy: 50 },              // 0: まる
-            { size: 60, base: 70, cx: 50, cy: 50 },              // 1: しかく
-            { size: 69, base: 90, cx: 50, cy: 47.5, shiftY: -4 },// 2: さんかく
-            { size: 66, base: 76, cx: 50, cy: 50 },              // 3: 十字
-            { size: 72, base: 92, cx: 50, cy: 49 },              // 4: ほし
-            { size: 67, base: 76, cx: 50, cy: 49.5 }             // 5: ハート
-          ];
-          var cfg = SHAPE_SIZE_CONFIG[shapeIdx] || SHAPE_SIZE_CONFIG[5];
-          var scale = cfg.size / cfg.base;
           var inner;
           switch (shapeIdx) {
-            case 0: inner = '<circle cx="50" cy="50" r="37"/>'; break;
-            case 1: inner = '<rect x="15" y="15" width="70" height="70" rx="5"/>'; break;
-            case 2: inner = '<polygon points="50,5 95,90 5,90"/>'; break;
-            case 3: inner = '<rect x="36" y="12" width="28" height="76" rx="4"/><rect x="12" y="36" width="76" height="28" rx="4"/>'; break;
-            case 4: inner = '<polygon points="50,5 62,37 96,37 68,58 79,93 50,71 21,93 32,58 4,37 38,37"/>'; break;
-            default: inner = '<path d="M50,87 C45,83 12,59 12,35 C12,21 22,12 34,12 C42,12 48,17 50,26 C52,17 58,12 66,12 C78,12 88,21 88,35 C88,59 55,83 50,87 Z"/>'; break;
+            case 0: // まる
+              inner = '<circle cx="50" cy="50" r="26.64"/>';
+              break;
+            case 1: // しかく
+              inner = '<rect x="24.8" y="24.8" width="50.4" height="50.4" rx="3.6"/>';
+              break;
+            case 2: // さんかく（上シフト5%: y - 5）
+              inner = '<polygon points="50,12.6 82.4,73.8 17.6,73.8"/>';
+              break;
+            case 3: // 十字
+              inner = '<rect x="39.92" y="22.64" width="20.16" height="54.72" rx="2.88"/><rect x="22.64" y="39.92" width="54.72" height="20.16" rx="2.88"/>';
+              break;
+            case 4: // ほし
+              inner = '<polygon points="50,17.6 58.64,40.64 83.12,40.64 62.96,55.76 70.88,80.96 50,65.12 29.12,80.96 37.04,55.76 16.88,40.64 41.36,40.64"/>';
+              break;
+            default: // ハート
+              inner = '<path d="M50,76.64 C46.4,73.76 22.64,56.48 22.64,39.2 C22.64,29.12 29.84,22.64 38.48,22.64 C44.24,22.64 48.56,26.24 50,32.72 C51.44,26.24 55.76,22.64 61.52,22.64 C70.16,22.64 77.36,29.12 77.36,39.2 C77.36,56.48 53.6,73.76 50,76.64 Z"/>';
+              break;
           }
-          /* Outline width: 3.6% of the cell after scaling (the
-             same cell-relative thickness as before, when the svg
-             was 72% of the cell and stroke-width was 5), so the
-             outline extends 1.8% beyond the figure on each side
-             and every margin stays >= 10% including the outline.
-             Size/shift live on this inner <g>, separate from any
-             outer element, so nothing else can overwrite them. */
           var outline = stroke
-            ? '<g fill="' + stroke + '" stroke="' + stroke + '" stroke-width="' + (3.6 / scale).toFixed(2) + '" stroke-linejoin="round">' + inner + '</g>'
+            ? '<g fill="' + stroke + '" stroke="' + stroke + '" stroke-width="3.6" stroke-linejoin="round">' + inner + '</g>'
             : '';
-          var transform = 'translate(50 ' + (50 + (cfg.shiftY || 0)) + ') scale(' + scale.toFixed(4) + ') translate(-' + cfg.cx + ' -' + cfg.cy + ')';
-          return '<svg class="shape-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="' + transform + '">' + outline + '<g fill="' + fill + '">' + inner + '</g></g></svg>';
+          return '<svg viewBox="0 0 100 100" aria-hidden="true">' + outline + '<g fill="' + fill + '">' + inner + '</g></svg>';
         }
 
         /* Crocodile shown for a voice-only game (位置・色・形 none
