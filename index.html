@@ -643,7 +643,25 @@
         .layout { gap: 14px; }
         .panel { padding: 14px; }
         .status-row { margin-bottom: 2px; }
-        .n-badge { height: 30px; line-height: 30px; margin-bottom: 2px; }
+        /* Mixed-n digit area (2026-12-21): when "nを混ぜる" is
+           off the area takes no space at all; when on it always
+           reserves 34px + 2px (the 28px digit plus its 3px
+           borders), visible or hidden, so the board never moves
+           between waiting, starting and playing. body.mix-n is
+           set by applyMixUI and cannot change mid-game. */
+        body:not(.mix-n) .n-badge,
+        body:not(.mix-n) .n-badge[hidden] {
+          display: none !important;
+        }
+        body.mix-n .n-badge,
+        body.mix-n .n-badge[hidden] {
+          display: flex !important;
+          align-items: center;
+          justify-content: center;
+          height: 34px;
+          line-height: 34px;
+          margin-bottom: 2px;
+        }
         .n-badge .n-badge-num { font-size: 28px; }
         /* Before a game the board uses the full panel width
            (2026-12-20: the old 100dvh-605px reserve made the
@@ -676,7 +694,7 @@
         .answers.kana-only .ans-btn { min-height: 84px; }
         .quick-settings { margin-top: 10px; gap: 8px; }
         .quick-settings .mod-label, .quick-settings .n-label { font-size: 14px; margin-bottom: 4px; }
-        .warmup-note { height: 18px; line-height: 18px; font-size: 13px; }
+        .panel .warmup-note { height: 18px; line-height: 18px; font-size: 13px; }
         .btn-start { min-height: 52px; padding: 10px; }
         .panel .btn-start, .btn-stop { margin-top: 12px; }
       }
@@ -2120,6 +2138,7 @@
             var mchk = btnMixMode.querySelector(".mod-check");
             if (mchk) mchk.textContent = mixN ? "✓" : "";
           }
+          document.body.classList.toggle("mix-n", mixN);
           updateStartLabel();
         }
         if (btnMixMode) {
