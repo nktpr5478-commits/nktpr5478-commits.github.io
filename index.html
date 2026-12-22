@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     
     
@@ -56,25 +56,6 @@
         --cell-line: #CBD2D9;
         --cell-active: #ffffff;
         --shadow: 0 1px 2px rgba(20, 40, 35, .06), 0 8px 24px rgba(20, 40, 35, .06);
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #F5F6F8;
-          --surface: #ffffff;
-          --surface-2: #e9eeec;
-          --ink: #1c2422;
-          --ink-soft: #4c5a56;
-          --line: #d3dcd8;
-          --accent: #0e6b5c;
-          --accent-strong: #095244;
-          --accent-ink: #ffffff;
-          --warn: #b3402a;
-          --good: #0e6b5c;
-          --cell: #EAECEF;
-          --cell-line: #CBD2D9;
-          --cell-active: #ffffff;
-          --shadow: 0 1px 2px rgba(20, 40, 35, .06), 0 8px 24px rgba(20, 40, 35, .06);
-        }
       }
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; overflow-x: hidden; overflow-x: clip; }
@@ -199,10 +180,6 @@
       }
       .cell.active { background: var(--cell-active); border-color: var(--accent); }
       .cell svg { width: 100%; height: 100%; display: block; }
-      /* Shape figures fill the whole cell so their viewBox units
-         read directly as % of the cell (see SHAPE_SIZE_CONFIG).
-         The crocodile keeps the 72% size above. */
-      .cell svg.shape-svg, .single-stage svg.shape-svg { width: 100%; height: 100%; }
 
       /* ---- hiragana stage ---- */
       .kana-stage {
