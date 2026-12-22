@@ -1774,12 +1774,21 @@
             "#4B5563", // 1: きいろ（明るい背景での縁取り）
             null,      // 2: みどり
             null,      // 3: あお
-            null,      // 4: あかむらさき
+            "#7D3E62", // 4: あかむらさき（明るい背景での細い縁取り）
             null       // 5: くろ
+          ];
+          var STROKE_WIDTHS = [
+            0,   // 0: あか
+            3.6, // 1: きいろ（外側に見える幅 1.8）
+            0,   // 2: みどり
+            0,   // 3: あお
+            2.4, // 4: あかむらさき（外側に見える幅 1.2）
+            0    // 5: くろ
           ];
           var idx = COLORS[colorIdx] ? colorIdx : 0;
           var fill = COLORS[idx];
           var stroke = STROKES[idx];
+          var strokeWidth = STROKE_WIDTHS[idx];
           var inner;
           switch (shapeIdx) {
             case 0: // まる
@@ -1802,7 +1811,7 @@
               break;
           }
           var outline = stroke
-            ? '<g fill="' + stroke + '" stroke="' + stroke + '" stroke-width="3.6" stroke-linejoin="round">' + inner + '</g>'
+            ? '<g fill="' + stroke + '" stroke="' + stroke + '" stroke-width="' + strokeWidth + '" stroke-linejoin="round">' + inner + '</g>'
             : '';
           return '<svg viewBox="0 0 100 100" aria-hidden="true">' + outline + '<g fill="' + fill + '">' + inner + '</g></svg>';
         }
