@@ -41,7 +41,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Old+Mincho:wght@700&display=swap" rel="stylesheet" />
     <style>
       :root {
-        --bg: #f4f6f5;
+        --bg: #F5F6F8;
         --surface: #ffffff;
         --surface-2: #e9eeec;
         --ink: #1c2422;
@@ -52,14 +52,14 @@
         --accent-ink: #ffffff;
         --warn: #b3402a;
         --good: #0e6b5c;
-        --cell: #e6e8e7;
-        --cell-line: #7a8581;
+        --cell: #EAECEF;
+        --cell-line: #CBD2D9;
         --cell-active: #ffffff;
         --shadow: 0 1px 2px rgba(20, 40, 35, .06), 0 8px 24px rgba(20, 40, 35, .06);
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #12181a;
+          --bg: #1A1C20;
           --surface: #1b2326;
           --surface-2: #242e31;
           --ink: #e8efec;
@@ -70,9 +70,9 @@
           --accent-ink: #0b1512;
           --warn: #e07a5f;
           --good: #4cc3ab;
-          --cell: #d5dad8;
-          --cell-line: #5a6360;
-          --cell-active: #f1f4f3;
+          --cell: #2C3038;
+          --cell-line: #454B57;
+          --cell-active: #343A44;
           --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
         }
       }
@@ -210,7 +210,7 @@
         background: var(--cell); border: 1.5px solid var(--cell-line); border-radius: 8px;
         display: flex; align-items: center; justify-content: center;
       }
-      .kana-char { font-size: clamp(120px, 40vw, 190px); font-weight: 900; line-height: 1; color: #1c2422; }
+      .kana-char { font-size: clamp(120px, 40vw, 190px); font-weight: 900; line-height: 1; color: var(--ink); }
       .is-off { opacity: .45; }
 
       /* ---- single-cell stage ----
@@ -1167,7 +1167,7 @@
             <h2 style="color:var(--ink)">遊び方</h2>
             <p>盤面に図形が1つずつ表示されます。<b>n個前</b>の図形と比べて、設定で選んだ種類が同じなら、そのボタンを押してください。たとえば位置だけを選べば位置だけ、色と形を選べばその2つだけを比べます。複数の条件が同時に当てはまることもあります。変わるのは選んだ種類だけです。位置を選んでいないときは盤面ではなく真ん中に1マスだけが大きく表示され、位置は固定です。色を選んでいないときは色は「あか」に、形を選んでいないときは形は「まる」に固定されます。</p>
             <p>最初のn回は比べる相手がないので、採点されません。パソコンではキーボードの <b>A（位置）・S（色）・D（形）・F（音声）</b> でも答えられます（選んだ種類だけ有効です）。</p>
-            <p>色は あか・きいろ・みどり・あお・ピンク・くろ の6色、形は まる・しかく・さんかく・十字（＋）・ほし・ハート の6種類です。盤面の大きさは設定で 2×2・3×3・4×4・5×5 から選べます。</p>
+            <p>色は あか・きいろ・みどり・あお・みずいろ・しろ の6色、形は まる・しかく・さんかく・十字（＋）・ほし・ハート の6種類です。盤面の大きさは設定で 2×2・3×3・4×4・5×5 から選べます。</p>
             <p>設定で<b>音声</b>を選ぶと、図形が表示されるのと同時に、五十音の音が1つ読み上げられます。n個前と同じ音が聞こえたら<b>「音声」ボタン（Fキー）</b>を押してください。音が出るので、音量に気をつけてください。</p>
             <p>設定の<b>ひらがなモード</b>にチェックを付けると、五十音の文字が1つずつ大きく中央に表示される、ひらがなだけのnバックになります。このとき位置・色・形は使いません。n個前と同じ文字が出たら<b>「ひらがな」ボタン（Aキー）</b>を押してください。</p>
             <p>設定の<b>「nを混ぜる（指示に従う）」</b>をオンにすると、1回のゲームの中で試行ごとに<b>指示</b>（「1バック」「2バック」など）が画面に出て、その数だけ前と比べるようになります。指示の数字は1からnのあいだでランダムに出るので、毎回ちがう数だけ前を思い出す必要があります。オフのときは、最初から最後までnで固定です。</p>
@@ -1251,7 +1251,7 @@
         "use strict";
 
         /* ---------- constants ---------- */
-        var COLOR_NAMES = ["あか", "きいろ", "みどり", "あお", "ピンク", "くろ"];
+        var COLOR_NAMES = ["あか", "きいろ", "みどり", "あお", "みずいろ", "しろ"];
         var SHAPE_NAMES = ["まる", "しかく", "さんかく", "十字", "ほし", "ハート"];
         /* gojuon: the 46 basic kana (ゐ・ゑ excluded) */
         var KANA = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん".split("");
@@ -1407,7 +1407,7 @@
             howtoTitle: "遊び方",
             howto1: "盤面に図形が1つずつ表示されます。<b>n個前</b>の図形と比べて、設定で選んだ種類が同じなら、そのボタンを押してください。たとえば位置だけを選べば位置だけ、色と形を選べばその2つだけを比べます。複数の条件が同時に当てはまることもあります。変わるのは選んだ種類だけです。位置を選んでいないときは盤面ではなく真ん中に1マスだけが大きく表示され、位置は固定です。色を選んでいないときは色は「あか」に、形を選んでいないときは形は「まる」に固定されます。",
             howto2: "最初のn回は比べる相手がないので、採点されません。パソコンではキーボードの <b>A（位置）・S（色）・D（形）・F（音声）</b> でも答えられます（選んだ種類だけ有効です）。",
-            howto3: "色は あか・きいろ・みどり・あお・ピンク・くろ の6色、形は まる・しかく・さんかく・十字（＋）・ほし・ハート の6種類です。盤面の大きさは設定で 2×2・3×3・4×4・5×5 から選べます。",
+            howto3: "色は あか・きいろ・みどり・あお・みずいろ・しろ の6色、形は まる・しかく・さんかく・十字（＋）・ほし・ハート の6種類です。盤面の大きさは設定で 2×2・3×3・4×4・5×5 から選べます。",
             howto4: "設定で<b>音声</b>を選ぶと、図形が表示されるのと同時に、五十音の音が1つ読み上げられます。n個前と同じ音が聞こえたら<b>「音声」ボタン（Fキー）</b>を押してください。音が出るので、音量に気をつけてください。",
             howto5: "設定の<b>ひらがなモード</b>にチェックを付けると、五十音の文字が1つずつ大きく中央に表示される、ひらがなだけのnバックになります。このとき位置・色・形は使いません。n個前と同じ文字が出たら<b>「ひらがな」ボタン（Aキー）</b>を押してください。",
             howto6: "設定の<b>「nを混ぜる（指示に従う）」</b>をオンにすると、1回のゲームの中で試行ごとに<b>指示</b>（「1バック」「2バック」など）が画面に出て、その数だけ前と比べるようになります。指示の数字は1からnのあいだでランダムに出るので、毎回ちがう数だけ前を思い出す必要があります。オフのときは、最初から最後までnで固定です。",
@@ -1560,7 +1560,7 @@
             howtoTitle: "How to play",
             howto1: "Shapes appear one at a time on the grid. Compare each shape with the one <b>n steps back</b>, and press the button for any selected type that matches. If you select position only, you compare position only; if you select color and shape, you compare just those two. Several types can match at the same time. Only the selected types change: when position is not selected, there is no grid — one large cell is shown in the center and the position stays fixed. When color is not selected, the color is fixed to Red, and when shape is not selected, the shape is fixed to Circle.",
             howto2: "The first n trials have nothing to compare with, so they are not scored. On a computer you can also answer with the keyboard: <b>A (position), S (color), D (shape), F (sound)</b> — only the selected types are active.",
-            howto3: "There are 6 colors — Red, Yellow, Green, Blue, Pink and Black — and 6 shapes — Circle, Square, Triangle, Plus, Star and Heart. The grid size can be set to 2×2, 3×3, 4×4 or 5×5 in the settings.",
+            howto3: "There are 6 colors — Red, Yellow, Green, Blue, Cyan and White — and 6 shapes — Circle, Square, Triangle, Plus, Star and Heart. The grid size can be set to 2×2, 3×3, 4×4 or 5×5 in the settings.",
             howto4: "If you select <b>Sound</b> in the settings, one letter is read aloud at the same time as each shape appears. When you hear the same sound as n steps back, press the <b>Sound button (F key)</b>. Sound will play, so please watch the volume.",
             howto5: "Turn on <b>Letter mode</b> in the settings to play an n-back with alphabet letters only, shown one at a time, large, in the center. Position, color and shape are not used. When the same letter as n steps back appears, press the <b>Letters button (A key)</b>.",
             howto6: "Turn on <b>Mix n (follow the number shown)</b> in the settings and each trial shows an instruction number (\"1-back\", \"2-back\" and so on); you compare that many trials back. The number is random between 1 and n, so you have to recall a different distance each time. When off, n stays fixed from start to finish.",
@@ -1785,24 +1785,28 @@
 
         function shapeSVG(shapeIdx, colorIdx) {
           var COLORS = [
-            "#D55E00", // 0: あか (Okabe-Ito Vermilion)
-            "#F0E442", // 1: きいろ (Okabe-Ito Yellow)
-            "#009E73", // 2: みどり (Okabe-Ito Bluish Green)
-            "#0072B2", // 3: あお (Okabe-Ito Blue)
-            "#CC79A7", // 4: ピンク (Okabe-Ito)
-            "#000000"  // 5: くろ (Okabe-Ito Black)
+            "#FF3B30", // 0: あか
+            "#FFCC00", // 1: きいろ
+            "#34C759", // 2: みどり
+            "#007AFF", // 3: あお
+            "#32ADE6", // 4: みずいろ
+            "#F2F2F7"  // 5: しろ（ライトモードでは下で黒に切替）
           ];
           var STROKES = [
             null,      // 0: あか
-            "#7a6a00", // 1: きいろ（白・ダーク点灯マス双方で視認性確保）
+            "#7a6a00", // 1: きいろ（明るい色の縁取り）
             null,      // 2: みどり
             null,      // 3: あお
-            "#7d3e62", // 4: ピンク（ダーク点灯マス #f1f4f3 でコントラスト比3:1未満になるため補強）
-            null       // 5: くろ
+            "#155e75", // 4: みずいろ（明るい色の縁取り）
+            "#454B57"  // 5: しろ（明るい色の縁取り。ライトモードでは不要）
           ];
           var idx = COLORS[colorIdx] ? colorIdx : 0;
           var fill = COLORS[idx];
           var stroke = STROKES[idx];
+          if (idx === 5 && !(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+            fill = "#1C1C1E"; // しろはライトモードでは黒（背景と高コントラスト）
+            stroke = null;
+          }
           var inner;
           switch (shapeIdx) {
             case 0: // まる
@@ -1812,7 +1816,7 @@
               inner = '<rect x="24.8" y="24.8" width="50.4" height="50.4" rx="3.6"/>';
               break;
             case 2: // さんかく（上シフト5%: y - 5）
-              inner = '<polygon points="50,12.6 82.4,73.8 17.6,73.8"/>';
+              inner = '<polygon points="50,14.37 80.99,72.91 19.01,72.91"/>';
               break;
             case 3: // 十字
               inner = '<rect x="39.92" y="22.64" width="20.16" height="54.72" rx="2.88"/><rect x="22.64" y="39.92" width="54.72" height="20.16" rx="2.88"/>';
@@ -2251,8 +2255,8 @@
 
           MODS.forEach(function (m) { m.name = t("mod_" + m.key); });
           COLOR_NAMES = lang === "en"
-            ? ["Red", "Yellow", "Green", "Blue", "Pink", "Black"]
-            : ["あか", "きいろ", "みどり", "あお", "ピンク", "くろ"];
+            ? ["Red", "Yellow", "Green", "Blue", "Cyan", "White"]
+            : ["あか", "きいろ", "みどり", "あお", "みずいろ", "しろ"];
           SHAPE_NAMES = lang === "en"
             ? ["Circle", "Square", "Triangle", "Plus", "Star", "Heart"]
             : ["まる", "しかく", "さんかく", "十字", "ほし", "ハート"];
