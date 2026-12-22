@@ -671,7 +671,9 @@
         }
         .progress-track { margin: 4px 0 0; }
         .answers { gap: 12px; margin-top: 4px; }
-        .ans-btn { min-height: 72px; padding: 8px 4px; }
+        .ans-btn { min-height: 72px; padding: 8px 4px; transition: background .03s, border-color .03s, transform .06s ease; }
+        .ans-btn:not(:disabled):active { transform: scale(.96); }
+        .ans-btn .ans-key { display: none; }
         .answers.kana-only .ans-btn { min-height: 84px; }
         .quick-settings { margin-top: 10px; gap: 8px; }
         .quick-settings .mod-label, .quick-settings .n-label { font-size: 14px; margin-bottom: 4px; }
@@ -2802,15 +2804,16 @@
         });
         document.addEventListener("keydown", function (e) {
           if (!playing || e.repeat) return;
+          var target = e.target;
+          if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" ||
+              target.tagName === "SELECT" || target.isContentEditable)) return;
           var k = e.key.toLowerCase();
           if (game && gameMods(game).indexOf("kana") >= 0) {
-            if (k === "a") press("kana", true);
+            if (k === "a" && ansBtns.kana && !ansBtns.kana.disabled) press("kana", true);
             return;
           }
-          if (k === "a") press("pos", true);
-          else if (k === "s") press("col", true);
-          else if (k === "d") press("shp", true);
-          else if (k === "f") press("voice", true);
+          var keyMod = { a: "pos", s: "col", d: "shp", f: "voice" }[k];
+          if (keyMod && ansBtns[keyMod] && !ansBtns[keyMod].disabled) press(keyMod, true);
         });
 
         /* The one definition of a scored trial, shared by scoring,
