@@ -202,72 +202,57 @@
       }
       .single-stage.active { background: var(--cell-active); border-color: var(--accent); }
       .single-stage svg { width: 100%; height: 100%; display: block; }
-      /* Voice-only games: the voice bars sit in the centre with no cell
+      /* Voice-only games: the voice waveform sits in the centre with no cell
          around them at all — the stage's background and border stay
          transparent, in the .active state too. */
       .single-stage.croc-stage { background: transparent; border-color: transparent; }
       .single-stage.croc-stage.active { background: transparent; border-color: transparent; }
 
-      /* ---- voice bars (voice-only games) ----
+      /* ---- voice waveform (voice-only games) ----
          When only 音声 is compared, one horizontal baseline sits
          in the centre with no frame around it and stays on screen
-         for the whole game; the 10 bars are hidden inside it
-         (scaleY(0), opacity 0) while silent. The .speaking class
-         on the croc-face svg — set by speakVoice at the moment
-         the symbol is spoken — draws one waveform from the
-         leftmost bar to the rightmost: each bar is drawn at its
-         maximum height (tallest at the left, decaying to the
-         right) and grows around its own centre (transform-origin
-         in SVG coordinates, so iOS Safari does not shift it),
-         delayed 30ms more than its left neighbour. 270ms + 80ms
-         = 350ms to draw all 10 bars, and fill-mode: forwards
-         keeps the finished waveform on screen — it does not
-         shrink away when the utterance ends, but stays until
-         the next symbol redraws it from the leftmost bar, or
-         play stops and the stage returns to the baseline. */
+         for the whole game while silent. The .speaking class on
+         the croc-face svg — set by speakVoice at the moment the
+         symbol is spoken — traces one continuous rounded waveform
+         path from left to right (largest rise early, decaying to
+         the right) over 420ms; the baseline is hidden while the
+         waveform is shown so it never crosses the peaks, with no
+         transition so resets do not flicker. fill-mode: forwards
+         keeps the finished waveform on screen — it does not fade
+         when the utterance ends, but stays until the next symbol
+         redraws it from the left end, or play stops and the stage
+         returns to the baseline. pathLength="100" normalises the
+         dash maths; dasharray/offset 102 (a little over 100)
+         plus opacity 0 while silent keep any round line-cap dot
+         from showing at the left end. */
       .croc-face .voice-baseline {
         stroke: var(--accent);
-        stroke-width: 2.5;
+        stroke-width: 4;
         stroke-linecap: round;
         opacity: 0.40;
       }
-      .croc-face .voice-bar {
-        fill: var(--accent);
+      .croc-face.speaking .voice-baseline { opacity: 0; }
+      .croc-face .voice-wave-path {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 10;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 102;
+        stroke-dashoffset: 102;
         opacity: 0;
-        transform: scaleY(0);
-        transform-box: view-box;
       }
-      .croc-face .b1 { transform-origin: 48px 120px; }
-      .croc-face .b2 { transform-origin: 64px 120px; }
-      .croc-face .b3 { transform-origin: 80px 120px; }
-      .croc-face .b4 { transform-origin: 96px 120px; }
-      .croc-face .b5 { transform-origin: 112px 120px; }
-      .croc-face .b6 { transform-origin: 128px 120px; }
-      .croc-face .b7 { transform-origin: 144px 120px; }
-      .croc-face .b8 { transform-origin: 160px 120px; }
-      .croc-face .b9 { transform-origin: 176px 120px; }
-      .croc-face .b10 { transform-origin: 192px 120px; }
-      @keyframes voiceBarDraw {
-        0% { transform: scaleY(0); opacity: 0.85; }
-        100% { transform: scaleY(1); opacity: 1; }
+      @keyframes voiceWaveTrace {
+        0% { stroke-dashoffset: 102; opacity: 1; }
+        100% { stroke-dashoffset: 0; opacity: 1; }
       }
-      .croc-face.speaking .voice-bar {
-        animation-name: voiceBarDraw;
-        animation-duration: 80ms;
-        animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      .croc-face.speaking .voice-wave-path {
+        animation-name: voiceWaveTrace;
+        animation-duration: 420ms;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
         animation-iteration-count: 1;
         animation-fill-mode: forwards;
       }
-      .croc-face.speaking .b1 { animation-delay: 0ms; }
-      .croc-face.speaking .b2 { animation-delay: 30ms; }
-      .croc-face.speaking .b3 { animation-delay: 60ms; }
-      .croc-face.speaking .b4 { animation-delay: 90ms; }
-      .croc-face.speaking .b5 { animation-delay: 120ms; }
-      .croc-face.speaking .b6 { animation-delay: 150ms; }
-      .croc-face.speaking .b7 { animation-delay: 180ms; }
-      .croc-face.speaking .b8 { animation-delay: 210ms; }
-      .croc-face.speaking .b9 { animation-delay: 240ms; }
-      .croc-face.speaking .b10 { animation-delay: 270ms; }
 
       .progress-track { height: 6px; background: var(--surface-2); border-radius: 3px; margin: 16px 0 4px; overflow: hidden; }
       .progress-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 3px; transition: width .2s linear; }
@@ -820,7 +805,7 @@
       @media (prefers-reduced-motion: reduce) {
         .progress-fill { transition: none; }
         .ans-btn { transition: none; }
-        .croc-face.speaking .voice-bar { animation: none; transform: scaleY(1); opacity: 0.90; }
+        .croc-face.speaking .voice-wave-path { animation: none; stroke-dashoffset: 0; opacity: 1; }
       }
 
 
@@ -1869,18 +1854,19 @@
           return '<svg viewBox="0 0 100 100" aria-hidden="true">' + outline + '<g fill="' + fill + '">' + inner + '</g></svg>';
         }
 
-        /* Voice bars shown for a voice-only game (位置・色・形 none
-           selected): a horizontal baseline with 10 bars behind it,
-           centred in a 240x240 viewBox (width 8, gap 8, total width
-           152, side margins 44). Each bar is drawn at its maximum
-           height — tallest at the left, decaying to the right — and
-           hidden inside the baseline while silent; the .speaking
-           class runs one left-to-right wave while the symbol is
-           being spoken (see the .croc-face CSS). Drawn once at game
-           start, frameless in the centre, and stays on screen until
-           the game ends — see showCroc / hideCroc. */
+        /* Voice waveform shown for a voice-only game (位置・色・形
+           none selected): a horizontal baseline (x 24-216, y 120)
+           plus one continuous rounded waveform path in a 240x240
+           viewBox — four peaks and three troughs, the second
+           peak/trough largest (y 44-196), decaying smoothly to
+           the right, hidden (dashoffset 102, opacity 0) while
+           silent. The .speaking class traces it left to right
+           while the symbol is being spoken and it stays drawn
+           until the next symbol (see the .croc-face CSS). Drawn
+           once at game start, frameless in the centre, and stays
+           on screen until the game ends — see showCroc / hideCroc. */
         function crocSVG() {
-          return '<svg class="croc-face" viewBox="0 0 240 240" aria-hidden="true"><line class="voice-baseline" x1="44" y1="120" x2="196" y2="120"/><rect class="voice-bar b1" x="44" y="72" width="8" height="96" rx="4"/><rect class="voice-bar b2" x="60" y="78" width="8" height="84" rx="4"/><rect class="voice-bar b3" x="76" y="84" width="8" height="72" rx="4"/><rect class="voice-bar b4" x="92" y="89" width="8" height="62" rx="4"/><rect class="voice-bar b5" x="108" y="94" width="8" height="52" rx="4"/><rect class="voice-bar b6" x="124" y="98" width="8" height="44" rx="4"/><rect class="voice-bar b7" x="140" y="102" width="8" height="36" rx="4"/><rect class="voice-bar b8" x="156" y="106" width="8" height="28" rx="4"/><rect class="voice-bar b9" x="172" y="109" width="8" height="22" rx="4"/><rect class="voice-bar b10" x="188" y="112" width="8" height="16" rx="4"/></svg>';
+          return '<svg class="croc-face" viewBox="0 0 240 240" aria-hidden="true"><line class="voice-baseline" x1="24" y1="120" x2="216" y2="120"/><path class="voice-wave-path" pathLength="100" d="M 24 120 L 40 120 A 10 10 0 0 0 50 110 L 50 82 A 10 10 0 0 1 70 82 L 70 168 A 10 10 0 0 0 90 168 L 90 54 A 10 10 0 0 1 110 54 L 110 186 A 10 10 0 0 0 130 186 L 130 88 A 10 10 0 0 1 150 88 L 150 148 A 10 10 0 0 0 170 148 L 170 104 A 10 10 0 0 1 190 104 L 190 110 A 10 10 0 0 0 200 120 L 216 120"/></svg>';
         }
 
         /* ---------- dom ---------- */
@@ -2042,7 +2028,7 @@
           if (typeof updateMatchEnabled === "function") { try { updateMatchEnabled(); } catch (e) {} }
           if (typeof renderRecord === "function") { try { renderRecord(); } catch (e) {} }
           /* Keep the idle stage in step with the settings: with
-             音声 as the only compared type, the voice bars are already
+             音声 as the only compared type, the voice waveform is already
              on stage before the game starts. refreshIdleStage lives
              with the game state further down; idleStageReady stays
              false until that section has run, so the applyModsUI
@@ -2572,9 +2558,9 @@
         var timers = [];
         var game = null; // {n, total, seqs, idx, pressed, stats}
 
-        /* Voice-only games keep the voice bars on screen for the whole
+        /* Voice-only games keep the voice waveform on screen for the whole
            game: crocShown marks that the single stage currently
-           holds the voice bars, so clearBoard leaves them alone between
+           holds the voice waveform, so clearBoard leaves them alone between
            trials. showCroc also gives the stage its frameless
            .croc-stage look; hideCroc restores the normal stage. */
         var crocShown = false;
@@ -2596,11 +2582,11 @@
           crocShown = false;
         }
         /* Idle stage: with 音声 as the only compared type (and
-           ひらがなモード off), the voice bars are on stage from the
+           ひらがなモード off), the voice waveform is on stage from the
            start, before any game begins — not only once 開始 is
            pressed. refreshIdleStage decides the not-playing stage
            from the current SETTINGS (not from a running game): it
-           shows the voice bars for a voice-only setup and takes them
+           shows the voice waveform for a voice-only setup and takes them
            down again as soon as any other type is selected, so the
            stage falls back to the usual empty cell / board. It runs
            when the settings change (via applyModsUI), at the end of
@@ -2620,14 +2606,14 @@
         }
         idleStageReady = true;
         refreshIdleStage();
-        /* The voice-bar waveform is drawn when a symbol is spoken
+        /* The voice waveform is drawn when a symbol is spoken
            and then stays on screen: nothing switches .speaking
            off when the utterance ends, so the finished waveform
            remains until the next symbol. speakSeq numbers each
            utterance, so a stale delayed callback can never affect
            the current one. Restarting removes .speaking and
            forces a reflow before re-adding it, so every utterance
-           redraws from the leftmost bar, even at the shortest
+           redraws from the left end, even at the shortest
            trial spacing. Only stopping play (stopSpeech, via
            endPlay) removes .speaking and returns the stage to
            the baseline alone. */
@@ -2673,8 +2659,8 @@
         }
         function clearBoard() {
           cells.forEach(function (c) { c.classList.remove("active"); c.innerHTML = ""; });
-          /* While the voice bars are up (voice-only game) the single stage
-             is left untouched: the bars stay up for the whole game
+          /* While the voice waveform is up (voice-only game) the single stage
+             is left untouched: it stays up for the whole game
              instead of blinking off between trials. */
           if (singleStage && !crocShown) { singleStage.classList.remove("active"); singleStage.innerHTML = ""; }
           if (kanaChar) kanaChar.textContent = "";
@@ -2768,7 +2754,7 @@
           return inLang[0];
         }
         /* WAVE_LEAD_MS: how many milliseconds the actual speak() call
-           is delayed after the voice-bar wave starts.
+           is delayed after the voice waveform starts.
            波と音を同時にするため0。ずれる場合はここで調整。
            When 0, speak() is called immediately without a timer so
            the wave and the sound start at the same moment; when
@@ -2784,11 +2770,11 @@
             u.rate = 0.85;
             var voice = pickVoice(u.lang);
             if (voice) { u.voice = voice; if (voice.lang) u.lang = voice.lang; }
-            /* The voice-bar waveform is drawn for this utterance:
+            /* The voice waveform is drawn for this utterance:
                it starts now, immediately, and stays on screen
                after the utterance ends (no onend/onerror handler
                and no timer switches .speaking off), until the
-               next symbol redraws it from the leftmost bar.
+               next symbol redraws it from the left end.
                When WAVE_LEAD_MS is 0, the actual speak() call
                happens right here at the same moment — not via
                later(), since even a 0ms timer defers to a later
@@ -2969,11 +2955,11 @@
                  never changes. */
               if (modsNow.indexOf("col") < 0 && modsNow.indexOf("shp") < 0) {
                 /* Voice-only game (位置・色・形 none compared):
-                   the voice bars were drawn once at game start and stay
+                   the voice waveform was drawn once at game start and stays
                    on screen, frameless, for the whole game —
                    nothing is redrawn or re-lit per trial; only the
                    wave runs, while the voice speaks. showCroc
-                   here is only a fallback in case the bars are
+                   here is only a fallback in case it is
                    somehow not on stage yet. */
                 if (!crocShown) showCroc();
               } else {
@@ -3097,7 +3083,7 @@
               kana: genFor(active.indexOf("kana") >= 0, matchKana, symbols.length)
             }
           };
-          /* Voice-only game: draw the voice bars once, right now; they
+          /* Voice-only game: draw the voice waveform once, right now; it
              stays on screen, frameless, for the whole game and
              is taken down again in endPlay. */
           if (isVoiceOnlyGame(game)) showCroc();
@@ -3143,7 +3129,7 @@
           btnStart.hidden = false;
           btnStop.hidden = true;
           /* Back to the idle stage: if the settings are still
-             voice-only, the voice bars come straight back (they were
+             voice-only, the voice waveform comes straight back (it was
              taken down by hideCroc above), so it stays on stage
              between games too. */
           refreshIdleStage();
