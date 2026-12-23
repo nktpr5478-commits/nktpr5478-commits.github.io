@@ -214,14 +214,17 @@
          for the whole game; the 10 bars are hidden inside it
          (scaleY(0), opacity 0) while silent. The .speaking class
          on the croc-face svg — set by speakVoice at the moment
-         the symbol is spoken — runs one wave from the leftmost
-         bar to the rightmost: each bar is drawn at its maximum
-         height (tallest at the left, decaying to the right) and
-         grows around its own centre (transform-origin in SVG
-         coordinates, so iOS Safari does not shift it), delayed
-         15ms more than its left neighbour, peaking at 12% and
-         settling back into the baseline. 135ms + 320ms = 455ms
-         for the wave to cross all 10 bars. */
+         the symbol is spoken — draws one waveform from the
+         leftmost bar to the rightmost: each bar is drawn at its
+         maximum height (tallest at the left, decaying to the
+         right) and grows around its own centre (transform-origin
+         in SVG coordinates, so iOS Safari does not shift it),
+         delayed 30ms more than its left neighbour. 270ms + 80ms
+         = 350ms to draw all 10 bars, and fill-mode: forwards
+         keeps the finished waveform on screen — it does not
+         shrink away when the utterance ends, but stays until
+         the next symbol redraws it from the leftmost bar, or
+         play stops and the stage returns to the baseline. */
       .croc-face .voice-baseline {
         stroke: var(--accent);
         stroke-width: 2.5;
@@ -244,26 +247,27 @@
       .croc-face .b8 { transform-origin: 160px 120px; }
       .croc-face .b9 { transform-origin: 176px 120px; }
       .croc-face .b10 { transform-origin: 192px 120px; }
-      @keyframes voice-wave {
-        0% { transform: scaleY(0); opacity: 0.85; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-        12% { transform: scaleY(1); opacity: 1; animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
-        100% { transform: scaleY(0); opacity: 0.25; }
+      @keyframes voiceBarDraw {
+        0% { transform: scaleY(0); opacity: 0.85; }
+        100% { transform: scaleY(1); opacity: 1; }
       }
       .croc-face.speaking .voice-bar {
-        animation: voice-wave 320ms;
+        animation-name: voiceBarDraw;
+        animation-duration: 80ms;
+        animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
         animation-iteration-count: 1;
-        animation-fill-mode: none;
+        animation-fill-mode: forwards;
       }
       .croc-face.speaking .b1 { animation-delay: 0ms; }
-      .croc-face.speaking .b2 { animation-delay: 15ms; }
-      .croc-face.speaking .b3 { animation-delay: 30ms; }
-      .croc-face.speaking .b4 { animation-delay: 45ms; }
-      .croc-face.speaking .b5 { animation-delay: 60ms; }
-      .croc-face.speaking .b6 { animation-delay: 75ms; }
-      .croc-face.speaking .b7 { animation-delay: 90ms; }
-      .croc-face.speaking .b8 { animation-delay: 105ms; }
-      .croc-face.speaking .b9 { animation-delay: 120ms; }
-      .croc-face.speaking .b10 { animation-delay: 135ms; }
+      .croc-face.speaking .b2 { animation-delay: 30ms; }
+      .croc-face.speaking .b3 { animation-delay: 60ms; }
+      .croc-face.speaking .b4 { animation-delay: 90ms; }
+      .croc-face.speaking .b5 { animation-delay: 120ms; }
+      .croc-face.speaking .b6 { animation-delay: 150ms; }
+      .croc-face.speaking .b7 { animation-delay: 180ms; }
+      .croc-face.speaking .b8 { animation-delay: 210ms; }
+      .croc-face.speaking .b9 { animation-delay: 240ms; }
+      .croc-face.speaking .b10 { animation-delay: 270ms; }
 
       .progress-track { height: 6px; background: var(--surface-2); border-radius: 3px; margin: 16px 0 4px; overflow: hidden; }
       .progress-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 3px; transition: width .2s linear; }
@@ -816,7 +820,7 @@
       @media (prefers-reduced-motion: reduce) {
         .progress-fill { transition: none; }
         .ans-btn { transition: none; }
-        .croc-face.speaking .voice-bar { animation: none; transform: scaleY(0.85); opacity: 0.85; }
+        .croc-face.speaking .voice-bar { animation: none; transform: scaleY(1); opacity: 0.90; }
       }
 
 
@@ -2616,17 +2620,18 @@
         }
         idleStageReady = true;
         refreshIdleStage();
-        /* The voice-bar wave runs only while a symbol is actually
-           being spoken. speakSeq numbers each utterance, so the
-           end event of an earlier (cancelled) utterance can never
-           switch off the wave of the one currently speaking; the
-           speakTimer in speakVoice ends the wave after it has
-           crossed all 10 bars. Restarting removes .speaking and
+        /* The voice-bar waveform is drawn when a symbol is spoken
+           and then stays on screen: nothing switches .speaking
+           off when the utterance ends, so the finished waveform
+           remains until the next symbol. speakSeq numbers each
+           utterance, so a stale delayed callback can never affect
+           the current one. Restarting removes .speaking and
            forces a reflow before re-adding it, so every utterance
-           starts again from the leftmost bar, even at the shortest
-           trial spacing. */
+           redraws from the leftmost bar, even at the shortest
+           trial spacing. Only stopping play (stopSpeech, via
+           endPlay) removes .speaking and returns the stage to
+           the baseline alone. */
         var speakSeq = 0;
-        var speakTimer = null;
         function setCrocSpeaking(on, seq) {
           if (typeof seq === "number" && seq !== speakSeq) return;
           if (!singleStage) return;
@@ -2683,7 +2688,6 @@
            synthesis is missing or blocked, the game simply
            continues silently. */
         function stopSpeech() {
-          if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
           setCrocSpeaking(false);
           try {
             if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -2780,33 +2784,25 @@
             u.rate = 0.85;
             var voice = pickVoice(u.lang);
             if (voice) { u.voice = voice; if (voice.lang) u.lang = voice.lang; }
-            /* The voice-bar wave runs only for this utterance: it
-               starts now, immediately. When WAVE_LEAD_MS is 0, the
-               actual speak() call happens right here at the same
-               moment — not via later(), since even a 0ms timer
-               defers to a later task and slips by a few ms. When
-               WAVE_LEAD_MS is greater than 0, speak() follows via
-               later() by that amount, so a pending utterance is
-               cancelled together with the game's other timers when
-               play stops. A short utterance can end (onend/onerror)
-               before the wave reaches the rightmost bar, so those
-               events do not switch .speaking off; the speakTimer
-               (500ms, set inside doSpeak so it counts from the
-               moment speak() is actually called) removes it after
-               the wave has crossed all 10 bars (455ms). Stopping
-               play still removes it at once via stopSpeech. The
-               sequence number guards against a previous utterance's
-               late end event — or a stale delayed callback —
-               affecting this one's wave. */
+            /* The voice-bar waveform is drawn for this utterance:
+               it starts now, immediately, and stays on screen
+               after the utterance ends (no onend/onerror handler
+               and no timer switches .speaking off), until the
+               next symbol redraws it from the leftmost bar.
+               When WAVE_LEAD_MS is 0, the actual speak() call
+               happens right here at the same moment — not via
+               later(), since even a 0ms timer defers to a later
+               task and slips by a few ms. When WAVE_LEAD_MS is
+               greater than 0, speak() follows via later() by
+               that amount, so a pending utterance is cancelled
+               together with the game's other timers when play
+               stops. Stopping play removes .speaking at once
+               via stopSpeech. The sequence number guards against
+               a stale delayed callback affecting this waveform. */
             var seq = ++speakSeq;
             setCrocSpeaking(true, seq);
-            if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
             var doSpeak = function () {
               if (seq !== speakSeq) return;
-              var speechDone = function () { /* wave ends via speakTimer */ };
-              u.onend = speechDone;
-              u.onerror = speechDone;
-              speakTimer = setTimeout(function () { setCrocSpeaking(false, seq); }, 500);
               window.speechSynthesis.speak(u);
             };
             if (WAVE_LEAD_MS > 0) {
