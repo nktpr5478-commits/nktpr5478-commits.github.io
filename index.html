@@ -230,6 +230,7 @@
         stroke-width: 4;
         stroke-linecap: round;
         opacity: 0.40;
+        transition: none;
       }
       .croc-face.speaking .voice-baseline { opacity: 0; }
       .croc-face .voice-wave-path {
@@ -241,17 +242,27 @@
         stroke-dasharray: 102;
         stroke-dashoffset: 102;
         opacity: 0;
+        animation: none;
+        transition: none;
       }
-      @keyframes voiceWaveTrace {
+      /* Two identically-shaped keyframes under different names:
+         setCrocSpeaking alternates .wave-a / .wave-b on every
+         utterance, so the animation NAME changes each time and
+         the browser always restarts the trace from the left end
+         (re-adding the same class could be optimised away). */
+      @keyframes voiceWaveTraceA {
         0% { stroke-dashoffset: 102; opacity: 1; }
         100% { stroke-dashoffset: 0; opacity: 1; }
       }
-      .croc-face.speaking .voice-wave-path {
-        animation-name: voiceWaveTrace;
-        animation-duration: 420ms;
-        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-        animation-iteration-count: 1;
-        animation-fill-mode: forwards;
+      @keyframes voiceWaveTraceB {
+        0% { stroke-dashoffset: 102; opacity: 1; }
+        100% { stroke-dashoffset: 0; opacity: 1; }
+      }
+      .croc-face.speaking.wave-a .voice-wave-path {
+        animation: voiceWaveTraceA 420ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+      }
+      .croc-face.speaking.wave-b .voice-wave-path {
+        animation: voiceWaveTraceB 420ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
       }
 
       .progress-track { height: 6px; background: var(--surface-2); border-radius: 3px; margin: 16px 0 4px; overflow: hidden; }
@@ -805,7 +816,8 @@
       @media (prefers-reduced-motion: reduce) {
         .progress-fill { transition: none; }
         .ans-btn { transition: none; }
-        .croc-face.speaking .voice-wave-path { animation: none; stroke-dashoffset: 0; opacity: 1; }
+        .croc-face.speaking.wave-a .voice-wave-path,
+        .croc-face.speaking.wave-b .voice-wave-path { animation: none; stroke-dashoffset: 0; opacity: 1; }
       }
 
 
@@ -2611,12 +2623,18 @@
            off when the utterance ends, so the finished waveform
            remains until the next symbol. speakSeq numbers each
            utterance, so a stale delayed callback can never affect
-           the current one. Restarting removes .speaking and
-           forces a reflow before re-adding it, so every utterance
-           redraws from the left end, even at the shortest
-           trial spacing. Only stopping play (stopSpeech, via
-           endPlay) removes .speaking and returns the stage to
-           the baseline alone. */
+           the current one. Every utterance alternates the
+           .wave-a / .wave-b class (two identical keyframes under
+           different names) with a reflow in between, so the
+           animation name changes each time and the browser
+           always redraws from the left end — re-adding the same
+           .speaking class alone could be optimised away and
+           leave the old waveform standing. There is no early
+           return for "already speaking": the same kana spoken
+           twice in a row redraws too. Only stopping play
+           (stopSpeech, via endPlay) removes .speaking and the
+           wave classes and returns the stage to the baseline
+           alone. */
         var speakSeq = 0;
         function setCrocSpeaking(on, seq) {
           if (typeof seq === "number" && seq !== speakSeq) return;
@@ -2624,11 +2642,13 @@
           var face = singleStage.querySelector(".croc-face");
           if (!face) return;
           if (on) {
-            face.classList.remove("speaking");
-            void face.offsetWidth;
+            var nextWave = face.classList.contains("wave-a") ? "wave-b" : "wave-a";
             face.classList.add("speaking");
+            face.classList.remove("wave-a", "wave-b");
+            void face.offsetWidth;
+            face.classList.add(nextWave);
           } else {
-            face.classList.remove("speaking");
+            face.classList.remove("speaking", "wave-a", "wave-b");
           }
         }
 
