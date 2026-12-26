@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>コルシブロックタッピング課題 v1.9.35</title>
+<title>コルシブロックタッピング課題 v1.9.36</title>
 <style>
  :root {
  /* v1.9.23 配色パレット3種×ライト/ダーク（下のブロックで定義）。
@@ -338,7 +338,7 @@
  @media (max-width: 560px) {
  .board-frame { aspect-ratio: 1 / 1; max-height: 64vh; }
  }
- .board-frame.input-active { cursor: crosshair; }
+ .board-frame.input-active, .board-frame.input-active .corsi-block { cursor: default; }
 
  /* 丸はボタン内のSVG <circle class="corsi-node"> で描く（枠線なし・CSS変数で配色）。
  状態は .is-active（点灯中）/ .is-after（タップ後の残像）の付け外しで制御する。
@@ -736,7 +736,7 @@
  <header class="app-header">
  <div class="brand">
  <h1>コルシブロックタッピング課題</h1>
- <span class="badge">v1.9.35</span>
+ <span class="badge">v1.9.36</span>
  </div>
  <div class="header-actions">
  <button type="button" class="icon-btn" id="btn-open-settings" aria-label="設定を開く" title="設定">
@@ -1024,7 +1024,7 @@
  v1.9.32: WAV初回アンロック（無音WAV prime）、JSON読み込みのalert撤去と画面内ステータス表示、exportJsonのBlob URL解放を1.5秒遅延。
  v1.9.33: 白紙モードの回答中に、点灯中の丸（.is-active）以外をタップした際は無反応化（盤面クリックの当たり判定を .is-active の見た目半径 currentBlockPx * 0.53 に限定し、onBlockTap にも防御ガードを追加）。誤タップ時のブザー・×表示・誤答数累積を防止。
  v1.9.34: 設定の自動保存とスパン変更の途中反映（次の問題から）。空欄・不正値では保存済みスパンへ戻さず保持し、ステータス表示で知らせる。 */
- const APP_VERSION = '1.9.35';
+ const APP_VERSION = '1.9.36';
  const KEYS = {
  settings: 'corsi_v1911_cfg',
  history: 'corsi_v1911_history',
