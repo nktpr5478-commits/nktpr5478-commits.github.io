@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>コルシブロックタッピング課題 v1.9.36</title>
+<title>コルシブロックタッピング課題 v1.9.37</title>
 <style>
  :root {
  /* v1.9.23 配色パレット3種×ライト/ダーク（下のブロックで定義）。
@@ -736,7 +736,7 @@
  <header class="app-header">
  <div class="brand">
  <h1>コルシブロックタッピング課題</h1>
- <span class="badge">v1.9.36</span>
+ <span class="badge">v1.9.37</span>
  </div>
  <div class="header-actions">
  <button type="button" class="icon-btn" id="btn-open-settings" aria-label="設定を開く" title="設定">
@@ -1024,7 +1024,7 @@
  v1.9.32: WAV初回アンロック（無音WAV prime）、JSON読み込みのalert撤去と画面内ステータス表示、exportJsonのBlob URL解放を1.5秒遅延。
  v1.9.33: 白紙モードの回答中に、点灯中の丸（.is-active）以外をタップした際は無反応化（盤面クリックの当たり判定を .is-active の見た目半径 currentBlockPx * 0.53 に限定し、onBlockTap にも防御ガードを追加）。誤タップ時のブザー・×表示・誤答数累積を防止。
  v1.9.34: 設定の自動保存とスパン変更の途中反映（次の問題から）。空欄・不正値では保存済みスパンへ戻さず保持し、ステータス表示で知らせる。 */
- const APP_VERSION = '1.9.36';
+ const APP_VERSION = '1.9.37';
  const KEYS = {
  settings: 'corsi_v1911_cfg',
  history: 'corsi_v1911_history',
@@ -1095,7 +1095,7 @@
  let inputStartTime = 0;
  let sessionTrials = [];
  let sessionStartIso = null;
- let sessionSaved = false;
+ let activeRecordId = null;
  let pendingEnd = false;
  let pendingNext = null;
  let interrupted = false;
@@ -1760,7 +1760,8 @@
  const merged = []; const seen = new Set();
  for (const r of storedList) {
  if (deletedIds.has(r.id) || seen.has(r.id)) continue;
- seen.add(r.id); merged.push(r);
+ const local = r.id === activeRecordId && localList.find(x => x.id === r.id);
+ seen.add(r.id); merged.push(local && local.totalTrials >= r.totalTrials ? local : r);
  }
  for (const r of localList) {
  if (deletedIds.has(r.id) || seen.has(r.id)) continue;
@@ -2515,7 +2516,7 @@
  trialInSpan = 0; failInSpan = 0;
  sessionTrials = [];
  sessionStartIso = new Date().toISOString();
- sessionSaved = false;
+ activeRecordId = null;
  pendingEnd = false; pendingNext = null; interrupted = false;
  // 配置検証は startTrial の一箇所で行う。
  layout = []; layoutDiameterCap = null;
@@ -2678,6 +2679,7 @@
  : { span: clamp(sessionCfg.startSpan, 2, sessionCfg.blockCount), trialInSpan: completed, failInSpan: failures };
  state = 'feedback';
  updateStatusUI();
+ saveProgress(false);
  }
  function goNextTrial() {
  if (state !== 'feedback' || pendingEnd) return;
@@ -2722,23 +2724,24 @@
  updateStatusUI();
  }
  }
- function endSession(aborted) {
- if (state === 'ended') return;
- clearAllTimers();
- resetBoardMarks();
- state = 'ended';
- pendingEnd = false; interrupted = false;
+ function saveProgress(aborted) {
+ if (!sessionTrials.length) return null;
+
+
+
+
+
  const correctTrials = sessionTrials.filter(t => t.isCorrect);
  const maxSpan = correctTrials.length ? Math.max(...correctTrials.map(t => t.span)) : 0;
  const sessCorrectTaps = sessionTrials.reduce((s, t) => s + (t.correctTaps || 0), 0);
  const sessMistakeTaps = sessionTrials.reduce((s, t) => s + (t.mistakeTaps || 0), 0);
  const sessTotalTaps = sessCorrectTaps + sessMistakeTaps;
  const sessAccuracy = calcAccuracy(sessCorrectTaps, sessTotalTaps);
- if (sessionTrials.length > 0 && !sessionSaved) {
- sessionSaved = true;
+ if (!activeRecordId) activeRecordId = makeSafeId(new Set([...history.map(r => r.id), ...deletedIds]));
+
  const sc = sessionCfg || cfg;
  const rec = {
- id: makeSafeId(new Set([...history.map(r => r.id), ...deletedIds])),
+ id: activeRecordId,
  timestamp: sessionStartIso || new Date().toISOString(),
  mode: sc.mode,
  displayMode: sc.displayMode,
@@ -2764,14 +2767,29 @@
  },
  trials: sessionTrials.map(t => ({ ...t }))
  };
- history = sortHistoryDesc([rec, ...history]);
+ history = sortHistoryDesc([rec, ...history.filter(r => r.id !== rec.id)]);
  rec.persisted = saveHistory();
  selectedSessionId = rec.id;
- selectedTrialIdx = rec.trials.length > 0 ? 0 : -1;
+ selectedTrialIdx = rec.trials.length - 1;
+ return rec;
  }
+ function endSession(aborted) {
+ if (state === 'ended') return;
+ clearAllTimers();
+ resetBoardMarks();
+ state = 'ended';
+ pendingEnd = false; interrupted = false;
+ const rec = saveProgress(aborted);
+ activeRecordId = null;
+ if (!rec) {
+ setFeedback('回答済みの問題がないため、記録はありません。');
+ updateStatusUI();
+ return;
+ }
+ const {maxSpan, accuracy: sessAccuracy, correctTrials} = rec;
  setFeedback(aborted
  ? `途中終了しました（最高成功スパン: ${spanLabel(maxSpan)} ／ タップ正解率: ${formatAccuracy(sessAccuracy)}）。結果は「結果・再生」タブで確認できます。`
- : `終了しました！最高成功スパン: ${spanLabel(maxSpan)} / 正答: ${correctTrials.length}/${sessionTrials.length} / タップ正解率: ${formatAccuracy(sessAccuracy)}`);
+ : `終了しました！最高成功スパン: ${spanLabel(maxSpan)} / 正答: ${correctTrials}/${sessionTrials.length} / タップ正解率: ${formatAccuracy(sessAccuracy)}`);
  progressMsg.textContent = '';
  updateStatusUI();
  renderResultView();
@@ -2799,6 +2817,7 @@
  $('replay-svg').textContent = '';
  $('replay-info').textContent = '試行を選択してください';
  selectedTrialIdx = -1;
+ $('replay-info').textContent = '1問解き終わると、ここに結果が表示されます。';
  }
  function renderResultView() {
  clearReplayTimers();
@@ -3117,6 +3136,13 @@
  const el = $('clear-history-status');
  if (el) el.textContent = msg || '';
  }
+ function detachDeletedSession() {
+ if (activeRecordId && !history.some(r => r.id === activeRecordId)) {
+ activeRecordId = null;
+ sessionTrials = [];
+ sessionStartIso = new Date().toISOString();
+ }
+ }
  function deleteSession(id) {
  try {
  if (!saveDeletedIds([id], [])) {
@@ -3126,6 +3152,7 @@
  const before = history;
  history = history.filter(r => r.id !== id);
  if (!saveHistory()) { history = before; renderHistoryView(); return; }
+ detachDeletedSession();
  if (selectedSessionId === id) {
  selectedSessionId = history.length ? history[0].id : null;
  selectedTrialIdx = -1;
@@ -3208,6 +3235,7 @@
  throw new Error('消去後の確認で履歴が残っていました');
  }
  history = [];
+ detachDeletedSession();
  selectedSessionId = null;
  selectedTrialIdx = -1;
  knownStoredIds = new Set();
@@ -3453,11 +3481,17 @@
  btnNextTrial.addEventListener('click', goNextTrial);
  btnEndResult.addEventListener('click', () => {
  if (state !== 'feedback') return;
- endSession(!pendingEnd);
+ endSession(false);
  switchTab('result');
  });
  document.querySelectorAll('.tab-btn').forEach(btn => {
- btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+ btn.addEventListener('click', () => {
+ if (btn.dataset.tab === 'result' && activeRecordId) {
+ selectedSessionId = activeRecordId;
+ selectedTrialIdx = sessionTrials.length - 1;
+ }
+ switchTab(btn.dataset.tab);
+ });
  });
  document.querySelectorAll('.filter-btn').forEach(btn => {
  btn.addEventListener('click', () => {
@@ -3589,6 +3623,7 @@
  deletedIds = parsed.ids;
  lastDeletedIdsRaw = e.newValue;
  history = history.filter(r => !deletedIds.has(r.id));
+ detachDeletedSession();
  const stored = readStoredHistoryForMerge();
  if (stored && !stored.error) {
  history = mergeHistoryLists(history, stored.records);
@@ -3604,6 +3639,7 @@
  const stored = readStoredHistoryForMerge();
  if (!stored || stored.error) return;
  history = mergeHistoryLists(history, stored.records);
+ detachDeletedSession();
  lastHistoryRaw = stored.raw;
  knownStoredIds = new Set(stored.records.map(r => r.id));
  renderResultView(); renderHistoryView();
@@ -3616,7 +3652,7 @@
  currentSpan = Math.min(cfg.startSpan, cfg.blockCount);
  if (history.length > 0) {
  selectedSessionId = history[0].id;
- selectedTrialIdx = history[0].trials && history[0].trials.length ? 0 : -1;
+ selectedTrialIdx = (history[0].trials?.length || 0) - 1;
  }
  renderBoard();
  updateStatusUI();
