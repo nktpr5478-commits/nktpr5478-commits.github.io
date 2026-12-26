@@ -1,0 +1,3537 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark" data-palette="sky-lavender">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>コルシブロックタッピング課題 v1.9.34</title>
+<style>
+ :root {
+ /* v1.9.23 配色パレット3種×ライト/ダーク（下のブロックで定義）。
+ 既定パレットは案1 sky-lavender。テーマ既定は従来通りダーク。 */
+ --bg: var(--corsi-bg-app);
+ --surface: var(--corsi-ui-surface);
+ --surface-2: #2b303a;
+ --border: var(--corsi-ui-border);
+ --text: var(--corsi-text-main);
+ --text-muted: var(--corsi-text-muted);
+ /* Okabe-Ito Color Universal Design */
+ --oi-blue: #0072B2;
+ --oi-sky: #56B4E9;
+ --oi-orange: #E69F00;
+ --oi-vermilion: #D55E00;
+ --oi-green: #009E73;
+ --oi-yellow: #F0E442;
+ --oi-purple: #CC79A7;
+ --block-idle: var(--corsi-node-fill);
+ --block-border: transparent;
+ --block-hover: var(--corsi-node-fill);
+ --block-lit: var(--corsi-node-active);
+ --block-tap: var(--corsi-node-after);
+ --block-ok: #009E73;
+ --block-err: #D55E00;
+ --accent: #56B4E9;
+ --accent-text: #0f1419;
+ --radius: 14px;
+ --shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
+ --press-scale: .91;
+ --lit-scale: 1.07;
+ --tap-halo: 6px;
+ --danger-hover-bg: rgba(213,94,0,0.12);
+ --danger-soft-bg: rgba(213,94,0,0.10);
+ --corsi-replay-num: #000000;
+ --corsi-replay-num-active: #172536;
+ --chart-forward: var(--oi-sky);
+ --chart-backward: var(--oi-orange);
+ --replay-tap-ok: var(--oi-sky);
+ }
+ /* ライト（案1 sky-lavender ＆ 案3 sky-slate ＆ 未設定時既定） */
+ :root,
+ html[data-theme="light"]:not([data-palette]),
+ html[data-theme="light"][data-palette="sky-lavender"],
+ html[data-theme="light"][data-palette="sky-slate"] {
+ --corsi-bg-app: #EFF7FC;
+ --corsi-bg-board: #E1F0F9;
+ --corsi-node-fill: #C86408;
+ --corsi-node-active: #6D28D9;
+ --corsi-node-after: rgba(200, 100, 8, 0.24);
+ --corsi-text-main: #172536;
+ --corsi-text-muted: #475D73;
+ --corsi-ui-surface: #FFFFFF;
+ --corsi-ui-border: #C5DCEA;
+ --corsi-error-x: #DC2626;
+ --corsi-replay-num: #000000;
+ }
+ /* ダーク（案1 sky-lavender ＆ 未設定時既定） */
+ html[data-theme="dark"]:not([data-palette]),
+ html[data-theme="dark"][data-palette="sky-lavender"] {
+ --corsi-bg-app: #463D5C;
+ --corsi-bg-board: #53496B;
+ --corsi-node-fill: #A3D94D;
+ --corsi-node-active: #A5F3FC;
+ --corsi-node-after: rgba(163, 217, 77, 0.24);
+ --corsi-text-main: #F5F3FA;
+ --corsi-text-muted: #D8D0E8;
+ --corsi-ui-surface: #5D5278;
+ --corsi-ui-border: #766896;
+ --corsi-error-x: #F87171;
+ --surface-2: #3A324D;
+ --corsi-replay-num: #172536;
+ }
+ /* ライト（案2 cream-slate） */
+ html[data-theme="light"][data-palette="cream-slate"] {
+ --corsi-bg-app: #FDFCF6;
+ --corsi-bg-board: #F7F4E6;
+ --corsi-node-fill: #2563EB;
+ --corsi-node-active: #D96B00;
+ --corsi-node-after: rgba(37, 99, 235, 0.22);
+ --corsi-text-main: #1F2937;
+ --corsi-text-muted: #5B6472;
+ --corsi-ui-surface: #FFFFFF;
+ --corsi-ui-border: #E8E3CE;
+ --corsi-error-x: #DC2626;
+ --corsi-replay-num: #FFFFFF;
+ }
+ /* ダーク（案2 cream-slate ＆ 案3 sky-slate） */
+ html[data-theme="dark"][data-palette="cream-slate"],
+ html[data-theme="dark"][data-palette="sky-slate"] {
+ --corsi-bg-app: #46536E;
+ --corsi-bg-board: #52607D;
+ --corsi-node-fill: #FBBF24;
+ --corsi-node-active: #99F6E4;
+ --corsi-node-after: rgba(251, 191, 36, 0.28);
+ --corsi-text-main: #F8FAFC;
+ --corsi-text-muted: #E6ECF5;
+ --corsi-ui-surface: #4F5D7A;
+ --corsi-ui-border: #7182A6;
+ --corsi-error-x: #F87171;
+ --surface-2: #38445B;
+ --corsi-replay-num: #172536;
+ }
+ html[data-theme="dark"] {
+ --oi-green: #86EFAC;
+ --oi-vermilion: #FFD0A6;
+ --danger-hover-bg: rgba(0,0,0,0.18);
+ --danger-soft-bg: var(--surface-2);
+ }
+ [data-theme="light"] {
+ --bg: var(--corsi-bg-app);
+ --surface: var(--corsi-ui-surface);
+ --surface-2: #eaedf2;
+ --border: var(--corsi-ui-border);
+ --text: var(--corsi-text-main);
+ --text-muted: var(--corsi-text-muted);
+ --block-idle: var(--corsi-node-fill);
+ --block-border: transparent;
+ --block-hover: var(--corsi-node-fill);
+ --block-lit: var(--corsi-node-active);
+ --block-tap: var(--corsi-node-after);
+ --block-ok: #009E73;
+ --block-err: #D55E00;
+ --accent: #0072B2;
+ --accent-text: #ffffff;
+ --shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+ }
+ html[data-theme="light"] {
+ --chart-forward: var(--oi-blue);
+ --chart-backward: #9A5B00;
+ --replay-tap-ok: var(--oi-blue);
+ }
+ html[data-theme="light"] .btn-danger {
+ color: #A84100;
+ border-color: #A84100;
+ }
+ html[data-theme="light"] .persist-warning {
+ color: #A84100;
+ border-color: #A84100;
+ }
+ .legend-ok { color: var(--oi-green); font-weight: 700; }
+ .legend-err { color: var(--oi-vermilion); font-weight: 700; }
+ html[data-theme="light"] .legend-ok { color: #006B4E; }
+ html[data-theme="light"] .legend-err { color: #A84100; }
+ [data-fx="subtle"] { --press-scale:.96; --lit-scale:1.03; --tap-halo:3px; }
+ [data-fx="normal"] { --press-scale:.91; --lit-scale:1.07; --tap-halo:6px; }
+ [data-fx="strong"] { --press-scale:.85; --lit-scale:1.12; --tap-halo:10px; }
+
+ * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+ html, body {
+ margin: 0;
+ padding: 0;
+ background: var(--bg);
+ color: var(--text);
+ font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+ min-height: 100vh;
+ line-height: 1.5;
+ }
+ .app {
+ max-width: 820px;
+ margin: 0 auto;
+ padding: 12px 16px 32px;
+ }
+ /* Header */
+ header.app-header {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ padding: 6px 0 12px;
+ border-bottom: 1px solid var(--border);
+ margin-bottom: 14px;
+ }
+ .brand {
+ display: flex;
+ align-items: baseline;
+ gap: 8px;
+ flex-wrap: wrap;
+ }
+ .brand h1 {
+ margin: 0;
+ font-size: 1.15rem;
+ font-weight: 700;
+ letter-spacing: 0.01em;
+ }
+ .badge {
+ font-size: 0.72rem;
+ font-weight: 600;
+ padding: 2px 7px;
+ border-radius: 999px;
+ background: var(--surface-2);
+ color: var(--text-muted);
+ border: 1px solid var(--border);
+ }
+ .header-actions {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ }
+ .icon-btn {
+ width: 40px;
+ height: 40px;
+ border-radius: 10px;
+ border: 1px solid var(--border);
+ background: var(--surface);
+ color: var(--text);
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ cursor: pointer;
+ transition: background 0.15s, border-color 0.15s, transform 0.1s;
+ }
+ .icon-btn:hover { background: var(--surface-2); border-color: var(--accent); }
+ .icon-btn:active { transform: scale(0.95); }
+ .icon-btn svg { width: 20px; height: 20px; }
+
+ /* Tabs */
+ nav.tabs {
+ display: flex;
+ gap: 6px;
+ margin-bottom: 14px;
+ }
+ .tab-btn {
+ flex: 1;
+ padding: 9px 12px;
+ border-radius: 10px;
+ border: 1px solid var(--border);
+ background: var(--surface);
+ color: var(--text-muted);
+ font-size: 0.9rem;
+ font-weight: 600;
+ cursor: pointer;
+ transition: background 0.15s, color 0.15s, border-color 0.15s;
+ }
+ .tab-btn:hover { color: var(--text); }
+ .tab-btn.active {
+ background: var(--surface-2);
+ color: var(--text);
+ border-color: var(--accent);
+ }
+
+ .view { display: none; }
+ .view.active { display: block; }
+
+ /* Board top bar (OUTSIDE the tapping frame) */
+ .board-topbar {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 10px;
+ margin-bottom: 10px;
+ flex-wrap: wrap;
+ }
+ .status-group {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ flex-wrap: wrap;
+ font-size: 0.88rem;
+ }
+ .chip {
+ display: inline-flex;
+ align-items: center;
+ gap: 5px;
+ padding: 4px 10px;
+ border-radius: 999px;
+ background: var(--surface);
+ border: 1px solid var(--border);
+ color: var(--text);
+ font-weight: 600;
+ font-size: 0.8rem;
+ }
+ .chip.phase-watch { border-color: var(--oi-orange); color: var(--oi-orange); }
+ .chip.phase-input { border-color: var(--oi-sky); color: var(--oi-sky); }
+ html[data-theme="dark"] .chip.phase-watch { border-color: #FDE68A; color: #FDE68A; }
+ html[data-theme="dark"] .chip.phase-input { border-color: #BAE6FD; color: #BAE6FD; }
+ .chip.phase-ok { border-color: var(--oi-green); color: var(--oi-green); }
+ .chip.phase-err { border-color: var(--oi-vermilion); color: var(--oi-vermilion); }
+ html[data-theme="light"] .chip.phase-watch { border-color: #9A5B00; color: #9A5B00; }
+ html[data-theme="light"] .chip.phase-input { border-color: var(--oi-blue); color: var(--oi-blue); }
+ html[data-theme="light"] .chip.phase-ok { border-color: #006B4E; color: #006B4E; }
+ html[data-theme="light"] .chip.phase-err { border-color: #A84100; color: #A84100; }
+
+ .board-controls {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ margin-left: auto;
+ }
+ .btn {
+ padding: 9px 18px;
+ border-radius: 10px;
+ border: 1px solid var(--border);
+ background: var(--surface);
+ color: var(--text);
+ font-size: 0.92rem;
+ font-weight: 700;
+ cursor: pointer;
+ transition: background 0.15s, border-color 0.15s, transform 0.1s;
+ white-space: nowrap;
+ }
+ .btn:hover { background: var(--surface-2); }
+ .btn:active { transform: scale(0.97); }
+ .btn-primary {
+ background: var(--accent);
+ color: var(--accent-text);
+ border-color: var(--accent);
+ }
+ .btn-primary:hover { filter: brightness(1.08); background: var(--accent); }
+ .btn-danger {
+ background: transparent;
+ color: var(--oi-vermilion);
+ border-color: var(--oi-vermilion);
+ }
+ .btn-danger:hover { background: var(--danger-hover-bg); }
+ .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+
+ /* Board Frame (NON-FULLSCREEN bounded box) */
+ .board-frame {
+ position: relative;
+ width: 100%;
+ aspect-ratio: 4 / 3;
+ max-height: 62vh;
+ background: var(--corsi-bg-board);
+ border: 2px solid var(--corsi-ui-border);
+ border-radius: var(--radius);
+ box-shadow: var(--shadow);
+ overflow: hidden;
+ touch-action: manipulation;
+ user-select: none;
+ }
+ @media (max-width: 560px) {
+ .board-frame { aspect-ratio: 1 / 1; max-height: 64vh; }
+ }
+ .board-frame.input-active { cursor: crosshair; }
+
+ /* 丸はボタン内のSVG <circle class="corsi-node"> で描く（枠線なし・CSS変数で配色）。
+ 状態は .is-active（点灯中）/ .is-after（タップ後の残像）の付け外しで制御する。
+ ボタン側にも同じクラスを持ち、盤面再描画時の状態保持に使う。 */
+ .corsi-block {
+ position: absolute;
+ border-radius: 50%;
+ background: transparent;
+ border: none;
+ transform: translate(-50%, -50%);
+ cursor: pointer;
+ transition: opacity 0.12s ease;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-weight: 700;
+ font-size: 0.9rem;
+ color: var(--accent-text);
+ padding: 0;
+ }
+ .corsi-block:disabled { cursor: default; }
+ .corsi-node-svg {
+ width: 100%;
+ height: 100%;
+ display: block;
+ overflow: visible;
+ pointer-events: none;
+ }
+ .corsi-node {
+ fill: var(--corsi-node-fill);
+ stroke: none;
+ transform-box: fill-box;
+ transform-origin: center;
+ transition:
+ fill 110ms ease-out,
+ transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1),
+ opacity 120ms ease-out;
+ will-change: transform, fill, opacity;
+ }
+ .corsi-node.is-active {
+ fill: var(--corsi-node-active);
+ transform: scale(1.06);
+ opacity: 1;
+ }
+ .corsi-node.is-after {
+ fill: var(--corsi-node-after);
+ transform: scale(1);
+ opacity: 1;
+ }
+ .corsi-block:not(:disabled):hover .corsi-node { opacity: 0.85; }
+ .corsi-block:not(:disabled):hover .corsi-node.is-active { opacity: 1; }
+ .corsi-block.ok .corsi-node { fill: var(--block-ok); }
+ .corsi-block.err .corsi-node { fill: var(--block-err); }
+ /* v1.9.21: 誤タップ時のバツ（×）。丸と同じSVG内（中心cx=cy=50）に描くので
+ 回転・リサイズ・ズーム・スクロールでも中心がズレない。約320msでフェード。 */
+ .corsi-error-layer { opacity: 0; pointer-events: none; }
+ /* v1.9.24: バツは2層<line>描画（下層=白フチ／上層=赤）。
+ 影フィルタはブラウザのラスタライズで中心が滲んで見えるため廃止。
+ 丸内SVGは半径r=50基準: 白 Math.max(6, r*0.28)=14 / 赤 Math.max(3.5, r*0.16)=8。
+ 盤面オーバーレイ側はピクセル座標のため stroke-width を属性で指定する。 */
+ .corsi-error-layer line,
+ .corsi-error-overlay line {
+ stroke-linecap: round;
+ stroke-linejoin: round;
+ paint-order: stroke;
+ fill: none;
+ }
+ .corsi-error-layer .corsi-error-halo,
+ .corsi-error-overlay .corsi-error-halo { stroke: rgba(255, 255, 255, 0.92); }
+ .corsi-error-layer .corsi-error-line,
+ .corsi-error-overlay .corsi-error-line { stroke: var(--corsi-error-x); }
+ .corsi-error-layer .corsi-error-halo { stroke-width: 14; }
+ .corsi-error-layer .corsi-error-line { stroke-width: 8; }
+ .corsi-block.is-error .corsi-error-layer {
+ opacity: 1;
+ animation: corsi-error-x-fade 320ms ease-out forwards;
+ }
+ .corsi-error-overlay {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ pointer-events: none;
+ z-index: 6;
+ animation: corsi-error-x-fade 320ms ease-out forwards;
+ }
+ @keyframes corsi-error-x-fade {
+ 0% { opacity: 1; }
+ 65% { opacity: 1; }
+ 100% { opacity: 0; }
+ }
+ .board-frame.is-error { box-shadow: inset 0 0 0 3px var(--corsi-error-x); }
+
+ .board-frame.blank-mode .corsi-block { opacity: 0; pointer-events: none; }
+ .board-frame.blank-mode .corsi-block:is(.is-active, .ok, .err, .is-error) { opacity: 1; }
+
+ /* Tap ripple (hit = sky blue, miss = vermilion) */
+ .tap-ripple {
+ position: absolute;
+ width: 44px;
+ height: 44px;
+ border: 3px solid var(--oi-vermilion);
+ border-radius: 50%;
+ transform: translate(-50%, -50%);
+ pointer-events: none;
+ animation: ripple-fade .2s ease-out forwards;
+ }
+ .tap-ripple.hit {
+ border-color: var(--block-tap);
+ }
+ .tap-ripple.persist {
+ animation: ripple-hold .28s ease-out forwards;
+ }
+ @keyframes ripple-fade {
+ from { opacity: 1; transform: translate(-50%, -50%) scale(.55); }
+ to { opacity: 0; transform: translate(-50%, -50%) scale(1.35); }
+ }
+ @keyframes ripple-hold {
+ from { opacity: 1; transform: translate(-50%, -50%) scale(.55); }
+ to { opacity: 0.88; transform: translate(-50%, -50%) scale(1); }
+ }
+
+ @media (prefers-reduced-motion: reduce) {
+ .corsi-node {
+ transition: fill 80ms linear, opacity 80ms linear;
+ }
+ .corsi-node.is-active {
+ transform: none;
+ }
+ .tap-ripple { animation: none; }
+ .corsi-block.is-error .corsi-error-layer,
+ .corsi-error-overlay { animation: none; }
+ }
+
+ .board-footer-msg {
+ margin-top: 10px;
+ min-height: 24px;
+ font-size: 0.9rem;
+ color: var(--text-muted);
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 10px;
+ flex-wrap: wrap;
+ }
+ .feedback-text { font-weight: 700; color: var(--text); }
+ .feedback-text.ok { color: var(--oi-green); }
+ .feedback-text.err { color: var(--oi-vermilion); }
+
+ /* Cards for Result & History */
+ .card {
+ background: var(--surface);
+ border: 1px solid var(--border);
+ border-radius: var(--radius);
+ padding: 16px;
+ margin-bottom: 14px;
+ box-shadow: var(--shadow);
+ }
+ .card h2 {
+ margin: 0 0 12px;
+ font-size: 1rem;
+ font-weight: 700;
+ }
+ .metrics-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+ gap: 10px;
+ }
+ .metric {
+ background: var(--surface-2);
+ border: 1px solid var(--border);
+ border-radius: 10px;
+ padding: 10px 12px;
+ }
+ .metric .label { font-size: 0.76rem; color: var(--text-muted); }
+ .metric .value { font-size: 1.35rem; font-weight: 800; margin-top: 2px; }
+
+ .replay-svg-wrap {
+ width: 100%;
+ aspect-ratio: 4 / 3;
+ max-height: 360px;
+ background: var(--surface-2);
+ border: 1px solid var(--border);
+ border-radius: 10px;
+ overflow: hidden;
+ }
+ .replay-controls {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ margin-top: 10px;
+ flex-wrap: wrap;
+ }
+ .trial-list {
+ display: flex;
+ flex-direction: column;
+ gap: 6px;
+ max-height: 220px;
+ overflow-y: auto;
+ }
+ .trial-row {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ padding: 8px 10px;
+ border-radius: 8px;
+ background: var(--surface-2);
+ border: 1px solid var(--border);
+ cursor: pointer;
+ font-size: 0.85rem;
+ }
+ .trial-row:hover { border-color: var(--accent); }
+ .trial-row.selected { border-color: var(--accent); background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
+ html[data-theme="light"] .trial-row.selected { background: #DBEBF5; }
+ .trial-status { font-weight: 700; }
+ .trial-status.ok { color: var(--oi-green); }
+ .trial-status.err { color: var(--oi-vermilion); }
+ html[data-theme="light"] .trial-status.ok { color: #006B4E; }
+ html[data-theme="light"] .trial-status.err { color: #A84100; }
+
+ .chart-wrap { width: 100%; overflow-x: auto; }
+ table.history-table {
+ width: 100%;
+ border-collapse: collapse;
+ font-size: 0.84rem;
+ }
+ table.history-table th, table.history-table td {
+ padding: 8px 6px;
+ border-bottom: 1px solid var(--border);
+ text-align: left;
+ }
+ table.history-table th { color: var(--text-muted); font-weight: 600; }
+
+ /* Settings Modal */
+ .modal-backdrop {
+ display: none;
+ position: fixed;
+ inset: 0;
+ background: rgba(0, 0, 0, 0.58);
+ z-index: 1000;
+ align-items: center;
+ justify-content: center;
+ padding: 16px;
+ }
+ .modal-backdrop.open { display: flex; }
+ .modal {
+ width: 100%;
+ max-width: 520px;
+ max-height: 88vh;
+ overflow-y: auto;
+ background: var(--surface);
+ border: 1px solid var(--border);
+ border-radius: var(--radius);
+ box-shadow: var(--shadow);
+ padding: 18px 20px;
+ }
+ .modal-header {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ padding-bottom: 10px;
+ border-bottom: 1px solid var(--border);
+ margin-bottom: 14px;
+ }
+ .modal-header h2 { margin: 0; font-size: 1.05rem; }
+ .intro-box {
+ background: var(--surface-2);
+ border: 1px solid var(--border);
+ border-radius: 10px;
+ padding: 10px 12px;
+ font-size: 0.85rem;
+ color: var(--text-muted);
+ margin-bottom: 14px;
+ }
+ .form-grid {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 12px;
+ margin-bottom: 14px;
+ }
+ @media (max-width: 480px) { .form-grid { grid-template-columns: 1fr; } }
+ .field label {
+ display: block;
+ font-size: 0.8rem;
+ color: var(--text-muted);
+ margin-bottom: 4px;
+ font-weight: 600;
+ }
+ .field select, .field input[type="number"] {
+ width: 100%;
+ padding: 8px 10px;
+ border-radius: 8px;
+ border: 1px solid var(--border);
+ background: var(--surface-2);
+ color: var(--text);
+ font-size: 0.9rem;
+ }
+ .toggle-row {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ padding: 8px 0;
+ border-bottom: 1px solid var(--border);
+ font-size: 0.88rem;
+ }
+ .toggle-row:last-child { border-bottom: none; }
+ .sound-panel { padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; margin: 12px 0; }
+ .sound-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
+ .sound-head label { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; font-size: .92rem; gap: 8px; cursor: pointer; }
+ .sound-head input { width: 21px; height: 21px; accent-color: var(--accent); margin: 0; }
+ #btn-sound-test { min-height: 44px; padding: 8px 12px; font-size: .88rem; }
+ #btn-sound-test:disabled { background: var(--surface); border-color: var(--border); color: var(--text-muted); cursor: default; }
+ .sound-method { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; margin: 8px 0; font-size: .88rem; }
+ #cfg-audio-mode { min-height: 40px; max-width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; padding: 6px; }
+ #sound-hint { margin: 5px 0 0; line-height: 1.6; }
+ #sound-warning { margin: 12px 0 0; }
+ /* v1.9.23 配色パレット選択（設定画面のみ） */
+ .palette-options { display: flex; flex-direction: column; gap: 6px; padding: 4px 0 10px; border-bottom: 1px solid var(--border); }
+ .palette-option { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; cursor: pointer; padding: 4px 2px; }
+ .palette-swatches { display: inline-flex; gap: 6px; margin-left: auto; pointer-events: none; }
+ .palette-swatch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid var(--border); pointer-events: none; }
+ .palette-swatch i { width: 12px; height: 12px; border-radius: 50%; display: block; pointer-events: none; }
+ .modal-footer {
+ display: flex;
+ align-items: center;
+ justify-content: flex-end;
+ gap: 8px;
+ margin-top: 16px;
+ padding-top: 12px;
+ border-top: 1px solid var(--border);
+ flex-wrap: wrap;
+ }
+ .span-status { margin-top: 4px; font-size: 0.78rem; line-height: 1.4; min-height: 1.4em; }
+ .span-status.err { color: var(--oi-vermilion); font-weight: 600; }
+ html[data-theme="light"] .span-status.err { color: #A84100; }
+ .autosave-note { margin-right: auto; font-size: 0.78rem; line-height: 1.4; }
+ .muted { color: var(--text-muted); font-size: 0.84rem; }
+ .persist-warning {
+ display: flex; align-items: center; justify-content: space-between; gap: 10px;
+ flex-wrap: wrap; padding: 10px 12px; margin-bottom: 14px; border-radius: 10px;
+ border: 1px solid var(--oi-vermilion); color: var(--oi-vermilion);
+ background: var(--danger-soft-bg); font-size: 0.85rem; font-weight: 600;
+ }
+ .persist-warning[hidden] { display: none; }
+ .feedback-actions {
+ display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap;
+ }
+ .feedback-actions[hidden] { display: none; }
+ .feedback-actions .btn { flex: 1; min-width: 150px; padding: 13px 18px; font-size: 1rem; }
+ .feedback-actions .btn:disabled { opacity: 0.45; cursor: default; }
+ .feedback-text.ok { color: var(--oi-green); }
+ .feedback-text.err { color: var(--oi-vermilion); }
+ [data-theme="light"] .feedback-text.ok { color:#006B4E; }
+ [data-theme="light"] .feedback-text.err { color:#A84100; }
+ @media(max-width:480px) { .feedback-actions .btn { min-width: 0; white-space:normal; } }
+
+ .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+ .filter-btn.active { border-color: var(--accent); color: var(--text); background: var(--surface-2); }
+ .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-muted); margin-top: 8px; }
+ .session-select {
+ width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+ background: var(--surface-2); color: var(--text); font-size: 0.9rem; margin-bottom: 12px;
+ }
+ .advanced-settings { margin: 8px 0; }
+ .advanced-settings summary { cursor:pointer; padding: 10px 0; font-weight: 700; }
+ [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="app-header">
+ <div class="brand">
+ <h1>コルシブロックタッピング課題</h1>
+ <span class="badge">v1.9.34</span>
+ </div>
+ <div class="header-actions">
+ <button type="button" class="icon-btn" id="btn-open-settings" aria-label="設定を開く" title="設定">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+ <circle cx="12" cy="12" r="3"></circle>
+ <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+ </svg>
+ </button>
+ </div>
+ </header>
+
+ <div class="persist-warning" id="persist-warning" hidden role="alert">
+ <span id="persist-warning-text"></span>
+ <button type="button" class="btn btn-sm" id="btn-warning-export">JSONバックアップ</button>
+ </div>
+
+ <nav class="tabs" role="tablist">
+ <button type="button" class="tab-btn active" data-tab="board" role="tab">盤面</button>
+ <button type="button" class="tab-btn" data-tab="result" role="tab">結果・再生</button>
+ <button type="button" class="tab-btn" data-tab="history" role="tab">記録・推移</button>
+ </nav>
+
+ <!-- VIEW 1: BOARD -->
+ <section id="view-board" class="view active">
+ <div class="board-topbar">
+ <div class="status-group">
+ <span class="chip" id="chip-display">白紙</span>
+ <span class="chip" id="chip-mode">順唱</span>
+ <span class="chip" id="chip-span">スパン: 2</span>
+ <span class="chip" id="chip-phase">待機中</span>
+ </div>
+ <div class="board-controls">
+ <button type="button" class="btn btn-primary" id="btn-action">スタート</button>
+ </div>
+ </div>
+
+ <div class="board-frame" id="board-frame" aria-label="タップ盤面"></div>
+
+ <div class="board-footer-msg">
+ <span id="feedback-msg" role="status" aria-live="polite">枠の右上の「スタート」を押すと始まります。条件変更はヘッダー右上の歯車から行えます。</span>
+ <span class="muted" id="progress-msg"></span>
+ </div>
+ <div class="feedback-actions" id="feedback-actions" hidden>
+ <button type="button" class="btn btn-primary" id="btn-next-trial">次の問題</button>
+ <button type="button" class="btn" id="btn-end-result">終了して結果を見る</button>
+ </div>
+ <div id="sound-warning" class="persist-warning" hidden role="status"></div>
+ </section>
+
+ <!-- VIEW 2: RESULT & REPLAY -->
+ <section id="view-result" class="view">
+ <div class="card">
+ <h2>セッション結果</h2>
+ <select class="session-select" id="result-session-select" aria-label="結果を見るセッション"></select>
+ <div class="metrics-grid" id="result-metrics">
+ <div class="metric"><div class="label">最高スパン</div><div class="value" id="m-max-span">-</div></div>
+ <div class="metric"><div class="label">正答数</div><div class="value" id="m-correct">-</div></div>
+ <div class="metric"><div class="label">正解率（タップ）</div><div class="value" id="m-acc">-</div></div>
+ <div class="metric"><div class="label">平均回答時間</div><div class="value" id="m-rt">-</div></div>
+ </div>
+ </div>
+ <div class="card">
+ <h2>試行の再生（SVG）</h2>
+ <div class="replay-svg-wrap" id="replay-svg-wrap">
+ <svg id="replay-svg" viewBox="0 0 400 300" width="100%" height="100%"></svg>
+ </div>
+ <div class="replay-controls">
+ <button type="button" class="btn btn-sm btn-primary" id="btn-replay-play">再生</button>
+ <span class="muted" id="replay-info">試行を選択してください</span>
+ </div>
+ <div class="legend">
+ <span class="legend-ok">━▸ 正解経路</span>
+ <span class="legend-err">┅▸ 回答経路</span>
+ <span>数字は順番 ／ ×は誤タップ</span>
+ </div>
+ </div>
+ <div class="card">
+ <h2>試行一覧</h2>
+ <div class="trial-list" id="trial-list"><span class="muted">まだ記録がありません。</span></div>
+ </div>
+ </section>
+
+ <!-- VIEW 3: HISTORY & CHART -->
+ <section id="view-history" class="view">
+ <div class="card">
+ <h2>最高スパンの推移</h2>
+ <div class="filter-row" role="group" aria-label="履歴フィルタ">
+ <button type="button" class="btn btn-sm filter-btn active" data-filter="all">すべて</button>
+ <button type="button" class="btn btn-sm filter-btn" data-filter="forward">順唱のみ</button>
+ <button type="button" class="btn btn-sm filter-btn" data-filter="backward">逆唱のみ</button>
+ </div>
+ <div class="filter-row" role="group" aria-label="盤面表示フィルタ">
+ <button type="button" class="btn btn-sm filter-btn" data-display-filter="all">全表示</button>
+ <button type="button" class="btn btn-sm filter-btn" data-display-filter="blank">白紙</button>
+ <button type="button" class="btn btn-sm filter-btn" data-display-filter="visible">丸あり</button>
+ <button type="button" class="btn btn-sm filter-btn" data-display-filter="unknown">旧記録・不明</button>
+ </div>
+ <div class="chart-wrap">
+ <svg id="history-chart" viewBox="0 0 640 200" width="100%" height="200"></svg>
+ </div>
+ <div class="legend">青＝順唱 ／ 橙＝逆唱 ／ 実線＝白紙 ／ 破線＝丸あり ／ 点線＝表示不明（直近30件・同じ出題方式だけ線で結ぶ・旧記録は点のみ）</div>
+ </div>
+ <div class="card">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+ <h2 style="margin:0;">セッション履歴</h2>
+ <div style="display:flex;gap:6px;">
+ <button type="button" class="btn btn-sm" id="btn-export-json">JSON書き出し</button>
+ <button type="button" class="btn btn-sm" id="btn-import-json">JSON読み込み</button>
+ <input type="file" id="input-import-file" accept=".json" style="display:none;">
+ </div>
+ </div>
+ <div class="muted" id="import-status" role="status" aria-live="polite"></div>
+ <div style="overflow-x:auto;">
+ <table class="history-table">
+ <thead>
+ <tr>
+ <th>日時</th>
+ <th>表示 / モード</th>
+ <th>最高スパン</th>
+ <th>正答</th>
+ <th>操作</th>
+ </tr>
+ </thead>
+ <tbody id="history-tbody">
+ <tr><td colspan="5" class="muted">記録はまだありません。</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ </section>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+ <div class="modal">
+ <div class="modal-header">
+ <h2 id="settings-title">設定・課題の案内</h2>
+ <button type="button" class="icon-btn" id="btn-close-settings" aria-label="閉じる">✕</button>
+ </div>
+
+ <div class="sound-panel" role="group" aria-label="効果音の設定">
+ <div class="sound-head">
+ <label for="cfg-sound"><input type="checkbox" id="cfg-sound" checked>効果音</label>
+ <button type="button" class="btn btn-primary" id="btn-sound-test" aria-describedby="sound-hint">タップ音をテスト</button>
+ </div>
+ <div class="sound-method">
+ <label for="cfg-audio-mode">再生方式</label>
+ <select id="cfg-audio-mode">
+ <option value="web">標準（Web Audio）</option>
+ <option value="wav">音声ファイル（WAV）</option>
+ </select>
+ </div>
+ <p class="muted" role="status" id="sound-hint" aria-live="polite">出題・回答時に効果音が鳴ります。</p>
+ </div>
+ <div class="intro-box">
+ <strong>ルール：</strong> 丸が順番に光り、すべて点灯したままになります。出題が終わったら、順唱は<strong>同じ順番</strong>、逆唱は<strong>逆の順番</strong>で丸をタップして消してください。提示回数（スパン）は設定値のまま固定で、自動では増減しません。順番を間違えるとブザーが鳴りますが試行は続き、正解の丸をタップして最後まで進めてください。判定後は自分で次へ進みます。
+ </div>
+
+ <div class="form-grid">
+ <div class="field">
+ <label for="cfg-mode">出題モード</label>
+ <select id="cfg-mode">
+ <option value="forward">順唱（同じ順番）</option>
+ <option value="backward">逆唱（逆の順番）</option>
+ </select>
+ </div>
+ <div class="field">
+ <label for="cfg-display-mode">盤面表示</label>
+ <select id="cfg-display-mode">
+ <option value="blank">白紙（丸なし）</option>
+ <option value="visible">丸あり</option>
+ </select>
+ </div>
+ <div class="field">
+ <label for="cfg-start-span">スパン（提示回数・固定）</label>
+ <input type="number" id="cfg-start-span" min="2" max="9" inputmode="numeric" value="2" aria-describedby="span-status">
+ <div class="muted span-status" id="span-status" role="status" aria-live="polite"></div>
+ </div>
+ </div>
+ <details class="advanced-settings"><summary>詳細設定（丸の大きさ・タップの目印・点灯間隔など）</summary>
+ <div class="form-grid">
+ <div class="field">
+ <label for="cfg-afterimage-mode">点灯していない場所をタップした時の目印</label>
+ <select id="cfg-afterimage-mode">
+ <option value="until_next">次の問題まで表示</option>
+ <option value="short">短時間表示（約200ms）</option>
+ <option value="none">残像なし</option>
+ </select>
+ </div>
+ <div class="field">
+ <label for="cfg-circle-size">丸の大きさ</label>
+ <select id="cfg-circle-size">
+ <option value="small">小</option>
+ <option value="normal">標準</option>
+ <option value="large">大</option>
+ </select>
+ </div>
+ <div class="field">
+ <label for="cfg-fx-level">スイッチ感</label>
+ <select id="cfg-fx-level">
+ <option value="subtle">控えめ</option>
+ <option value="normal">標準</option>
+ <option value="strong">強</option>
+ </select>
+ </div>
+ <div class="field">
+ <label for="cfg-block-count">ブロック数（丸の数）</label>
+ <input type="number" id="cfg-block-count" min="6" max="12" value="9">
+ </div>
+ <div class="field">
+ <label for="cfg-trials-per-span">各スパンの試行数</label>
+ <input type="number" id="cfg-trials-per-span" min="1" max="5" value="2">
+ </div>
+ <div class="field">
+ <label for="cfg-lit-ms">点灯間隔（次の丸まで・ms）</label>
+ <input type="number" id="cfg-lit-ms" min="300" max="3500" step="50" value="950">
+ </div>
+
+ </div>
+ </details>
+
+ <div class="toggle-row">
+ <span>テーマ切替（ダーク / ライト）</span>
+ <button type="button" class="btn btn-sm" id="btn-toggle-theme">切替</button>
+ </div>
+ <div class="toggle-row"><span>配色パレット</span></div>
+ <div class="palette-options" id="palette-options" role="radiogroup" aria-label="配色パレット">
+ <label class="palette-option"><input type="radio" name="cfg-palette" value="sky-lavender">案1：水色 × ラベンダー<span class="palette-swatches"><span class="palette-swatch" aria-hidden="true" style="background:#E1F0F9"><i style="background:#C86408"></i><i style="background:#6D28D9"></i></span><span class="palette-swatch" aria-hidden="true" style="background:#53496B"><i style="background:#A3D94D"></i><i style="background:#A5F3FC"></i></span></span></label>
+ <label class="palette-option"><input type="radio" name="cfg-palette" value="cream-slate">案2：クリーム × ミディアムスレート<span class="palette-swatches"><span class="palette-swatch" aria-hidden="true" style="background:#F7F4E6"><i style="background:#2563EB"></i><i style="background:#D96B00"></i></span><span class="palette-swatch" aria-hidden="true" style="background:#52607D"><i style="background:#FBBF24"></i><i style="background:#99F6E4"></i></span></span></label>
+ <label class="palette-option"><input type="radio" name="cfg-palette" value="sky-slate">案3：水色 × ミディアムスレート（ハイブリッド）<span class="palette-swatches"><span class="palette-swatch" aria-hidden="true" style="background:#E1F0F9"><i style="background:#C86408"></i><i style="background:#6D28D9"></i></span><span class="palette-swatch" aria-hidden="true" style="background:#52607D"><i style="background:#FBBF24"></i><i style="background:#99F6E4"></i></span></span></label>
+ </div>
+ <div class="toggle-row">
+ <span>履歴データを全消去</span>
+ <button type="button" class="btn btn-sm btn-danger" id="btn-clear-history">消去</button>
+ </div>
+ <div class="toggle-row" id="clear-history-confirm" hidden>
+ <span>すべての履歴データを消去しますか？</span>
+ <span>
+ <button type="button" class="btn btn-sm btn-danger" id="btn-clear-history-yes">はい、消去する</button>
+ <button type="button" class="btn btn-sm" id="btn-clear-history-no">やめる</button>
+ </span>
+ </div>
+ <div class="muted" id="clear-history-status" role="status" aria-live="polite"></div>
+
+ <div class="modal-footer">
+ <span class="muted autosave-note">設定は変更すると自動保存されます（スパン変更は次の問題から、出題モード等は次回セッションから反映）。</span>
+ <button type="button" class="btn btn-primary" id="btn-save-settings">閉じる</button>
+ </div>
+ </div>
+</div>
+
+<script>
+(() => {
+ 'use strict';
+
+ /* ===== 1. CONFIG & CONSTANTS =====
+ v1.9.19: シーケンス長を設定値に固定（自動昇格・自動降格なし）。
+ 誤タップはブザー＋.is-errorで継続し、正解タップで進む。タップ単位の正解率を記録。
+ 配色・SVG丸・保存キー・レイアウトはv1.9.18のまま。
+ v1.9.20: 履歴全消去の確認をconfirm()からアプリ内確認へ（iframe等で
+ confirmが抑止され無反応になる問題の修正）。削除順序と画面同期も堅牢化。
+ v1.9.21: 誤タップ時のバツ（×）を、タップ位置へのHTML配置から、
+ タップした丸と同じSVG内の中心（cx=cy=50）描画へ変更。
+ v1.9.23: 配色パレット3種×ライト/ダーク切替（設定画面、data-palette）。
+ 選択は既存設定 corsi_v1911_cfg の palette に保存、不正値は案1へ。
+ v1.9.25: 履歴全消去の堅牢化（#21〜#23）。保存済み・旧キー分のIDも
+ 削除済みに含め、履歴キーへ直接 [] を書いてマージ復活を防ぐ。
+ 設定キー（テーマ・パレット等）は一切触らない。
+ v1.9.26: #8 案3 sky-slate ハイブリッド切替の堅牢化。属性付与先を
+ html 1か所に統一し、セレクタ詳細度・保存/復元経路を固めた。
+ v1.9.27: ダーク系 --oi-green/--oi-vermilion のコントラスト改善、
+ --surface-2 のパレット調和、リプレイ丸内数字の配色を変数化。
+ v1.9.28: .trial-row.selected 背景を --surface-2 基準へ、ダーク時の
+ .chip.phase-watch/.chip.phase-input の文字・枠色を明るくした。
+ v1.9.29: ライトテーマ時の .chip（phase-watch/input/ok/err）と .trial-row 正誤テキストを WCAG AA（4.5:1以上）へ改善し、選択行背景を #DBEBF5 で識別しやすくした。
+ v1.9.30: ライトテーマの .legend（正解/回答経路）・.btn-danger・.persist-warning を WCAG AA 対応色（#006B4E / #A84100）へ改善し、drawChart()・drawReplaySVG() 用の --chart-forward/--chart-backward/--replay-tap-ok を追加（ダークテーマ維持）。
+ v1.9.31: 音声確認版の音声処理（unlockAudio/resetAudio/playCue、タップ音540+step*50・0.16秒・gain0.14、最後のタップ音と判定音の一括予約、Web Audio標準・WAV予備、再生方式保存、テストボタンとエラー表示）を採用。盤面・配色・採点・履歴はv1.9.30維持。
+ v1.9.32: WAV初回アンロック（無音WAV prime）、JSON読み込みのalert撤去と画面内ステータス表示、exportJsonのBlob URL解放を1.5秒遅延。
+ v1.9.33: 白紙モードの回答中に、点灯中の丸（.is-active）以外をタップした際は無反応化（盤面クリックの当たり判定を .is-active の見た目半径 currentBlockPx * 0.53 に限定し、onBlockTap にも防御ガードを追加）。誤タップ時のブザー・×表示・誤答数累積を防止。
+ v1.9.34: 設定の自動保存とスパン変更の途中反映（次の問題から）。空欄・不正値では保存済みスパンへ戻さず保持し、ステータス表示で知らせる。 */
+ const APP_VERSION = '1.9.34';
+ const KEYS = {
+ settings: 'corsi_v1911_cfg',
+ history: 'corsi_v1911_history',
+ deletedIds: 'corsi_v1911_deleted_ids'
+ };
+ const LEGACY_CFG_KEYS = ['corsi_v199_cfg', 'corsi_v1910_cfg', 'corsi_v198_cfg', 'corsi_v197_cfg', 'corsi_v1_settings', 'corsi_v195_cfg'];
+ const OLD_KEYS = ['corsi_v1_history', 'corsi_v195_history', 'corsi_v197_history', 'corsi_v198_history', 'corsi_v199_history', 'corsi_v1910_history'];
+ const LEGACY_DELETED_KEYS = ['corsi_v1_deleted_ids', 'corsi_v199_deleted_ids'];
+
+ const displayLabel = v => v === 'blank' ? '白紙' : v === 'visible' ? '丸あり' : '表示不明';
+ const displayValue = v => ['blank', 'visible'].includes(v) ? v : 'unknown';
+ const afterimageValue = v => ['none', 'short', 'until_next'].includes(v) ? v : 'until_next';
+ const presentationLabel = v => v === 'hold' ? '点灯保持' : v === 'pulse' ? '順次点灯' : '出題方式不明';
+ const circleSizeValue = v => ['small', 'normal', 'large'].includes(v) ? v : 'normal';
+ const PALETTES = ['sky-lavender', 'cream-slate', 'sky-slate'];
+ const paletteValue = v => PALETTES.includes(v) ? v : 'sky-lavender';
+ const SAFE_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
+ const MAX_IMPORT_FILE_BYTES = 10 * 1024 * 1024;
+ const MAX_IMPORT_RECORDS = 10000;
+ const MAX_SESSION_TRIALS = 200;
+ const DEFAULT_CFG = {
+ displayMode: 'blank',
+ afterimageMode: 'until_next', // 'none' | 'short' | 'until_next'
+ circleSize: 'normal', // 'small' | 'normal' | 'large'
+ fxLevel: 'normal', // 'subtle' | 'normal' | 'strong'
+ mode: 'forward',
+ startSpan: 2,
+ blockCount: 9,
+ trialsPerSpan: 2,
+ litMs: 650,
+ gapMs: 300,
+ sound: true,
+ audioMode: 'web',
+ theme: 'dark',
+ palette: 'sky-lavender'
+ };
+
+ /* ===== 2. STATE ===== */
+ let cfg = { ...DEFAULT_CFG };
+ let rawSettingsObj = {};
+ let history = [];
+ let deletedIds = new Set();
+ let knownStoredIds = new Set();
+ let lastHistoryRaw = null;
+ let lastDeletedIdsRaw = null;
+ let corruptMsg = '';
+ let persistFailedMsg = '';
+ const corruptBlockedKeys = new Set();
+ const persistFailedKeys = new Set();
+
+ let state = 'idle'; // idle | showing | input | feedback | ended
+ const timers = new Set();
+ let replayTimers = [];
+ let layout = [];
+ let layoutDiameterCap = null;
+ let sessionCfg = null;
+ let currentSpan = cfg.startSpan;
+ let trialInSpan = 0;
+ let failInSpan = 0;
+ let sequence = [];
+ let stepIndex = 0; // v1.9.19: 次にタップすべき正解ステップ
+ let correctTaps = 0; // v1.9.19: 正解タップ数
+ let mistakeTaps = 0; // v1.9.19: 誤タップ回数
+ let userInput = [];
+ let tapTimesMs = [];
+ let tapPoints = [];
+ let currentBlockPx = 36;
+ let inputStartTime = 0;
+ let sessionTrials = [];
+ let sessionStartIso = null;
+ let sessionSaved = false;
+ let pendingEnd = false;
+ let pendingNext = null;
+ let interrupted = false;
+ let selectedSessionId = null;
+ let selectedTrialIdx = -1;
+ let historyFilter = 'all';
+ let displayFilter = 'all';
+ let resizeTimer = null;
+ let errorMarkTimer = null; // v1.9.21: バツ表示の消去タイマー
+ let lastBoardSize = { w: 0, h: 0 };
+
+ const $ = id => document.getElementById(id);
+ const boardFrame = $('board-frame');
+ const btnAction = $('btn-action');
+ const chipMode = $('chip-mode');
+ const chipSpan = $('chip-span');
+ const chipPhase = $('chip-phase');
+ const feedbackMsg = $('feedback-msg');
+ const progressMsg = $('progress-msg');
+ const feedbackActions = $('feedback-actions');
+ const btnNextTrial = $('btn-next-trial');
+ const btnEndResult = $('btn-end-result');
+
+ function setTimer(fn, ms) {
+ const id = setTimeout(() => { timers.delete(id); fn(); }, ms);
+ timers.add(id); return id;
+ }
+ function clearAllTimers() { timers.forEach(clearTimeout); timers.clear(); }
+ function clearReplayTimers() { replayTimers.forEach(clearTimeout); replayTimers = []; }
+ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+ const isFiniteNumber = v => typeof v === 'number' && Number.isFinite(v);
+ const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+ // v1.9.19: タップ単位の正解率（%・小数1位）
+ const calcAccuracy = (correct, total) =>
+ total > 0 ? Math.round((correct / total) * 1000) / 10 : 0;
+ const formatAccuracy = v => `${Number.isInteger(v) ? v : v.toFixed(1)}%`;
+
+ /* ===== 3. WARNING BANNER / CORRUPT BACKUP / WRITE ===== */
+ function updateWarningBanner() {
+ const msg = [corruptMsg, persistFailedMsg].filter(Boolean).join(' ／ ');
+ $('persist-warning-text').textContent = msg;
+ $('persist-warning').hidden = !msg;
+ }
+ function backupCorruptData(key, raw) {
+ if (!raw) return false;
+ try {
+ const baseKey = key + '_corrupt_backup';
+ const existing = localStorage.getItem(baseKey);
+ if (existing === raw) return true;
+ if (existing == null) { localStorage.setItem(baseKey, raw); return true; }
+ const stamp = new Date().toISOString().replace(/[^0-9]/g, '').slice(0, 14);
+ let candidate = `${baseKey}_${stamp}`;
+ let seq = 1;
+ for (;;) {
+ const cur = localStorage.getItem(candidate);
+ if (cur === raw) return true;
+ if (cur == null) { localStorage.setItem(candidate, raw); return true; }
+ seq += 1; candidate = `${baseKey}_${stamp}_${seq}`;
+ }
+ } catch { return false; }
+ }
+ function writeJson(key, value, label) {
+ const important = key === KEYS.history || key === KEYS.deletedIds;
+ if (corruptBlockedKeys.has(key)) {
+ persistFailedMsg = '破損データの退避に失敗しているため、元データの上書きを停止しています。JSONバックアップを保存してください。';
+ if (important) persistFailedKeys.add(key);
+ updateWarningBanner();
+ return false;
+ }
+ try {
+ localStorage.setItem(key, JSON.stringify(value));
+ if (important) {
+ persistFailedKeys.delete(key);
+ if (persistFailedKeys.size === 0) persistFailedMsg = '';
+ updateWarningBanner();
+ }
+ return true;
+ } catch {
+ if (important) persistFailedKeys.add(key);
+ persistFailedMsg = `${label || '記録'}を保存できませんでした（容量不足など）。記録はメモリ上に保持しています。JSONバックアップを保存してください。`;
+ updateWarningBanner();
+ return false;
+ }
+ }
+ function makeSafeId(usedIds) {
+ let id;
+ do {
+ id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+ } while (usedIds && usedIds.has(id));
+ return id;
+ }
+ function hashId(str) {
+ let h1 = 0x811c9dc5, h2 = 0x01000193;
+ for (let i = 0; i < str.length; i++) {
+ h1 = Math.imul(h1 ^ str.charCodeAt(i), 0x01000193) >>> 0;
+ h2 = Math.imul(h2 + str.charCodeAt(i), 31) >>> 0;
+ }
+ return 'legacy' + h1.toString(36) + h2.toString(36);
+ }
+
+ /* ===== 4. STRICT VALIDATION ===== */
+ function validateIdList(raw, maxLen, answers = false) {
+ if (!Array.isArray(raw)) return { ok: false, reason: 'ID配列形式不正' };
+ if (raw.length > maxLen) return { ok: false, reason: 'ID配列件数超過' };
+ const out = []; const seen = new Set();
+ for (const v of raw) {
+ if (typeof v !== 'number' || !Number.isInteger(v) || v < (answers ? -1 : 0) || v > 63) {
+ return { ok: false, reason: '参照ID値不正' };
+ }
+ if (!answers && seen.has(v)) return { ok: false, reason: '順序内ID重複' };
+ seen.add(v); out.push(v);
+ }
+ return { ok: true, value: out };
+ }
+ function validateCircles(raw, label) {
+ const circles = []; const ids = new Set();
+ if (raw == null) return { ok: true, circles, ids };
+ if (!Array.isArray(raw) || raw.length > 32) return { ok: false, reason: label + '形式不正' };
+ for (const c of raw) {
+ if (!isPlainObject(c)) return { ok: false, reason: label + '要素形式不正' };
+ if (typeof c.id !== 'number' || !Number.isInteger(c.id) || c.id < 0 || c.id > 63) {
+ return { ok: false, reason: label + 'ID不正' };
+ }
+ if (ids.has(c.id)) return { ok: false, reason: label + 'ID重複' };
+ if (!isFiniteNumber(c.nx) || !isFiniteNumber(c.ny) || c.nx < 0 || c.nx > 1 || c.ny < 0 || c.ny > 1) {
+ return { ok: false, reason: label + '座標不正' };
+ }
+ if (c.isDummy !== undefined && typeof c.isDummy !== 'boolean') {
+ return { ok: false, reason: 'ダミーフラグ不正' };
+ }
+ ids.add(c.id);
+ circles.push({ id: c.id, nx: c.nx, ny: c.ny, isDummy: Boolean(c.isDummy) });
+ }
+ return { ok: true, circles, ids };
+ }
+ function convertTrial195(raw, mode) {
+ if (!isPlainObject(raw)) return null;
+ if (typeof raw.correct !== 'boolean') return null;
+ if (!Array.isArray(raw.sequence) || !Array.isArray(raw.userInput) || !Array.isArray(raw.layout)) return null;
+ const layoutAll = [];
+ for (const p of raw.layout) {
+ if (!isPlainObject(p) || typeof p.id !== 'number' || !isFiniteNumber(p.x) || !isFiniteNumber(p.y)) return null;
+ layoutAll.push({ id: p.id, nx: p.x / 100, ny: p.y / 100, isDummy: false });
+ }
+ const byId = new Map(layoutAll.map(c => [c.id, c]));
+ const circles = [];
+ const seen = new Set();
+ for (const id of raw.sequence) {
+ const c = byId.get(id);
+ if (!c) return null;
+ if (!seen.has(id)) { seen.add(id); circles.push({ ...c, isDummy: false }); }
+ }
+ for (const id of raw.userInput) {
+ if (id === -1) continue;
+ const c = byId.get(id);
+ if (!c) return null;
+ if (!seen.has(id)) { seen.add(id); circles.push({ ...c, isDummy: true }); }
+ }
+ return {
+ span: raw.span, mode, displayMode: raw.displayMode,
+ sequence: raw.sequence,
+ expectedOrder: Array.isArray(raw.expected) ? raw.expected : undefined,
+ userTaps: raw.userInput,
+ isCorrect: raw.correct,
+ rtMs: raw.rtMs,
+ circles, layoutAll
+ };
+ }
+ function validateAndNormalizeTrial(rawIn, recordMode) {
+ let raw = rawIn;
+ if (isPlainObject(raw) && raw.isCorrect === undefined && raw.correct !== undefined) {
+ raw = convertTrial195(raw, recordMode);
+ if (!raw) return { ok: false, reason: '旧形式試行の変換不可（型不正）' };
+ }
+ if (!isPlainObject(raw)) return { ok: false, reason: '試行形式不正' };
+ if (raw.mode != null && raw.mode !== 'forward' && raw.mode !== 'backward') {
+ return { ok: false, reason: 'モード値不正' };
+ }
+ const mode = raw.mode == null ? recordMode : raw.mode;
+ if (mode !== recordMode) return { ok: false, reason: 'セッションと試行のモード不整合' };
+ if (typeof raw.isCorrect !== 'boolean') return { ok: false, reason: '正誤情報(isCorrect)の型不正' };
+ let rtMs = 0;
+ if (raw.rtMs != null) {
+ if (!isFiniteNumber(raw.rtMs) || raw.rtMs < 0 || raw.rtMs > 3600000) {
+ return { ok: false, reason: '回答時間(rtMs)不正' };
+ }
+ rtMs = Math.round(raw.rtMs);
+ }
+ let stageRatio = null;
+ if (raw.stageRatio != null) {
+ if (!isFiniteNumber(raw.stageRatio) || raw.stageRatio < 0.2 || raw.stageRatio > 5.0) {
+ return { ok: false, reason: '画面比率(stageRatio)不正' };
+ }
+ stageRatio = Number(clamp(raw.stageRatio, 0.35, 3.0).toFixed(3));
+ }
+ const circRes = validateCircles(raw.circles, '円データ');
+ if (!circRes.ok) return circRes;
+ const circles = circRes.circles; const circleIds = circRes.ids;
+ let layoutAll = null;
+ if (raw.layoutAll != null) {
+ const la = validateCircles(raw.layoutAll, '盤面円データ');
+ if (!la.ok) return la;
+ layoutAll = la.circles.map(c => ({ ...c, isDummy: false }));
+ }
+ let seq = [];
+ if (raw.sequence != null) {
+ const r = validateIdList(raw.sequence, 64);
+ if (!r.ok) return { ok: false, reason: '出題順:' + r.reason };
+ seq = r.value;
+ }
+ let exp = [];
+ if (raw.expectedOrder != null) {
+ const r = validateIdList(raw.expectedOrder, 64);
+ if (!r.ok) return { ok: false, reason: '正解順:' + r.reason };
+ exp = r.value;
+ } else if (seq.length > 0) {
+ exp = mode === 'backward' ? [...seq].reverse() : [...seq];
+ }
+ if (seq.length > 0 && exp.length > 0) {
+ if (seq.length !== exp.length) return { ok: false, reason: '出題順と正解順の件数不整合' };
+ const fromSeq = mode === 'backward' ? [...seq].reverse() : seq;
+ for (let i = 0; i < exp.length; i++) {
+ if (exp[i] !== fromSeq[i]) return { ok: false, reason: '出題順・正解順・モードの不整合' };
+ }
+ } else if (seq.length === 0 && exp.length > 0) {
+ seq = mode === 'backward' ? [...exp].reverse() : [...exp];
+ }
+ let userTaps = [];
+ if (raw.userTaps != null) {
+ const r = validateIdList(raw.userTaps, 512, true);
+ if (!r.ok) return { ok: false, reason: '入力順:' + r.reason };
+ userTaps = r.value;
+ }
+ const hasOrderDetail = seq.length > 0 || exp.length > 0 || userTaps.length > 0;
+ if (hasOrderDetail && circles.length === 0) {
+ return { ok: false, reason: '詳細順序があるのに円データが空' };
+ }
+ if ((seq.length > 0 || userTaps.length > 0) && exp.length === 0) {
+ return { ok: false, reason: '回答順があるのに正解順が無い' };
+ }
+ if (circles.length > 0) {
+ const byId = new Map(circles.map(c => [c.id, c]));
+ for (const id of seq) {
+ if (!circleIds.has(id)) return { ok: false, reason: '出題順が未登録の円IDを参照' };
+ if (byId.get(id).isDummy) return { ok: false, reason: '出題順にダミー円が含まれている' };
+ }
+ for (const id of exp) {
+ if (!circleIds.has(id)) return { ok: false, reason: '正解順が未登録の円IDを参照' };
+ if (byId.get(id).isDummy) return { ok: false, reason: '正解順にダミー円が含まれている' };
+ }
+ for (const id of userTaps) {
+ if (id !== -1 && !circleIds.has(id)) return { ok: false, reason: '入力順が未登録の円IDを参照' };
+ }
+ if (seq.length > 0) {
+ const nonDummy = circles.filter(c => !c.isDummy).map(c => c.id);
+ if (nonDummy.length !== seq.length || nonDummy.some(id => !seq.includes(id))) {
+ return { ok: false, reason: '非ダミー円と出題順の不整合' };
+ }
+ }
+ }
+ // v1.9.19: タップ単位の集計。正解ステップを順に進め、合わないタップは誤タップ。
+ let tapCorrect = 0, tapMistake = 0;
+ {
+ let ptr = 0;
+ for (const id of userTaps) {
+ if (ptr < exp.length && id === exp[ptr]) { tapCorrect++; ptr++; }
+ else tapMistake++;
+ }
+ }
+ const hasTapStats = raw.correctTaps != null || raw.mistakeTaps != null ||
+ raw.totalTaps != null || raw.accuracy != null;
+ if (hasTapStats) {
+ const intsOk = [raw.correctTaps, raw.mistakeTaps, raw.totalTaps]
+ .every(v => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 100000);
+ if (!intsOk || !isFiniteNumber(raw.accuracy)) {
+ return { ok: false, reason: 'タップ集計(correctTaps等)の型不正' };
+ }
+ if (raw.totalTaps !== raw.correctTaps + raw.mistakeTaps) {
+ return { ok: false, reason: 'タップ総数(totalTaps)の不整合' };
+ }
+ if (raw.accuracy !== calcAccuracy(raw.correctTaps, raw.totalTaps)) {
+ return { ok: false, reason: '正解率(accuracy)の不整合' };
+ }
+ if (raw.correctTaps !== tapCorrect || raw.mistakeTaps !== tapMistake) {
+ return { ok: false, reason: 'タップ集計と回答順の不整合' };
+ }
+ }
+ if (exp.length > 0) {
+ if (userTaps.length === 0) return { ok: false, reason: '正解順があるのに回答が無い' };
+ if (hasTapStats) {
+ // v1.9.19形式: 誤タップ後も継続し、最後まで到達して完了する
+ if (tapCorrect !== exp.length) {
+ return { ok: false, reason: '正解ステップを最後まで到達していない' };
+ }
+ if (raw.isCorrect !== (tapMistake === 0)) {
+ return { ok: false, reason: '正誤情報(isCorrect)と誤タップ数の不整合' };
+ }
+ } else {
+ // 旧形式: 従来の検証のまま（後方互換）
+ if (userTaps.length > exp.length) return { ok: false, reason: '回答数が正解順より多い' };
+ let firstMismatch = -1;
+ for (let i = 0; i < userTaps.length; i++) {
+ if (userTaps[i] !== exp[i]) { firstMismatch = i; break; }
+ }
+ if (raw.isCorrect) {
+ if (firstMismatch !== -1 || userTaps.length !== exp.length) {
+ return { ok: false, reason: '誤った回答なのに正解(isCorrect=true)になっている' };
+ }
+ } else {
+ if (firstMismatch === -1) {
+ return { ok: false, reason: '正しい回答なのに誤答(isCorrect=false)になっている' };
+ }
+ if (userTaps.length < exp.length && firstMismatch !== userTaps.length - 1) {
+ return { ok: false, reason: '誤答タップの後に回答が続いている（途中終了と不整合）' };
+ }
+ }
+ }
+ }
+ let tapTimesMs = null;
+ if (raw.tapTimesMs != null) {
+ if (!Array.isArray(raw.tapTimesMs) || raw.tapTimesMs.length > 512) {
+ return { ok: false, reason: 'タップ時刻配列不正' };
+ }
+ tapTimesMs = [];
+ let prev = -1;
+ for (const tv of raw.tapTimesMs) {
+ if (!isFiniteNumber(tv) || tv < 0 || tv > 3600000) return { ok: false, reason: 'タップ時刻値不正' };
+ if (tv < prev) return { ok: false, reason: 'タップ時刻の時系列逆転' };
+ prev = tv; tapTimesMs.push(Math.round(tv));
+ }
+ if (tapTimesMs.length !== userTaps.length) {
+ return { ok: false, reason: 'タップ時刻とタップ数の不整合' };
+ }
+ if (tapTimesMs.length > 0 && tapTimesMs[tapTimesMs.length - 1] > rtMs + 2) {
+ return { ok: false, reason: '最終タップ時刻が回答時間(rtMs)を超えている' };
+ }
+ }
+ let span = exp.length;
+ if (raw.span != null) {
+ if (typeof raw.span !== 'number' || !Number.isInteger(raw.span) || raw.span < 2 || raw.span > 12) {
+ return { ok: false, reason: 'スパン値不正' };
+ }
+ span = raw.span;
+ if (exp.length > 0 && span !== exp.length) return { ok: false, reason: 'スパンと出題数の不整合' };
+ } else if (span < 2 || span > 12) {
+ return { ok: false, reason: 'スパン算出不可' };
+ }
+ let points = null;
+ if (raw.tapPoints != null) {
+ if (!Array.isArray(raw.tapPoints) || raw.tapPoints.length !== userTaps.length) return { ok: false, reason: 'タップ座標件数不整合' };
+ points = [];
+ for (const p of raw.tapPoints) {
+ if (!isPlainObject(p) || !isFiniteNumber(p.nx) || !isFiniteNumber(p.ny) || p.nx < 0 || p.nx > 1 || p.ny < 0 || p.ny > 1) return { ok: false, reason: 'タップ座標不正' };
+ points.push({ nx: p.nx, ny: p.ny });
+ }
+ }
+ const trial = {
+ span, mode, displayMode: displayValue(raw.displayMode), stageRatio, circles, tapPoints: points,
+ sequence: seq, expectedOrder: exp, userTaps, tapTimesMs,
+ isCorrect: raw.isCorrect, rtMs,
+ // 旧記録は回答順から算出して補う（元の回答順・正誤は変更しない）
+ correctTaps: tapCorrect, mistakeTaps: tapMistake,
+ totalTaps: tapCorrect + tapMistake,
+ accuracy: calcAccuracy(tapCorrect, tapCorrect + tapMistake)
+ };
+ if (layoutAll) trial.layoutAll = layoutAll;
+ return { ok: true, trial };
+ }
+ function validateAndNormalizeRecord(rawIn, usedIds) {
+ let raw = rawIn;
+ if (isPlainObject(raw) && raw.timestamp === undefined && raw.ts !== undefined) {
+ raw = {
+ id: raw.id, timestamp: raw.ts, mode: raw.mode, displayMode: raw.displayMode,
+ maxSpan: raw.maxSpan, correctTrials: raw.correctCount,
+ totalTrials: raw.totalCount, avgRtMs: raw.avgRt,
+ endReason: raw.endReason, trials: raw.trials,
+ _legacy195: true
+ };
+ }
+ if (!isPlainObject(raw)) return { ok: false, reason: '記録形式不正' };
+ if (typeof raw.timestamp !== 'string' || raw.timestamp.length > 64 ||
+ Number.isNaN(new Date(raw.timestamp).getTime())) {
+ return { ok: false, reason: '日時不正' };
+ }
+ if (raw.mode != null && raw.mode !== 'forward' && raw.mode !== 'backward') {
+ return { ok: false, reason: 'モード値不正' };
+ }
+ const mode = raw.mode === 'backward' ? 'backward' : 'forward';
+ if (raw.endReason != null && typeof raw.endReason !== 'string') {
+ return { ok: false, reason: '終了理由形式不正' };
+ }
+ const endReason = typeof raw.endReason === 'string' ? raw.endReason.slice(0, 64) : '';
+ const trials = [];
+ if (raw.trials != null) {
+ if (!Array.isArray(raw.trials) || raw.trials.length > 1000) {
+ return { ok: false, reason: '試行一覧形式不正' };
+ }
+ for (const rt of raw.trials) {
+ const r = validateAndNormalizeTrial(rt, mode);
+ if (!r.ok) return { ok: false, reason: r.reason };
+ trials.push(r.trial);
+ }
+ }
+ let totalTrials = 0, correctTrials = 0, maxSpan = 0, avgRtMs = 0;
+ let sessCorrectTaps = 0, sessMistakeTaps = 0;
+ if (trials.length > 0) {
+ totalTrials = trials.length;
+ correctTrials = trials.filter(t => t.isCorrect).length;
+ maxSpan = trials.reduce((m, t) => t.isCorrect ? Math.max(m, t.span) : m, 0);
+ avgRtMs = Math.round(trials.reduce((s, t) => s + t.rtMs, 0) / trials.length);
+ sessCorrectTaps = trials.reduce((s, t) => s + (t.correctTaps || 0), 0);
+ sessMistakeTaps = trials.reduce((s, t) => s + (t.mistakeTaps || 0), 0);
+ const checks = [
+ ['totalTrials', totalTrials, '問題数が試行記録と不整合'],
+ ['correctTrials', correctTrials, '正答数が試行記録と不整合'],
+ ['maxSpan', maxSpan, '最高スパンが試行記録と不整合']
+ ];
+ for (const [key, val, msg] of checks) {
+ if (raw[key] != null &&
+ (typeof raw[key] !== 'number' || !Number.isInteger(raw[key]) || raw[key] !== val)) {
+ return { ok: false, reason: msg };
+ }
+ }
+ if (raw.avgRtMs != null && (!isFiniteNumber(raw.avgRtMs) || raw.avgRtMs < 0 || raw.avgRtMs > 3600000)) {
+ return { ok: false, reason: '平均回答時間不正' };
+ }
+ } else {
+ if (typeof raw.totalTrials !== 'number' || !Number.isInteger(raw.totalTrials) ||
+ raw.totalTrials < 0 || raw.totalTrials > 100000) return { ok: false, reason: '問題数不正' };
+ if (typeof raw.correctTrials !== 'number' || !Number.isInteger(raw.correctTrials) ||
+ raw.correctTrials < 0 || raw.correctTrials > raw.totalTrials) return { ok: false, reason: '正答数不整合' };
+ if (typeof raw.maxSpan !== 'number' || !Number.isInteger(raw.maxSpan) ||
+ raw.maxSpan < 0 || raw.maxSpan > 12) return { ok: false, reason: '最高スパン不正' };
+ if (raw.correctTrials === 0 && raw.maxSpan > 0) {
+ return { ok: false, reason: '正答0件なのに最高スパンが正数' };
+ }
+ totalTrials = raw.totalTrials; correctTrials = raw.correctTrials; maxSpan = raw.maxSpan;
+ if (raw.avgRtMs != null) {
+ if (!isFiniteNumber(raw.avgRtMs) || raw.avgRtMs < 0 || raw.avgRtMs > 3600000) {
+ return { ok: false, reason: '平均回答時間不正' };
+ }
+ avgRtMs = Math.round(raw.avgRtMs);
+ }
+ }
+ if (trials.length === 0 &&
+ (raw.correctTaps != null || raw.mistakeTaps != null)) {
+ if (![raw.correctTaps, raw.mistakeTaps]
+ .every(v => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 1000000)) {
+ return { ok: false, reason: 'セッションのタップ集計の型不正' };
+ }
+ sessCorrectTaps = raw.correctTaps; sessMistakeTaps = raw.mistakeTaps;
+ }
+ const sessTotalTaps = sessCorrectTaps + sessMistakeTaps;
+ const sessAccuracy = calcAccuracy(sessCorrectTaps, sessTotalTaps);
+ if (raw.totalTaps != null && raw.totalTaps !== sessTotalTaps) {
+ return { ok: false, reason: 'セッションのタップ総数(totalTaps)の不整合' };
+ }
+ if (raw.accuracy != null && raw.accuracy !== sessAccuracy) {
+ return { ok: false, reason: 'セッションの正解率(accuracy)の不整合' };
+ }
+ if (trials.length > 0) {
+ if (raw.correctTaps != null && raw.correctTaps !== sessCorrectTaps) {
+ return { ok: false, reason: 'セッションの正解タップ数の不整合' };
+ }
+ if (raw.mistakeTaps != null && raw.mistakeTaps !== sessMistakeTaps) {
+ return { ok: false, reason: 'セッションの誤タップ数の不整合' };
+ }
+ }
+ const trimmedId = typeof raw.id === 'string' ? raw.id.trim() : '';
+ let id = trimmedId; let renumbered = false;
+ if (!trimmedId || !SAFE_ID_RE.test(trimmedId)) {
+ id = raw._legacy195
+ ? hashId(raw.timestamp + '|' + mode + '|' + totalTrials + '|' + correctTrials + '|' + maxSpan)
+ : makeSafeId(usedIds);
+ renumbered = !raw._legacy195;
+ }
+ return {
+ ok: true, renumbered,
+ record: {
+ id,
+ timestamp: raw.timestamp,
+ mode,
+ displayMode: displayValue(raw.displayMode),
+ maxSpan,
+ correctTrials,
+ totalTrials,
+ avgRtMs,
+ correctTaps: sessCorrectTaps,
+ mistakeTaps: sessMistakeTaps,
+ totalTaps: sessTotalTaps,
+ accuracy: sessAccuracy,
+ endReason,
+ ...(isPlainObject(raw.conditions) ? { conditions: raw.conditions } : {}),
+ trials
+ }
+ };
+ }
+ const sortHistoryDesc = list =>
+ [...list].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+ /* ===== 5. STORAGE LOAD / SAVE / MERGE ===== */
+ function mapSettingsToCfg(s) {
+ const num = (v, d) => isFiniteNumber(Number(v)) && v != null && v !== '' ? Number(v) : d;
+ const trialsPerSpan = s.trialsPerSpan != null
+ ? clamp(Math.round(num(s.trialsPerSpan, 2)), 1, 5)
+ : (s.endCondition === 'single_miss' ? 1 : 2);
+ return {
+ displayMode: s.displayMode === 'visible' ? 'visible' : 'blank',
+ afterimageMode: afterimageValue(s.afterimageMode),
+ circleSize: circleSizeValue(s.circleSize),
+ fxLevel: ['subtle', 'normal', 'strong'].includes(s.fxLevel) ? s.fxLevel : 'normal',
+ mode: s.mode === 'backward' ? 'backward' : 'forward',
+ startSpan: clamp(Math.round(num(s.startSpan, 2)), 2, 9),
+ blockCount: clamp(Math.round(num(s.blockCount != null ? s.blockCount : s.maxSpan, 9)), 6, 12),
+ trialsPerSpan,
+ litMs: clamp(Math.round(num(s.litMs != null ? s.litMs : s.stimMs, 650)), 200, 2000),
+ gapMs: clamp(Math.round(num(s.gapMs != null ? s.gapMs : s.isiMs, 300)), 100, 1500),
+ audioMode: s.audioMode === 'wav' ? 'wav' : 'web',
+ sound: typeof s.sound === 'boolean' ? s.sound
+ : (typeof s.soundEnabled === 'boolean' ? s.soundEnabled : true),
+ theme: s.theme === 'light' ? 'light' : 'dark',
+ palette: paletteValue(s.palette)
+ };
+ }
+ function parseDeletedIdsRaw(raw) {
+ const ids = new Set();
+ if (raw == null) return { ok: true, ids, raw };
+ let parsed;
+ try { parsed = JSON.parse(raw); } catch {
+ return { ok: false, ids, raw, reason: '削除情報JSON解析不能' };
+ }
+ if (!Array.isArray(parsed)) return { ok: false, ids, raw, reason: '削除情報が配列ではない' };
+ let ok = true;
+ for (const id of parsed) {
+ if (typeof id === 'string' && SAFE_ID_RE.test(id)) ids.add(id); else ok = false;
+ }
+ return { ok, ids, raw, reason: ok ? '' : '削除情報に不正なIDが含まれている' };
+ }
+ function readStoredDeletedIds() {
+ let raw = null;
+ try { raw = localStorage.getItem(KEYS.deletedIds); } catch {
+ return { ok: false, ids: new Set(), raw: undefined, reason: '削除情報を読み取れない' };
+ }
+ return parseDeletedIdsRaw(raw);
+ }
+ function reportCorruptDeletedIds(raw) {
+ const backedUp = raw ? backupCorruptData(KEYS.deletedIds, raw) : false;
+ if (raw && !backedUp) corruptBlockedKeys.add(KEYS.deletedIds);
+ corruptMsg = backedUp
+ ? '削除情報が破損しているためバックアップへ退避しました。元データ保護のため削除情報の上書きを停止しています。'
+ : '削除情報が破損し退避にも失敗したため、元データ保護のため上書き保存を停止しています。JSONバックアップを取得してください。';
+ persistFailedKeys.add(KEYS.deletedIds);
+ persistFailedMsg = '削除情報を安全に読み取れないため、記録の消失・復活を防ぐため上書き保存を停止しています。';
+ updateWarningBanner();
+ }
+ function syncDeletedIdsFromStorage() {
+ const stored = readStoredDeletedIds();
+ if (!stored.ok) {
+ if (stored.raw !== lastDeletedIdsRaw) {
+ reportCorruptDeletedIds(stored.raw);
+ lastDeletedIdsRaw = stored.raw;
+ }
+ return false;
+ }
+ if (stored.raw !== lastDeletedIdsRaw) {
+ deletedIds = stored.ids;
+ lastDeletedIdsRaw = stored.raw;
+ }
+ return true;
+ }
+ function saveDeletedIds(addIds = [], removeIds = []) {
+ const stored = readStoredDeletedIds();
+ if (!stored.ok) {
+ reportCorruptDeletedIds(stored.raw);
+ lastDeletedIdsRaw = stored.raw;
+ return false;
+ }
+ const next = new Set(stored.ids);
+ addIds.forEach(id => next.add(id));
+ removeIds.forEach(id => next.delete(id));
+ deletedIds = next;
+ const ok = writeJson(KEYS.deletedIds, [...next], '削除情報');
+ if (ok) {
+ try { lastDeletedIdsRaw = localStorage.getItem(KEYS.deletedIds); }
+ catch { lastDeletedIdsRaw = JSON.stringify([...next]); }
+ } else {
+ deletedIds = stored.ids;
+ lastDeletedIdsRaw = stored.raw;
+ }
+ return ok;
+ }
+ function readStoredHistoryForMerge() {
+ let raw = null;
+ try { raw = localStorage.getItem(KEYS.history); } catch { return { error: true }; }
+ if (raw === lastHistoryRaw) return null;
+ if (raw == null) return { records: [], raw };
+ let parsed;
+ try { parsed = JSON.parse(raw); } catch {
+ if (!backupCorruptData(KEYS.history, raw)) corruptBlockedKeys.add(KEYS.history);
+ corruptMsg = '保存済み履歴が破損しているため、元データ保護のため上書きを停止しています。';
+ updateWarningBanner();
+ return { error: true };
+ }
+ if (!Array.isArray(parsed)) {
+ if (!backupCorruptData(KEYS.history, raw)) corruptBlockedKeys.add(KEYS.history);
+ corruptMsg = '履歴データの形式が異常なため、元データ保護のため上書きを停止しています。';
+ updateWarningBanner();
+ return { error: true };
+ }
+ const seenIds = new Set(); const records = [];
+ let invalid = 0; const reasonCounts = new Map();
+ for (const item of parsed) {
+ const r = validateAndNormalizeRecord(item, seenIds);
+ if (!r.ok || r.renumbered || seenIds.has(r.record.id)) {
+ invalid += 1;
+ const reason = !r.ok ? r.reason : (r.renumbered ? '記録ID形式不正' : '記録ID重複');
+ reasonCounts.set(reason, (reasonCounts.get(reason) || 0) + 1);
+ continue;
+ }
+ seenIds.add(r.record.id); records.push(r.record);
+ }
+ if (invalid > 0) {
+ const summary = [...reasonCounts.entries()].map(([k, v]) => `${k}(${v}件)`).join('・');
+ const backedUp = backupCorruptData(KEYS.history, raw);
+ if (!backedUp) corruptBlockedKeys.add(KEYS.history);
+ corruptMsg = backedUp
+ ? `保存済み履歴に不正な記録が${invalid}件あるため、元データをバックアップへ退避し、上書き保存を停止しています（理由: ${summary}）。`
+ : `保存済み履歴に不正な記録が${invalid}件あり、退避に失敗したため上書き保存を停止しています（理由: ${summary}）。`;
+ updateWarningBanner();
+ return { error: true };
+ }
+ return { records, raw };
+ }
+ function mergeHistoryLists(localList, storedList) {
+ const storedIds = new Set(storedList.map(r => r.id));
+ const merged = []; const seen = new Set();
+ for (const r of storedList) {
+ if (deletedIds.has(r.id) || seen.has(r.id)) continue;
+ seen.add(r.id); merged.push(r);
+ }
+ for (const r of localList) {
+ if (deletedIds.has(r.id) || seen.has(r.id)) continue;
+ if (knownStoredIds.has(r.id) && !storedIds.has(r.id)) continue;
+ seen.add(r.id); merged.push(r);
+ }
+ return sortHistoryDesc(merged);
+ }
+ function saveHistory() {
+ if (!syncDeletedIdsFromStorage()) {
+ if (!persistFailedMsg) {
+ persistFailedMsg = '削除情報を安全に読み取れないため、元データ保護のため上書きを停止しています。';
+ }
+ updateWarningBanner();
+ return false;
+ }
+ const stored = readStoredHistoryForMerge();
+ if (stored && stored.error) {
+ persistFailedKeys.add(KEYS.history);
+ persistFailedMsg = '保存済み履歴を安全に読み取れないため、元データ保護のため上書きを停止しています。JSONバックアップを保存してください。';
+ updateWarningBanner();
+ return false;
+ }
+ if (stored) history = mergeHistoryLists(history, stored.records);
+ const payload = history.map(({ persisted, ...rest }) => rest);
+ const ok = writeJson(KEYS.history, payload, '記録');
+ if (ok) {
+ try { lastHistoryRaw = localStorage.getItem(KEYS.history); }
+ catch { lastHistoryRaw = JSON.stringify(payload); }
+ knownStoredIds = new Set(history.map(r => r.id));
+ }
+ return ok;
+ }
+ function saveCfg() {
+ const merged = {
+ ...rawSettingsObj,
+ theme: cfg.theme,
+ palette: paletteValue(cfg.palette),
+ mode: cfg.mode,
+ displayMode: cfg.displayMode,
+ presentation: 'hold',
+ afterimageMode: cfg.afterimageMode,
+ circleSize: cfg.circleSize,
+ fxLevel: cfg.fxLevel,
+ endCondition: cfg.trialsPerSpan === 1 ? 'single_miss' : 'same_level_2',
+ startSpan: cfg.startSpan,
+ maxSpan: cfg.blockCount,
+ stimMs: cfg.litMs,
+ isiMs: cfg.gapMs,
+ soundEnabled: cfg.sound,
+ audioMode: cfg.audioMode,
+ blockCount: cfg.blockCount,
+ trialsPerSpan: cfg.trialsPerSpan,
+ litMs: cfg.litMs,
+ gapMs: cfg.gapMs,
+ sound: cfg.sound
+ };
+ const ok = writeJson(KEYS.settings, merged, '設定');
+ if (ok) rawSettingsObj = merged;
+ return ok;
+ }
+ function loadHistoryArray(raw) {
+ let parsed;
+ try { parsed = JSON.parse(raw); } catch { return { records: [], rejected: 0, nonArray: true }; }
+ if (!Array.isArray(parsed)) return { records: [], rejected: 0, nonArray: true };
+ const seenIds = new Set(); const records = [];
+ let rejected = 0; const reasonCounts = new Map();
+ for (const item of parsed) {
+ const r = validateAndNormalizeRecord(item, seenIds);
+ if (!r.ok) {
+ rejected += 1;
+ reasonCounts.set(r.reason, (reasonCounts.get(r.reason) || 0) + 1);
+ continue;
+ }
+ if (seenIds.has(r.record.id) || deletedIds.has(r.record.id)) continue;
+ seenIds.add(r.record.id); records.push(r.record);
+ }
+ return { records, rejected, reasonCounts, nonArray: false };
+ }
+ function loadAll() {
+ let settingsRaw = null;
+ try { settingsRaw = localStorage.getItem(KEYS.settings); } catch {}
+ let settingsObj = null;
+ if (settingsRaw != null) {
+ try {
+ const p = JSON.parse(settingsRaw);
+ if (isPlainObject(p)) settingsObj = p; else throw new Error('not-object');
+ } catch {
+ const backedUp = backupCorruptData(KEYS.settings, settingsRaw);
+ if (!backedUp) corruptBlockedKeys.add(KEYS.settings);
+ corruptMsg = '設定データが破損しているためバックアップへ退避しました。元データは削除していません。';
+ }
+ }
+ if (settingsObj) rawSettingsObj = settingsObj;
+ let cfgSource = settingsObj;
+ if (!cfgSource) {
+ for (const key of LEGACY_CFG_KEYS) {
+ try {
+ const p = JSON.parse(localStorage.getItem(key));
+ if (isPlainObject(p)) { cfgSource = p; break; }
+ } catch {}
+ }
+ }
+ if (cfgSource) cfg = mapSettingsToCfg(cfgSource);
+
+ let delRaw = null;
+ try { delRaw = localStorage.getItem(KEYS.deletedIds); } catch {}
+ lastDeletedIdsRaw = delRaw;
+ if (delRaw != null) {
+ const parsedDel = parseDeletedIdsRaw(delRaw);
+ deletedIds = parsedDel.ids;
+ if (!parsedDel.ok) reportCorruptDeletedIds(delRaw);
+ }
+
+ let rawHistory = null;
+ try { rawHistory = localStorage.getItem(KEYS.history); } catch {}
+ lastHistoryRaw = rawHistory;
+ let records = [];
+ if (rawHistory != null) {
+ const res = loadHistoryArray(rawHistory);
+ if (res.nonArray) {
+ const backedUp = backupCorruptData(KEYS.history, rawHistory);
+ if (!backedUp) corruptBlockedKeys.add(KEYS.history);
+ corruptMsg = backedUp
+ ? '履歴データの形式が異常なためバックアップへ退避しました。元データ保護のため履歴の上書きを停止しています。'
+ : '履歴データの形式が異常で退避にも失敗したため、元データ保護のため上書き保存を停止しています。JSONバックアップを取得してください。';
+ lastHistoryRaw = undefined;
+ } else {
+ records = res.records;
+ if (res.rejected > 0) {
+ const summary = [...res.reasonCounts.entries()].map(([k, v]) => `${k}(${v}件)`).join('・');
+ if (backupCorruptData(KEYS.history, rawHistory)) {
+ corruptMsg = `保存済み履歴に不正な記録が${res.rejected}件あり読み込みから除外しました（理由: ${summary}。元データはバックアップ退避済み）。`;
+ } else {
+ corruptBlockedKeys.add(KEYS.history);
+ corruptMsg = `保存済み履歴に不正な記録が${res.rejected}件あり、退避に失敗したため上書き保存を停止しています（理由: ${summary}）。`;
+ }
+ }
+ }
+ }
+ knownStoredIds = new Set(records.map(r => r.id));
+
+ // 初回移行のみ旧版から読み取りコピー。旧キーは削除・上書きしない。
+ if (rawHistory == null) {
+ for (const dk of LEGACY_DELETED_KEYS) {
+ try {
+ const oldDel = parseDeletedIdsRaw(localStorage.getItem(dk));
+ if (oldDel.ok) for (const id of oldDel.ids) deletedIds.add(id);
+ } catch {}
+ }
+ const ids = new Set(records.map(r => r.id));
+ for (const key of OLD_KEYS) {
+ let old = null;
+ try { old = localStorage.getItem(key); } catch {}
+ if (old == null) continue;
+ const res = loadHistoryArray(old);
+ if (res.nonArray || res.rejected) {
+ backupCorruptData(key, old);
+ corruptMsg = '旧履歴に読み取れない記録があります。旧版データは変更していません。';
+ }
+ for (const r of res.records) {
+ if (!ids.has(r.id) && !deletedIds.has(r.id)) {
+ ids.add(r.id);
+ records.push(r);
+ }
+ }
+ }
+ }
+ history = sortHistoryDesc(records.filter(r => !deletedIds.has(r.id)));
+ if (rawHistory == null) {
+ if (writeJson(KEYS.deletedIds, [...deletedIds], '削除情報')) {
+ try { lastDeletedIdsRaw = localStorage.getItem(KEYS.deletedIds); } catch {}
+ saveHistory();
+ }
+ }
+ if (settingsRaw == null) saveCfg();
+ updateWarningBanner();
+ }
+
+ /* ===== 6. 効果音 =====
+ 音の有無は練習中も変更可能。スタート・タップ・試聴の操作で音声を準備する。
+ 音声が使えなくても出題の進行・時間計測は止めない。 */
+ let audioCtx = null;
+ let pendingAudio = null;
+ let audioGeneration = 0;
+ const playingTones = new Set();
+ const soundBox = $('cfg-sound');
+ const audioMode = $('cfg-audio-mode');
+ const soundTest = $('btn-sound-test');
+ const audioHint = $('sound-hint');
+ const audioWarning = $('sound-warning');
+ const audioHelp = '聞こえない場合は、端末の音量と出力先を確認し、通常のブラウザでも試してください。';
+ const tryWave = '聞こえない場合は、再生方式を「音声ファイル（WAV）」に変えてもう一度テストしてください。';
+ const audioRetry = '音声を開始できませんでした。設定で「音声ファイル（WAV）」を試してください。';
+ function audioNotice(message = '', problem = false) {
+ audioWarning.textContent = problem ? message : '';
+ audioWarning.hidden = !problem;
+ audioHint.textContent = message || (!cfg.sound ? '効果音をオンにするとテストできます。'
+ : cfg.audioMode === 'wav' ? '「タップ音をテスト」を押し、聞こえたら設定を閉じてください。' : tryWave);
+ }
+ function updateSoundControls() {
+ soundBox.checked = cfg.sound;
+ soundTest.disabled = !cfg.sound;
+ audioMode.value = cfg.audioMode;
+ if (audioWarning.hidden) audioNotice();
+ }
+ // WAVも端末内で作る。外部ファイルは不要。タップと判定の音は1回の再生にまとめる。
+ const waveCache = new Map();
+ let wavePlayer = null, waveSerial = 0, waveWait = null;
+ let silentWaveUrl = null;
+ let wavePrimed = false;
+ function stopWave() {
+ waveSerial++;
+ clearTimeout(waveWait);
+ waveWait = null;
+ if (wavePlayer) {
+ wavePlayer.onplaying = wavePlayer.onerror = wavePlayer.onended = null;
+ try { wavePlayer.pause(); } catch { /* 利用できない環境 */ }
+ }
+ }
+ function getSilentWave() {
+ if (silentWaveUrl) return silentWaveUrl;
+ const rate = 8000, count = 400; // 0.05秒の完全無音
+ const bytes = new Uint8Array(44 + count * 2), dv = new DataView(bytes.buffer);
+ const tag = (offset, s) => { for (let i = 0; i < s.length; i++) bytes[offset + i] = s.charCodeAt(i); };
+ tag(0, 'RIFF'); dv.setUint32(4, bytes.length - 8, true); tag(8, 'WAVEfmt ');
+ dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+ dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true);
+ dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+ tag(36, 'data'); dv.setUint32(40, count * 2, true);
+ let binary = '';
+ for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+ silentWaveUrl = 'data:audio/wav;base64,' + btoa(binary);
+ return silentWaveUrl;
+ }
+ function primeWave() {
+ if (wavePrimed || !cfg.sound || document.hidden || cfg.audioMode !== 'wav') return;
+ try {
+ if (!wavePlayer) wavePlayer = new Audio();
+ const player = wavePlayer;
+ stopWave();
+ const request = waveSerial;
+ player.src = getSilentWave();
+ player.onended = () => {
+ if (request === waveSerial) { clearTimeout(waveWait); waveWait = null; }
+ };
+ player.onerror = () => {
+ if (request === waveSerial) wavePrimed = false;
+ };
+ const p = player.play();
+ wavePrimed = true;
+ if (p && typeof p.catch === 'function') {
+ p.catch(() => { if (request === waveSerial) wavePrimed = false; });
+ }
+ } catch {
+ wavePrimed = false;
+ }
+ }
+ function cueWave(tones) {
+ const key = JSON.stringify(tones);
+ if (waveCache.has(key)) return waveCache.get(key);
+ const rate = 44100;
+ const count = Math.ceil(rate * Math.max(...tones.map(([,duration,,delay = 0]) => delay + duration)));
+ const samples = new Float32Array(count);
+ for (const [freq, duration, type, delay = 0] of tones) {
+ const offset = Math.round(delay * rate), n = Math.floor(duration * rate);
+ const peak = type === 'triangle' ? 0.14 : 0.08;
+ const hold = type === 'triangle' ? 0.055 : 0.005;
+ for (let i = 0; i < n && offset + i < count; i++) {
+ const t = i / rate, phase = (freq * t) % 1;
+ const sample = type === 'triangle' ? 1 - 4 * Math.abs(phase - 0.5)
+ : type === 'square' ? (phase < 0.5 ? 1 : -1) : Math.sin(2 * Math.PI * phase);
+ const gain = t < 0.005 ? peak * t / 0.005
+ : peak * Math.pow(0.001 / peak, Math.max(0, t - hold) / (duration - hold));
+ samples[offset + i] += sample * gain;
+ }
+ }
+ const bytes = new Uint8Array(44 + 2 * count), dv = new DataView(bytes.buffer);
+ const tag = (offset, s) => { for (let i = 0; i < s.length; i++) bytes[offset + i] = s.charCodeAt(i); };
+ tag(0, 'RIFF'); dv.setUint32(4, bytes.length - 8, true); tag(8, 'WAVEfmt ');
+ dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+ dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true);
+ dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+ tag(36, 'data'); dv.setUint32(40, count * 2, true);
+ for (let i = 0; i < count; i++) dv.setInt16(44 + i * 2, Math.round(clamp(samples[i], -1, 1) * 32767), true);
+ let binary = '';
+ for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+ const url = 'data:audio/wav;base64,' + btoa(binary);
+ waveCache.set(key, url);
+ return url;
+ }
+ function playWave(tones, test) {
+ stopWave();
+ const request = waveSerial;
+ const failed = err => {
+ if (request !== waveSerial) return;
+ if (err?.name === 'NotAllowedError') wavePrimed = false;
+ stopWave();
+ const info = err?.name === 'NotAllowedError' ? 'この画面で音声の再生が許可されませんでした。' : 'この画面でWAVを再生できませんでした。';
+ audioNotice(info + ' 標準方式を試すか、通常のブラウザで開いてください。', true);
+ };
+ try {
+ if (!wavePlayer) wavePlayer = new Audio();
+ const player = wavePlayer;
+ player.src = cueWave(tones);
+ player.onplaying = () => {
+ if (request !== waveSerial) return;
+ clearTimeout(waveWait);
+ waveWait = null;
+ wavePrimed = true;
+ if (test || !audioWarning.hidden) audioNotice(test ? 'WAVの再生を開始しました。' + audioHelp : '');
+ };
+ player.onended = () => {
+ if (request !== waveSerial) return;
+ clearTimeout(waveWait);
+ waveWait = null;
+ };
+ player.onerror = failed;
+ waveWait = setTimeout(() => failed(), 1800);
+ const attempt = player.play();
+ if (attempt && typeof attempt.catch === 'function') attempt.catch(failed);
+ } catch (err) { failed(err); }
+ }
+ function stopTones() {
+ stopWave();
+ audioGeneration++;
+ for (const osc of playingTones) {
+ try { osc.stop(); osc.disconnect(); } catch { /* 終了済み */ }
+ }
+ playingTones.clear();
+ }
+ function resetAudio() {
+ stopTones();
+ const ctx = audioCtx;
+ audioCtx = null;
+ pendingAudio = null;
+ if (ctx && ctx.state !== 'closed') {
+ try { Promise.resolve(ctx.close()).catch(() => {}); } catch { /* 解放済み */ }
+ }
+ }
+ // 中断からの復帰を共有し、応答が止まった場合は次の操作で作り直す。
+ function unlockAudio() {
+ if (!cfg.sound || document.hidden) return Promise.resolve(null);
+ if (cfg.audioMode === 'wav') { primeWave(); return Promise.resolve(null); }
+ let AudioCtor;
+ try { AudioCtor = window.AudioContext || window.webkitAudioContext; }
+ catch { audioNotice(audioRetry, true); return Promise.resolve(null); }
+ if (!AudioCtor) {
+ audioNotice('この画面ではWeb Audioを使えません。設定で「音声ファイル（WAV）」を試してください。', true);
+ return Promise.resolve(null);
+ }
+ try {
+ if (!audioCtx || audioCtx.state === 'closed') {
+ audioCtx = new AudioCtor();
+ pendingAudio = null;
+ }
+ const ctx = audioCtx;
+ if (ctx.state === 'running') {
+ if (!audioWarning.hidden) audioNotice();
+ return Promise.resolve(ctx);
+ }
+ if (pendingAudio) return pendingAudio;
+ let timeout;
+ const resumed = ctx.resume();
+ const limit = new Promise(resolve => { timeout = setTimeout(() => resolve(false), 1500); });
+ pendingAudio = Promise.race([Promise.resolve(resumed).then(() => true), limit])
+ .then(ok => {
+ if (audioCtx !== ctx) return null;
+ if (!ok || ctx.state !== 'running') throw new Error('resume');
+ audioNotice();
+ return ctx;
+ })
+ .catch(() => {
+ if (audioCtx === ctx) {
+ resetAudio();
+ if (cfg.sound && !document.hidden) audioNotice(audioRetry, true);
+ }
+ return null;
+ })
+ .finally(() => {
+ clearTimeout(timeout);
+ if (audioCtx === ctx) pendingAudio = null;
+ });
+ return pendingAudio;
+ } catch {
+ resetAudio();
+ audioNotice(audioRetry, true);
+ return Promise.resolve(null);
+ }
+ }
+ function scheduleTone(ctx, start, freq, duration, type, delay = 0) {
+ const t = start + delay;
+ const osc = ctx.createOscillator();
+ const gain = ctx.createGain();
+ osc.type = type;
+ osc.frequency.setValueAtTime(freq, t);
+ // 立ち上がりを滑らかにして、短い音の冒頭で音量が落ちすぎないようにする。
+ const peak = type === 'triangle' ? 0.14 : 0.08;
+ gain.gain.setValueAtTime(0, t);
+ gain.gain.linearRampToValueAtTime(peak, t + 0.005);
+ if (type === 'triangle') gain.gain.setValueAtTime(peak, t + 0.055);
+ gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+ osc.connect(gain);
+ gain.connect(ctx.destination);
+ osc.onended = () => { playingTones.delete(osc); osc.disconnect(); gain.disconnect(); };
+ osc.start(t);
+ playingTones.add(osc);
+ osc.stop(t + duration);
+ }
+ async function playCue(tones, test = false) {
+ if (!cfg.sound || document.hidden) return;
+ if (cfg.audioMode === 'wav') return playWave(tones, test);
+ const generation = audioGeneration, when = performance.now();
+ const ctx = await unlockAudio();
+ if (!ctx || ctx !== audioCtx || generation !== audioGeneration || !cfg.sound || document.hidden) return;
+ // 長く待たされた出題音が、別の丸の点灯時に重ならないようにする。
+ if (!test && tones[0][2] === 'sine' && performance.now() - when > 200) return;
+ try {
+ const start = ctx.currentTime;
+ for (const tone of tones) scheduleTone(ctx, start, ...tone);
+ if (test) audioNotice('標準方式で再生を開始しました。' + tryWave);
+ } catch {
+ resetAudio();
+ audioNotice('効果音を作れませんでした。設定で「音声ファイル（WAV）」を試してください。', true);
+ }
+ }
+ const tapTone = step => [540 + step * 50, 0.16, 'triangle'];
+ audioMode.addEventListener('change', () => {
+ resetAudio();
+ cfg.audioMode = audioMode.value === 'wav' ? 'wav' : 'web';
+ audioNotice();
+ saveCfg();
+ });
+ function setSound(enabled) {
+ cfg.sound = enabled;
+ if (sessionCfg) sessionCfg.sound = enabled;
+ if (!enabled) resetAudio();
+ audioNotice();
+ updateSoundControls();
+ }
+ soundBox.addEventListener('change', () => {
+ setSound(soundBox.checked);
+ saveCfg();
+ if (cfg.sound) unlockAudio();
+ });
+ soundTest.addEventListener('click', () => {
+ if (!cfg.sound) return;
+ // 再試行時は無応答の音声処理を引き継がない。採点や履歴には触らない。
+ resetAudio();
+ audioNotice('タップ音を準備しています…');
+ playCue([tapTone(1)], true);
+ });
+ function playBuzzer() {
+ // v1.9.19: 誤タップのブザー（ブーブー）
+ playCue([[185, 0.14, 'square'], [147, 0.18, 'square', 0.15]]);
+ }
+ function playJudgeSound(correct) {
+ // 最後のタップ音（160ms）が終わってから判定音を鳴らす。
+ const afterTap = 0.21;
+ const result = correct
+ ? [[659, 0.12, 'sine', afterTap], [988, 0.16, 'sine', afterTap + 0.1]]
+ : [[185, 0.18, 'square', afterTap], [147, 0.24, 'square', afterTap + 0.16]];
+ playCue([tapTone(stepIndex), ...result]);
+ }
+
+ /* ===== 7. LAYOUT (実ピクセル基準・重複禁止・丸サイズ対応) ===== */
+ function boardSize() {
+ const w = boardFrame.clientWidth || 640;
+ const h = boardFrame.clientHeight || 480;
+ return { w, h };
+ }
+ function defaultDiameter(w, h) {
+ const sz = (sessionCfg || cfg).circleSize;
+ const ratio = sz === 'small' ? 0.115 : sz === 'large' ? 0.17 : 0.145;
+ const maxPx = sz === 'small' ? 54 : sz === 'large' ? 82 : 68;
+ const minPx = sz === 'small' ? 36 : sz === 'large' ? 42 : 38;
+ return Math.max(minPx, Math.min(maxPx, Math.round(Math.min(w, h) * ratio)));
+ }
+ function layoutSpacing(d) {
+ return { need: Math.max(d + 14, d * 1.3 + 2, d * 1.12 + 26), pad: Math.max(d * .65 + 4, d * .56 + 14) };
+ }
+ function verifyLayout(pts, w, h, d) {
+ if (!Number.isFinite(d) || d < 36 || !pts.length || !(w > 0 && h > 0)) return false;
+ const { need, pad } = layoutSpacing(d);
+ for (const p of pts) {
+ const x = p.x * w / 100, y = p.y * h / 100;
+ if (!Number.isFinite(x + y) || x < pad - 1e-6 || x > w - pad + 1e-6 || y < pad - 1e-6 || y > h - pad + 1e-6) return false;
+ }
+ for (let i = 0; i < pts.length; i++) {
+ for (let j = i + 1; j < pts.length; j++) {
+ if (Math.hypot((pts[i].x - pts[j].x) * w / 100, (pts[i].y - pts[j].y) * h / 100) < need - 1e-6) return false;
+ }
+ }
+ return true;
+ }
+ function generateLayout(count, wIn, hIn) {
+ const { w, h } = wIn && hIn ? { w: wIn, h: hIn } : boardSize();
+ if (!Number.isInteger(count) || count < 1 || count > 12) return { points: [], diameter: 0 };
+ for (let d = defaultDiameter(w, h); d >= 36; d--) {
+ const { pad, need } = layoutSpacing(d);
+ if (w < 2 * pad || h < 2 * pad) continue;
+ for (let attempt = 0; attempt < 12; attempt++) {
+ const pts = [];
+ for (let i = 0; i < 500 && pts.length < count; i++) {
+ const x = pad + Math.random() * (w - 2 * pad), y = pad + Math.random() * (h - 2 * pad);
+ if (pts.every(p => Math.hypot(p.x * w / 100 - x, p.y * h / 100 - y) >= need)) {
+ pts.push({ id: pts.length, x: x / w * 100, y: y / h * 100 });
+ }
+ }
+ if (pts.length === count && verifyLayout(pts, w, h, d)) return { points: pts, diameter: d };
+ }
+ for (let cols = 1; cols <= count; cols++) {
+ const rows = Math.ceil(count / cols);
+ const sx = cols > 1 ? (w - 2 * pad) / (cols - 1) : 0;
+ const sy = rows > 1 ? (h - 2 * pad) / (rows - 1) : 0;
+ if ((cols > 1 && sx < need) || (rows > 1 && sy < need)) continue;
+ const pts = [];
+ for (let r = 0; r < rows; r++) {
+ for (let c = 0; c < cols; c++) {
+ pts.push({ x: (cols === 1 ? w / 2 : pad + c * sx) / w * 100, y: (rows === 1 ? h / 2 : pad + r * sy) / h * 100 });
+ }
+ }
+ for (let i = pts.length - 1; i > 0; i--) {
+ const j = Math.floor(Math.random() * (i + 1));
+ [pts[i], pts[j]] = [pts[j], pts[i]];
+ }
+ const out = pts.slice(0, count).map((p, id) => ({ ...p, id }));
+ if (verifyLayout(out, w, h, d)) return { points: out, diameter: d };
+ }
+ }
+ return { points: [], diameter: 0 };
+ }
+ function safeDiameterForLayout(pts, w, h) {
+ for (let d = defaultDiameter(w, h); d >= 36; d--) {
+ if (verifyLayout(pts, w, h, d)) return d;
+ }
+ return 0;
+ }
+
+ /* ===== 8. BOARD RENDER / STATUS ===== */
+ function applyTheme() {
+ cfg.theme = cfg.theme === 'light' ? 'light' : 'dark';
+ cfg.palette = paletteValue(cfg.palette);
+ document.documentElement.setAttribute('data-theme', cfg.theme);
+ document.documentElement.setAttribute('data-palette', cfg.palette);
+ document.documentElement.setAttribute('data-fx', (sessionCfg || cfg).fxLevel);
+ boardFrame.classList.toggle('blank-mode', (sessionCfg || cfg).displayMode === 'blank');
+ }
+ /* ボタン側の状態クラス（is-active / is-after）をSVG丸へ同期する */
+ function syncNodeState(btn) {
+ const node = btn.querySelector('.corsi-node');
+ if (!node) return;
+ node.classList.toggle('is-active', btn.classList.contains('is-active'));
+ node.classList.toggle('is-after', btn.classList.contains('is-after'));
+ node.classList.toggle('is-error', btn.classList.contains('is-error'));
+ }
+ function renderBoard() {
+ const marked = new Map();
+ boardFrame.querySelectorAll('.corsi-block').forEach(el => {
+ const cls = ['is-active', 'is-after', 'ok', 'err', 'is-error'].filter(c => el.classList.contains(c));
+ if (cls.length) marked.set(el.dataset.id, cls);
+ });
+ const savedRipples = [...boardFrame.querySelectorAll('.tap-ripple.persist')];
+ boardFrame.textContent = '';
+ const { w, h } = boardSize();
+ lastBoardSize = { w, h };
+ let d = Math.min(defaultDiameter(w, h), safeDiameterForLayout(layout, w, h));
+ if (layoutDiameterCap) d = Math.min(d, layoutDiameterCap);
+ applyTheme();
+ currentBlockPx = d;
+ if (d < 36) return;
+ layout.forEach(p => {
+ const btn = document.createElement('button');
+ btn.type = 'button';
+ btn.className = 'corsi-block';
+ btn.dataset.id = String(p.id);
+ btn.style.left = `${p.x}%`;
+ btn.style.top = `${p.y}%`;
+ btn.style.width = `${d}px`;
+ btn.style.height = `${d}px`;
+ btn.disabled = state !== 'input' || (sessionCfg || cfg).displayMode === 'blank';
+ btn.setAttribute('aria-label', `ブロック ${p.id + 1}`);
+ (marked.get(String(p.id)) || []).forEach(c => btn.classList.add(c));
+ const nodeSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+ nodeSvg.setAttribute('class', 'corsi-node-svg');
+ nodeSvg.setAttribute('viewBox', '0 0 100 100');
+ nodeSvg.setAttribute('aria-hidden', 'true');
+ const node = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+ node.setAttribute('class', 'corsi-node');
+ node.setAttribute('cx', '50');
+ node.setAttribute('cy', '50');
+ node.setAttribute('r', '50');
+ nodeSvg.appendChild(node);
+ // v1.9.24: バツは丸と同じSVG内の最前面レイヤーに、丸自身の
+ // cx/cy/rを直接参照して中心対称な2層<line>で描く（半幅 d = r*0.56）。
+ // HTML配置・getBoundingClientRect・transform-originには依存しないため、
+ // 回転・リサイズ・ズーム・スクロールでも中心が cx/cy と一致する。
+ const errLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+ errLayer.setAttribute('class', 'corsi-error-layer');
+ errLayer.setAttribute('pointer-events', 'none');
+ const ncx = parseFloat(node.getAttribute('cx'));
+ const ncy = parseFloat(node.getAttribute('cy'));
+ const nr = parseFloat(node.getAttribute('r'));
+ const nd = nr * 0.56;
+ ['corsi-error-halo', 'corsi-error-line'].forEach(cls => {
+ [[ncx - nd, ncy - nd, ncx + nd, ncy + nd],
+ [ncx + nd, ncy - nd, ncx - nd, ncy + nd]].forEach(([x1, y1, x2, y2]) => {
+ const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+ line.setAttribute('class', cls);
+ line.setAttribute('x1', String(x1)); line.setAttribute('y1', String(y1));
+ line.setAttribute('x2', String(x2)); line.setAttribute('y2', String(y2));
+ errLayer.appendChild(line);
+ });
+ });
+ nodeSvg.appendChild(errLayer);
+ btn.appendChild(nodeSvg);
+ syncNodeState(btn);
+ btn.addEventListener('click', e => {
+ if ((sessionCfg || cfg).displayMode === 'visible') {
+ e.stopPropagation();
+ onBlockTap(p.id, btn, e.detail === 0 ? { nx: p.x / 100, ny: p.y / 100 } : tapPoint(e));
+ }
+ });
+ if ((sessionCfg || cfg).displayMode === 'blank') btn.tabIndex = -1;
+ boardFrame.appendChild(btn);
+ });
+ savedRipples.forEach(r => boardFrame.appendChild(r));
+ }
+ function tapPoint(e) {
+ const rect = boardFrame.getBoundingClientRect(), { w, h } = boardSize();
+ return {
+ nx: clamp((e.clientX - rect.left - boardFrame.clientLeft) / w, 0, 1),
+ ny: clamp((e.clientY - rect.top - boardFrame.clientTop) / h, 0, 1)
+ };
+ }
+ function spawnRipple(p, isHit, afterimageMode) {
+ if (afterimageMode === 'none') return;
+ const ripple = document.createElement('div');
+ ripple.className = 'tap-ripple ' + (isHit ? 'hit' : 'miss') + (afterimageMode === 'until_next' ? ' persist' : '');
+ ripple.style.left = (p.nx * 100) + '%';
+ ripple.style.top = (p.ny * 100) + '%';
+ boardFrame.appendChild(ripple);
+ if (afterimageMode === 'short') {
+ setTimer(() => ripple.remove(), 200);
+ }
+ }
+ /* v1.9.21: 誤タップのバツ表示。丸をタップした場合はその丸のSVG中心に、
+ 丸のない場所（白紙モードの枠外タップ等）は盤面SVGのタップ位置に描く。
+ 連打時は既存タイマーをクリアして再表示し、二重描画を残さない。 */
+ function clearErrorMark() {
+ if (errorMarkTimer !== null) {
+ clearTimeout(errorMarkTimer); timers.delete(errorMarkTimer); errorMarkTimer = null;
+ }
+ boardFrame.classList.remove('is-error');
+ boardFrame.querySelectorAll('.corsi-block.is-error').forEach(el => {
+ el.classList.remove('is-error'); syncNodeState(el);
+ });
+ boardFrame.querySelectorAll('.corsi-error-overlay').forEach(el => el.remove());
+ }
+ function showErrorMark(el, point) {
+ clearErrorMark();
+ const errEl = el || boardFrame;
+ if (!el && point) {
+ const { w, h } = boardSize();
+ const cx = point.nx * w, cy = point.ny * h;
+ const half = currentBlockPx * 0.3; // 半径(currentBlockPx/2)の0.6倍
+ const overlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+ overlay.setAttribute('class', 'corsi-error-overlay');
+ overlay.setAttribute('viewBox', `0 0 ${w} ${h}`);
+ overlay.setAttribute('preserveAspectRatio', 'none');
+ overlay.setAttribute('aria-hidden', 'true');
+ // v1.9.24: 丸内と同じ2層<line>（下層=白フチ／上層=赤）。
+ const orad = currentBlockPx / 2;
+ [['corsi-error-halo', Math.max(6, orad * 0.28)],
+ ['corsi-error-line', Math.max(3.5, orad * 0.16)]].forEach(([cls, sw]) => {
+ [[cx - half, cy - half, cx + half, cy + half],
+ [cx + half, cy - half, cx - half, cy + half]].forEach(([x1, y1, x2, y2]) => {
+ const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+ line.setAttribute('class', cls);
+ line.setAttribute('x1', String(x1)); line.setAttribute('y1', String(y1));
+ line.setAttribute('x2', String(x2)); line.setAttribute('y2', String(y2));
+ line.setAttribute('stroke-width', String(sw));
+ overlay.appendChild(line);
+ });
+ });
+ boardFrame.appendChild(overlay);
+ }
+ void errEl.offsetWidth; // アニメーション再開のためのリフロー
+ errEl.classList.add('is-error');
+ if (el) syncNodeState(el);
+ errorMarkTimer = setTimer(() => { errorMarkTimer = null; clearErrorMark(); }, 320);
+ }
+ boardFrame.addEventListener('click', e => {
+ if (state !== 'input' || !sessionCfg || sessionCfg.displayMode !== 'blank') return;
+ const p = tapPoint(e), { w, h } = boardSize();
+ // v1.9.33: 白紙モードでは表示中の点灯丸（.is-active）の見た目半径内のみ反応させる
+ // scale(1.06) に合わせた半径: (currentBlockPx / 2) * 1.06 = currentBlockPx * 0.53
+ const hitRadius = currentBlockPx * 0.53;
+ let id = -1, best = Infinity, bestEl = null;
+ for (const c of layout) {
+ const el = boardFrame.querySelector(`.corsi-block[data-id="${c.id}"]`);
+ if (!el || !el.classList.contains('is-active')) continue;
+ const d = Math.hypot((c.x / 100 - p.nx) * w, (c.y / 100 - p.ny) * h);
+ if (d <= hitRadius && d < best) { best = d; id = c.id; bestEl = el; }
+ }
+ if (id < 0 || !bestEl) return;
+ onBlockTap(id, bestEl, p);
+ });
+ function resetBoardMarks() {
+ boardFrame.querySelectorAll('.tap-ripple').forEach(el => el.remove());
+ clearErrorMark();
+ boardFrame.querySelectorAll('.corsi-block').forEach(el => {
+ el.classList.remove('is-active', 'is-after', 'ok', 'err', 'is-error');
+ syncNodeState(el);
+ });
+ }
+ function updateStatusUI() {
+ const mode = sessionCfg ? sessionCfg.mode : cfg.mode;
+ $('chip-display').textContent = displayLabel((sessionCfg || cfg).displayMode);
+ chipMode.textContent = mode === 'forward' ? '順唱' : '逆唱';
+ chipSpan.textContent = `スパン: ${currentSpan}`;
+ chipPhase.className = 'chip';
+ boardFrame.classList.toggle('input-active', state === 'input');
+ feedbackActions.hidden = state !== 'feedback';
+ btnAction.hidden = state === 'feedback';
+ const isActive = state === 'showing' || state === 'input';
+ chipPhase.textContent = ({
+ idle:'待機中', showing:'出題中', input:'回答中',
+ feedback: interrupted ? '中断' : '判定', ended:'終了'
+ })[state];
+ chipPhase.classList.toggle('phase-watch', state === 'showing');
+ chipPhase.classList.toggle('phase-input', state === 'input');
+ btnAction.textContent = isActive ? '停止' : state === 'ended' ? 'もう一度' : 'スタート';
+ btnAction.className = 'btn ' + (isActive ? 'btn-danger' : 'btn-primary');
+ btnNextTrial.hidden = btnNextTrial.disabled = pendingEnd;
+ btnNextTrial.textContent = interrupted ? '次の問題（再出題）' : '次の問題';
+ boardFrame.querySelectorAll('.corsi-block').forEach(el => {
+ el.disabled = state !== 'input' || (sessionCfg || cfg).displayMode === 'blank';
+ });
+ }
+ function setFeedback(text, kind) {
+ feedbackMsg.className = kind ? `feedback-text ${kind}` : '';
+ feedbackMsg.textContent = text;
+ }
+
+ /* ===== 9. GAME FLOW ===== */
+ function startSession() {
+ clearAllTimers();
+ clearReplayTimers();
+ sessionCfg = { ...cfg };
+ currentSpan = clamp(sessionCfg.startSpan, 2, sessionCfg.blockCount);
+ trialInSpan = 0; failInSpan = 0;
+ sessionTrials = [];
+ sessionStartIso = new Date().toISOString();
+ sessionSaved = false;
+ pendingEnd = false; pendingNext = null; interrupted = false;
+ // 配置検証は startTrial の一箇所で行う。
+ layout = []; layoutDiameterCap = null;
+ state = 'showing';
+ startTrial();
+ }
+ function startTrial() {
+ stopTones();
+ clearAllTimers();
+ unlockAudio();
+ interrupted = false; pendingEnd = false; pendingNext = null;
+ userInput = []; tapTimesMs = []; tapPoints = [];
+ stepIndex = 0; correctTaps = 0; mistakeTaps = 0;
+ if (sessionTrials.length >= MAX_SESSION_TRIALS) { endSession(false); return; }
+ // v1.9.19: シーケンス長は設定値に固定（自動昇格・自動降格なし）
+ currentSpan = clamp(sessionCfg.startSpan, 2, sessionCfg.blockCount);
+ const { w, h } = boardSize();
+ if (layout.length !== sessionCfg.blockCount || !verifyLayout(layout, w, h, layoutDiameterCap)) {
+ const gen = generateLayout(sessionCfg.blockCount, w, h);
+ layout = gen.points; layoutDiameterCap = gen.diameter;
+ }
+ if (layout.length !== sessionCfg.blockCount) {
+ stopSession();
+ renderBoard();
+ setFeedback('画面が狭く安全に配置できません。画面を広げるか丸の数を減らしてください。');
+ return;
+ }
+ const pool = layout.map(p => p.id);
+ sequence = [];
+ while (sequence.length < currentSpan && pool.length > 0) {
+ const idx = Math.floor(Math.random() * pool.length);
+ sequence.push(pool.splice(idx, 1)[0]);
+ }
+ resetBoardMarks();
+ state = 'showing';
+ renderBoard();
+ setFeedback('光る順番を覚えてください…');
+ progressMsg.textContent = `${sessionTrials.length + 1}問目 ／ スパン ${currentSpan}（提示回数固定）`;
+ updateStatusUI();
+ setTimer(() => presentStep(0), 450);
+ }
+ function presentStep(index) {
+ if (state !== 'showing') return;
+ const { w, h } = boardSize();
+ if (document.hidden || w !== lastBoardSize.w || h !== lastBoardSize.h) {
+ interruptTrial('画面切り替え・サイズ変更'); return;
+ }
+ if (index === sequence.length) {
+ state = 'input';
+ inputStartTime = performance.now();
+ setFeedback(sessionCfg.mode === 'forward'
+ ? '同じ順番で丸をタップして消してください。' : '逆の順番で丸をタップして消してください。');
+ updateStatusUI();
+ return;
+ }
+ const el = boardFrame.querySelector(`.corsi-block[data-id="${sequence[index]}"]`);
+ if (!el) { interruptTrial('盤面の変更'); return; }
+ el.classList.remove('is-after');
+ el.classList.add('is-active');
+ syncNodeState(el);
+ playCue([[520, 0.12, 'sine']]);
+ // 前の丸は消さず、次の丸だけ点灯する。
+ setTimer(() => presentStep(index + 1), sessionCfg.litMs + sessionCfg.gapMs);
+ }
+ function onBlockTap(id, el, point) {
+ if (state !== 'input') return;
+ // v1.9.33: 白紙モードでは点灯中の丸（.is-active）以外へのタップを無視する防御ガード
+ if (sessionCfg && sessionCfg.displayMode === 'blank' && (id < 0 || !el || !el.classList.contains('is-active'))) return;
+ const size = boardSize();
+ if (size.w !== lastBoardSize.w || size.h !== lastBoardSize.h) { interruptTrial('画面サイズ変更'); return; }
+ const elapsed = Math.round(performance.now() - inputStartTime);
+ if (elapsed > 3600000) { interruptTrial('回答時間の上限'); return; }
+ const expected = sessionCfg.mode === 'forward' ? sequence : [...sequence].reverse();
+ userInput.push(id);
+ tapPoints.push(point);
+ tapTimesMs.push(elapsed);
+ if (id !== expected[stepIndex]) {
+ // v1.9.19: 誤タップ。ブザー＋短いエラー表示、stepIndexは進めず再タップを待つ。
+ // 点灯は消さない。試行は中断しない。
+ mistakeTaps++;
+ playBuzzer();
+ // v1.9.21: バツはタップした丸の中心に重ねる（タップ位置ではない）。
+ showErrorMark(el, point);
+ setFeedback('× 違います。もう一度タップしてください。', 'err');
+ progressMsg.textContent = `入力 ${stepIndex} / ${expected.length}（誤タップ ${mistakeTaps}）`;
+ return;
+ }
+ // 正解タップ: 点灯を消すのはタップされた丸のみ。消えた丸は再点灯せず残像色になる。
+ correctTaps++;
+ stepIndex++;
+ if (el?.classList.contains('is-active')) {
+ el.classList.remove('is-active');
+ el.classList.add('is-after');
+ syncNodeState(el);
+ } else if (sessionCfg.afterimageMode !== 'none') {
+ spawnRipple(point, id >= 0, sessionCfg.afterimageMode);
+ }
+ if (stepIndex < expected.length) playCue([tapTone(stepIndex)]);
+ setFeedback(sessionCfg.mode === 'forward'
+ ? '同じ順番で丸をタップして消してください。' : '逆の順番で丸をタップして消してください。');
+ progressMsg.textContent = `入力 ${stepIndex} / ${expected.length}` +
+ (mistakeTaps ? `（誤タップ ${mistakeTaps}）` : '');
+ if (stepIndex >= expected.length) finishTrial(expected);
+ }
+ function finishTrial(expected) {
+ if (state !== 'input') return;
+ clearAllTimers();
+ clearErrorMark();
+ const rt = tapTimesMs[tapTimesMs.length - 1];
+ // v1.9.19: 最後まで到達して完了。誤タップなしのときだけ○。
+ const isCorrect = mistakeTaps === 0;
+ const totalTaps = correctTaps + mistakeTaps;
+ const accuracy = calcAccuracy(correctTaps, totalTaps);
+ const byId = new Map(layout.map(p => [p.id, p]));
+ const circles = [];
+ const seen = new Set();
+ sequence.forEach(id => {
+ const p = byId.get(id);
+ seen.add(id);
+ circles.push({ id, nx: p.x / 100, ny: p.y / 100, isDummy: false });
+ });
+ userInput.forEach(id => {
+ if (id === -1 || seen.has(id)) return;
+ seen.add(id);
+ const p = byId.get(id);
+ circles.push({ id, nx: p.x / 100, ny: p.y / 100, isDummy: true });
+ });
+ const { w, h } = boardSize();
+ sessionTrials.push({
+ span: currentSpan,
+ mode: sessionCfg.mode,
+ displayMode: sessionCfg.displayMode,
+ tapPoints: tapPoints.map(p => ({ ...p })),
+ stageRatio: Number(clamp(w / h, 0.35, 3.0).toFixed(3)),
+ circles,
+ layoutAll: layout.map(p => ({ id: p.id, nx: p.x / 100, ny: p.y / 100, isDummy: false })),
+ sequence: [...sequence],
+ expectedOrder: [...expected],
+ userTaps: [...userInput],
+ tapTimesMs: [...tapTimesMs],
+ isCorrect,
+ rtMs: rt,
+ correctTaps, mistakeTaps, totalTaps, accuracy
+ });
+
+ // 判定では消えた丸を再点灯しない。未タップの丸は次の問題または終了まで残す。
+ boardFrame.querySelectorAll('.tap-ripple:not(.persist)').forEach(el => el.remove());
+ playJudgeSound(isCorrect);
+ const trialNo = sessionTrials.length;
+ setFeedback(
+ `${isCorrect ? '○ 正解' : '× 誤タップあり'}（${trialNo}問目 ／ スパン ${currentSpan} ／ 正解率 ${formatAccuracy(accuracy)}）`,
+ isCorrect ? 'ok' : 'err'
+ );
+ progressMsg.textContent = `正解タップ ${correctTaps} ／ 誤タップ ${mistakeTaps}`;
+ const completed = trialInSpan + 1;
+ const failures = failInSpan + Number(!isCorrect);
+ // v1.9.19: 次も同じ設定スパン。誤タップ・連続正解で長さを変えない。
+ pendingEnd = sessionTrials.length >= MAX_SESSION_TRIALS;
+ pendingNext = pendingEnd ? null
+ : { span: clamp(sessionCfg.startSpan, 2, sessionCfg.blockCount), trialInSpan: completed, failInSpan: failures };
+ state = 'feedback';
+ updateStatusUI();
+ }
+ function goNextTrial() {
+ if (state !== 'feedback' || pendingEnd) return;
+ if (pendingNext) {
+ currentSpan = pendingNext.span;
+ trialInSpan = pendingNext.trialInSpan;
+ failInSpan = pendingNext.failInSpan;
+ }
+ startTrial();
+ }
+ function interruptTrial(reason) {
+ if (state !== 'showing' && state !== 'input') return false;
+ stopTones();
+ clearAllTimers();
+ resetBoardMarks();
+ userInput = []; tapTimesMs = []; tapPoints = [];
+ stepIndex = 0; correctTaps = 0; mistakeTaps = 0;
+ interrupted = true;
+ pendingEnd = false;
+ pendingNext = { span: currentSpan, trialInSpan, failInSpan };
+ state = 'feedback';
+ setFeedback(`中断しました（${reason}）。この問題は誤答に数えません。「次の問題」で同じスパンから再出題します。`);
+ progressMsg.textContent = '';
+ updateStatusUI();
+ return true;
+ }
+ function stopSession() {
+ stopTones();
+ if (!['showing', 'input', 'feedback'].includes(state)) return;
+ clearAllTimers();
+ resetBoardMarks();
+ userInput = []; tapTimesMs = []; tapPoints = [];
+ stepIndex = 0; correctTaps = 0; mistakeTaps = 0;
+ if (sessionTrials.length > 0) {
+ endSession(!pendingEnd);
+ } else {
+ currentSpan = clamp(cfg.startSpan, 2, cfg.blockCount);
+ state = 'idle';
+ sessionCfg = null;
+ setFeedback('停止しました。「スタート」で再開できます。');
+ progressMsg.textContent = '';
+ updateStatusUI();
+ }
+ }
+ function endSession(aborted) {
+ if (state === 'ended') return;
+ clearAllTimers();
+ resetBoardMarks();
+ state = 'ended';
+ pendingEnd = false; interrupted = false;
+ const correctTrials = sessionTrials.filter(t => t.isCorrect);
+ const maxSpan = correctTrials.length ? Math.max(...correctTrials.map(t => t.span)) : 0;
+ const sessCorrectTaps = sessionTrials.reduce((s, t) => s + (t.correctTaps || 0), 0);
+ const sessMistakeTaps = sessionTrials.reduce((s, t) => s + (t.mistakeTaps || 0), 0);
+ const sessTotalTaps = sessCorrectTaps + sessMistakeTaps;
+ const sessAccuracy = calcAccuracy(sessCorrectTaps, sessTotalTaps);
+ if (sessionTrials.length > 0 && !sessionSaved) {
+ sessionSaved = true;
+ const sc = sessionCfg || cfg;
+ const rec = {
+ id: makeSafeId(new Set([...history.map(r => r.id), ...deletedIds])),
+ timestamp: sessionStartIso || new Date().toISOString(),
+ mode: sc.mode,
+ displayMode: sc.displayMode,
+ maxSpan,
+ correctTrials: correctTrials.length,
+ totalTrials: sessionTrials.length,
+ avgRtMs: Math.round(sessionTrials.reduce((s, t) => s + t.rtMs, 0) / sessionTrials.length),
+ correctTaps: sessCorrectTaps,
+ mistakeTaps: sessMistakeTaps,
+ totalTaps: sessTotalTaps,
+ accuracy: sessAccuracy,
+ endReason: aborted ? 'aborted' : '',
+ conditions: {
+ presentation: 'hold',
+ afterimageMode: sc.afterimageMode,
+ circleSize: sc.circleSize,
+ fxLevel: sc.fxLevel,
+ startSpan: sc.startSpan,
+ blockCount: sc.blockCount,
+ trialsPerSpan: sc.trialsPerSpan,
+ litMs: sc.litMs,
+ gapMs: sc.gapMs
+ },
+ trials: sessionTrials.map(t => ({ ...t }))
+ };
+ history = sortHistoryDesc([rec, ...history]);
+ rec.persisted = saveHistory();
+ selectedSessionId = rec.id;
+ selectedTrialIdx = rec.trials.length > 0 ? 0 : -1;
+ }
+ setFeedback(aborted
+ ? `途中終了しました（最高スパン: ${maxSpan} ／ 正解率: ${formatAccuracy(sessAccuracy)}）。結果は「結果・再生」タブで確認できます。`
+ : `終了しました！最高スパン: ${maxSpan} / 正答: ${correctTrials.length}/${sessionTrials.length} / 正解率: ${formatAccuracy(sessAccuracy)}`);
+ progressMsg.textContent = '';
+ updateStatusUI();
+ renderResultView();
+ renderHistoryView();
+ }
+
+ /* ===== 10. RESULT & REPLAY (矢印・番号・座標比較) ===== */
+ function selectedSession() {
+ return history.find(r => r.id === selectedSessionId) || history[0] || null;
+ }
+ function clearResultView() {
+ clearReplayTimers();
+ $('m-max-span').textContent = '-';
+ $('m-correct').textContent = '-';
+ $('m-acc').textContent = '-';
+ $('m-rt').textContent = '-';
+ const list = $('trial-list');
+ list.textContent = '';
+ const span = document.createElement('span');
+ span.className = 'muted';
+ span.textContent = 'まだ記録がありません。';
+ list.appendChild(span);
+ $('replay-svg').textContent = '';
+ $('replay-info').textContent = '試行を選択してください';
+ selectedTrialIdx = -1;
+ }
+ function renderResultView() {
+ clearReplayTimers();
+ const sel = $('result-session-select');
+ const current = selectedSession();
+ sel.textContent = '';
+ history.forEach(r => {
+ const opt = document.createElement('option');
+ opt.value = r.id;
+ const d = new Date(r.timestamp);
+ opt.textContent = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} ${r.mode === 'forward' ? '順唱' : '逆唱'} ${displayLabel(r.displayMode)} ${presentationLabel(r.conditions?.presentation)} 最高スパン${r.maxSpan} 正答${r.correctTrials}/${r.totalTrials}`;
+ sel.appendChild(opt);
+ });
+ if (!current) { selectedSessionId = null; clearResultView(); return; }
+ selectedSessionId = current.id;
+ sel.value = current.id;
+ $('m-max-span').textContent = String(current.maxSpan);
+ $('m-correct').textContent = `${current.correctTrials} / ${current.totalTrials}`;
+ $('m-acc').textContent = current.totalTaps > 0 ? formatAccuracy(current.accuracy) : '-';
+ $('m-rt').textContent = `${current.avgRtMs} ms`;
+ const list = $('trial-list');
+ list.textContent = '';
+ if (!current.trials || current.trials.length === 0) {
+ const span = document.createElement('span');
+ span.className = 'muted';
+ span.textContent = 'このセッションには試行詳細がありません（旧形式の概要記録）。';
+ list.appendChild(span);
+ $('replay-svg').textContent = '';
+ $('replay-info').textContent = '再生できる試行がありません';
+ selectedTrialIdx = -1;
+ return;
+ }
+ if (selectedTrialIdx < 0 || selectedTrialIdx >= current.trials.length) selectedTrialIdx = 0;
+ current.trials.forEach((tr, i) => {
+ const row = document.createElement('div');
+ row.className = 'trial-row' + (i === selectedTrialIdx ? ' selected' : '');
+ const left = document.createElement('span');
+ left.textContent = `#${i + 1} スパン ${tr.span}`;
+ const right = document.createElement('span');
+ right.className = 'trial-status ' + (tr.isCorrect ? 'ok' : 'err');
+ right.textContent = `${tr.isCorrect ? '○ 正解' : '× 誤タップあり'}` +
+ (tr.totalTaps > 0 ? ` 正解率 ${formatAccuracy(tr.accuracy)}` : '') + ` (${tr.rtMs} ms)`;
+ row.appendChild(left); row.appendChild(right);
+ row.addEventListener('click', () => {
+ selectedTrialIdx = i;
+ clearReplayTimers();
+ list.querySelectorAll('.trial-row').forEach((r, idx) =>
+ r.classList.toggle('selected', idx === i));
+ drawReplaySVG(tr, -1, null);
+ });
+ list.appendChild(row);
+ });
+ drawReplaySVG(current.trials[selectedTrialIdx], -1, null);
+ }
+ function drawReplaySVG(trial, activeId, activeKind, activeIndex = -1) {
+ const svg = $('replay-svg'); svg.textContent = ''; if (!trial) return;
+ const ns = 'http://www.w3.org/2000/svg', h = 300, w = trial.stageRatio ? Math.round(h * trial.stageRatio) : 400;
+ svg.setAttribute('viewBox', `-24 -24 ${w + 48} ${h + 48}`);
+ const add = (tag, attrs, txt, parent = svg) => {
+ const el = document.createElementNS(ns, tag);
+ for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+ if (txt != null) el.textContent = txt;
+ parent.appendChild(el);
+ return el;
+ };
+ const defs = add('defs', {});
+ const mkArrow = (id, color) => {
+ const m = add('marker', { id, viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse' }, null, defs);
+ add('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: color }, null, m);
+ };
+ mkArrow('arrow-ok', 'var(--oi-green)');
+ mkArrow('arrow-ans', 'var(--oi-vermilion)');
+
+ const circles = trial.layoutAll?.length ? trial.layoutAll : trial.circles;
+ const byId = new Map(circles.map(c => [c.id, c]));
+ const pt = id => { const c = byId.get(id); return c ? { x: c.nx * w, y: c.ny * h } : null; };
+ const userPt = (id, i) => { const p = trial.tapPoints?.[i]; return p ? { x: p.nx * w, y: p.ny * h } : pt(id); };
+ const expected = (trial.expectedOrder || []).map(pt);
+ const answers = (trial.userTaps || []).map(userPt);
+
+ function route(points, color, dash, offset, markerId) {
+ for (let i = 1; i < points.length; i++) {
+ const a = points[i - 1], b = points[i]; if (!a || !b) continue;
+ add('line', {
+ x1: a.x + offset, y1: a.y + offset,
+ x2: b.x + offset, y2: b.y + offset,
+ stroke: color, 'stroke-width': 2.5,
+ 'marker-end': `url(#${markerId})`,
+ ...(dash ? { 'stroke-dasharray': '5 4' } : {})
+ });
+ }
+ }
+ route(expected, 'var(--oi-green)', false, -4, 'arrow-ok');
+ route(answers, 'var(--oi-vermilion)', true, 4, 'arrow-ans');
+
+ circles.forEach(c => {
+ const p = pt(c.id);
+ add('circle', {
+ cx: p.x, cy: p.y, r: 11,
+ fill: c.id === activeId && activeKind !== 'user' ? 'var(--oi-yellow)' : 'var(--block-idle)',
+ stroke: 'var(--block-border)', 'stroke-width': 1.5
+ });
+ });
+ expected.forEach((p, i) => {
+ if (!p) return;
+ const isLit = trial.expectedOrder[i] === activeId && activeKind !== 'user';
+ add('text', { x: p.x, y: p.y + 4, 'text-anchor': 'middle', fill: isLit ? 'var(--corsi-replay-num-active)' : 'var(--corsi-replay-num)', 'font-size': 11, 'font-weight': 700 }, i + 1);
+ });
+ let replayPtr = 0;
+ const replayBad = (trial.userTaps || []).map(id => {
+ if (id === trial.expectedOrder[replayPtr]) { replayPtr++; return false; }
+ return true;
+ });
+ answers.forEach((p, i) => {
+ if (!p) return;
+ const bad = replayBad[i];
+ const color = bad ? 'var(--oi-vermilion)' : 'var(--replay-tap-ok)';
+ add('circle', { cx: p.x, cy: p.y, r: activeKind === 'user' && i === activeIndex ? 15 : 5, fill: 'none', stroke: color, 'stroke-width': 2 });
+ add('text', { x: p.x + 10, y: p.y - 8, fill: 'var(--text)', 'font-size': 11, 'font-weight': 700 }, `${i + 1}${bad ? '×' : ''}`);
+ });
+ const miss = (trial.userTaps || []).map((id, i) => id === -1 && !answers[i] ? i + 1 : null).filter(Boolean);
+ const modeStr = trial.mode === 'backward' ? '逆唱' : '順唱';
+ $('replay-info').textContent = `スパン ${trial.span} / ${displayLabel(trial.displayMode)}・${modeStr} / ${trial.isCorrect ? '正解' : '誤タップあり'}` +
+ (trial.totalTaps > 0 ? ` / 正解率 ${formatAccuracy(trial.accuracy)}` : '') +
+ `（緑＝正解順、朱破線＝回答順、×＝誤り）` + (miss.length ? ` ／ 枠外タップ位置未記録：${miss.join('、')}番目` : '');
+ }
+ function playReplay() {
+ clearReplayTimers();
+ const tr = selectedSession()?.trials?.[selectedTrialIdx];
+ if (!tr) return;
+ let t = 150;
+ for (const id of tr.sequence || []) {
+ replayTimers.push(setTimeout(() => drawReplaySVG(tr, id, 'expected'), t));
+ t += 520;
+ replayTimers.push(setTimeout(() => drawReplaySVG(tr, -1, null), t));
+ t += 220;
+ }
+ (tr.userTaps || []).forEach((id, i) => {
+ replayTimers.push(setTimeout(() => drawReplaySVG(tr, id, 'user', i), t));
+ t += 520;
+ replayTimers.push(setTimeout(() => drawReplaySVG(tr, -1, null), t));
+ t += 220;
+ });
+ }
+
+ /* ===== 11. HISTORY / CHART / DELETE ===== */
+ function filteredHistory() {
+ return history.filter(r => (historyFilter === 'all' || r.mode === historyFilter) && (displayFilter === 'all' || r.displayMode === displayFilter));
+ }
+ function renderHistoryView() {
+ document.querySelectorAll('.filter-btn').forEach(b =>
+ b.classList.toggle('active', b.dataset.displayFilter ? b.dataset.displayFilter === displayFilter : b.dataset.filter === historyFilter));
+ const tbody = $('history-tbody');
+ tbody.textContent = '';
+ const rows = filteredHistory();
+ if (rows.length === 0) {
+ const tr = document.createElement('tr');
+ const td = document.createElement('td');
+ td.colSpan = 5; td.className = 'muted';
+ td.textContent = '記録はまだありません。';
+ tr.appendChild(td); tbody.appendChild(tr);
+ } else {
+ rows.slice(0, 100).forEach(r => {
+ const tr = document.createElement('tr');
+ const d = new Date(r.timestamp);
+ const cells = [
+ `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`,
+ displayLabel(r.displayMode) + ' / ' + (r.mode === 'forward' ? '順唱' : '逆唱') + ' / ' + presentationLabel(r.conditions?.presentation),
+ String(r.maxSpan),
+ `${r.correctTrials}/${r.totalTrials}` + (r.totalTaps > 0 ? `・${formatAccuracy(r.accuracy)}` : '')
+ ];
+ cells.forEach((text, i) => {
+ const td = document.createElement('td');
+ if (i === 2) {
+ const strong = document.createElement('strong');
+ strong.textContent = text;
+ td.appendChild(strong);
+ } else td.textContent = text;
+ tr.appendChild(td);
+ });
+ const tdOp = document.createElement('td');
+ const btnView = document.createElement('button');
+ btnView.type = 'button'; btnView.className = 'btn btn-sm';
+ btnView.textContent = '結果を見る';
+ btnView.addEventListener('click', () => {
+ selectedSessionId = r.id;
+ selectedTrialIdx = r.trials && r.trials.length ? 0 : -1;
+ switchTab('result');
+ });
+ const btnDel = document.createElement('button');
+ btnDel.type = 'button'; btnDel.className = 'btn btn-sm btn-danger';
+ btnDel.textContent = '削除';
+ btnDel.addEventListener('click', () => {
+ if (btnDel.dataset.armed === '1') { deleteSession(r.id); return; }
+ btnDel.dataset.armed = '1';
+ btnDel.textContent = '本当に削除？';
+ setTimeout(() => {
+ if (btnDel.isConnected) { btnDel.dataset.armed = ''; btnDel.textContent = '削除'; }
+ }, 4000);
+ });
+ tdOp.appendChild(btnView);
+ tdOp.appendChild(document.createTextNode(' '));
+ tdOp.appendChild(btnDel);
+ tr.appendChild(tdOp);
+ tbody.appendChild(tr);
+ });
+ if (rows.length > 100) {
+ const tr = document.createElement('tr');
+ const td = document.createElement('td');
+ td.colSpan = 5; td.className = 'muted';
+ td.textContent = `全${rows.length}件中、直近100件を表示しています（記録自体は全件保持）。`;
+ tr.appendChild(td); tbody.appendChild(tr);
+ }
+ }
+ drawChart();
+ }
+ function drawChart() {
+ const svg = $('history-chart');
+ svg.textContent = '';
+ const ns = 'http://www.w3.org/2000/svg';
+ const w = 640, h = 200, pad = 30;
+ const chronological = [...filteredHistory()].reverse().slice(-30);
+ if (chronological.length === 0) return;
+ const maxV = Math.max(6, ...chronological.map(p => p.maxSpan));
+ const xFor = i => chronological.length === 1
+ ? w / 2 : pad + (i / (chronological.length - 1)) * (w - pad * 2);
+ const yFor = v => h - pad - (v / maxV) * (h - pad * 2);
+ const series = ['forward', 'backward'].flatMap(mode =>
+ ['blank', 'visible', 'unknown'].map(display => ({
+ mode, display,
+ color: mode === 'forward' ? 'var(--chart-forward)' : 'var(--chart-backward)',
+ dash: display === 'blank' ? null : display === 'visible' ? '7 5' : '2 5'
+ }))
+ );
+ series.forEach(({ mode, display, color, dash }) => {
+ const pts = chronological
+ .map((p, i) => ({ p, i }))
+ .filter(({ p }) => p.mode === mode && p.displayMode === display);
+ for (const presentation of ['pulse','hold']) {
+ const group = pts.filter(({p}) => p.conditions?.presentation === presentation);
+ if (group.length < 2) continue;
+ const poly = document.createElementNS(ns, 'polyline');
+ poly.setAttribute('points', group.map(({ p, i }) => `${xFor(i)},${yFor(p.maxSpan)}`).join(' '));
+ poly.setAttribute('fill', 'none');
+ poly.setAttribute('stroke', color);
+ poly.setAttribute('stroke-width', '3');
+ if (dash) poly.setAttribute('stroke-dasharray', dash);
+ svg.appendChild(poly);
+ }
+ pts.forEach(({ p, i }) => {
+ const c = document.createElementNS(ns, 'circle');
+ c.setAttribute('cx', String(xFor(i)));
+ c.setAttribute('cy', String(yFor(p.maxSpan)));
+ c.setAttribute('r', '5');
+ c.setAttribute('fill', color);
+ const desc = document.createElementNS(ns, 'title');
+ desc.textContent = presentationLabel(p.conditions?.presentation) + ' / ' + displayLabel(p.displayMode);
+ c.appendChild(desc);
+ svg.appendChild(c);
+ const txt = document.createElementNS(ns, 'text');
+ txt.setAttribute('x', String(xFor(i)));
+ txt.setAttribute('y', String(yFor(p.maxSpan) - 10));
+ txt.setAttribute('text-anchor', 'middle');
+ txt.setAttribute('fill', 'var(--text)');
+ txt.setAttribute('font-size', '11');
+ txt.textContent = String(p.maxSpan);
+ svg.appendChild(txt);
+ });
+ });
+ }
+ // v1.9.20: confirm()はiframe（サイドバー表示）等で抑止され、押しても
+ // 無反応になるため、確認はアプリ内UIで行う。削除は先に削除済みIDを
+ // 保存してから履歴を空にし、保存時のマージで復活しないようにする。
+ let clearHistoryBusy = false;
+ function setClearHistoryStatus(msg) {
+ const el = $('clear-history-status');
+ if (el) el.textContent = msg || '';
+ }
+ function deleteSession(id) {
+ try {
+ if (!saveDeletedIds([id], [])) {
+ persistFailedMsg = '削除情報の保存に失敗しました。他のタブで記録が復活する可能性があります。JSONバックアップを保存してください。';
+ updateWarningBanner();
+ }
+ const before = history;
+ history = history.filter(r => r.id !== id);
+ if (!saveHistory()) { history = before; renderHistoryView(); return; }
+ if (selectedSessionId === id) {
+ selectedSessionId = history.length ? history[0].id : null;
+ selectedTrialIdx = -1;
+ clearReplayTimers();
+ }
+ renderResultView();
+ renderHistoryView();
+ } catch (err) {
+ persistFailedMsg = '記録の削除に失敗しました: ' + (err && err.message ? err.message : err);
+ updateWarningBanner();
+ }
+ }
+ function askClearAllHistory() {
+ if (clearHistoryBusy) return;
+ setClearHistoryStatus(history.length
+ ? `履歴 ${history.length} 件を消去します。よければ「はい、消去する」を押してください。`
+ : '履歴はまだありません。');
+ const confirmRow = $('clear-history-confirm');
+ confirmRow.hidden = history.length === 0;
+ // v1.9.25: 確認行がモーダルのスクロール下に隠れて「押せない」と
+ // 見えないよう、表示したら見える位置へ寄せる。
+ if (!confirmRow.hidden && confirmRow.scrollIntoView) {
+ try { confirmRow.scrollIntoView({ block: 'nearest' }); } catch {}
+ }
+ }
+ function cancelClearAllHistory() {
+ $('clear-history-confirm').hidden = true;
+ setClearHistoryStatus('消去をやめました。履歴はそのままです。');
+ }
+ // v1.9.25 (#21〜#23): 全消去は履歴キーだけを対象にする。
+ // 全キー一括削除は使わず、設定キー（corsi_v1911_cfg: テーマ・
+ // パレット等）は一切削除・上書きしない。メモリ上の履歴だけでなく、
+ // 保存済み履歴・旧キー履歴に残るIDも削除済みに含めてから、履歴キーへ
+ // 直接 [] を書く（saveHistory() のマージ経由だと、メモリに無い保存済み
+ // 記録が混ざって復活し得るため）。失敗時はメモリ側も元に戻し、
+ // 画面だけ空になってリロードで復活する状態を作らない。
+ function collectStoredHistoryIds() {
+ const ids = new Set(history.map(r => r.id));
+ for (const key of [KEYS.history, ...OLD_KEYS]) {
+ let raw = null;
+ try { raw = localStorage.getItem(key); } catch { continue; }
+ if (raw == null) continue;
+ try {
+ const parsed = JSON.parse(raw);
+ if (Array.isArray(parsed)) {
+ for (const item of parsed) {
+ if (item && typeof item.id === 'string' && SAFE_ID_RE.test(item.id)) ids.add(item.id);
+ }
+ }
+ } catch { /* 読めない旧データはそのまま残し、IDだけ拾えた分を対象にする */ }
+ }
+ return [...ids];
+ }
+ function clearAllHistory() {
+ if (clearHistoryBusy || history.length === 0) return;
+ clearHistoryBusy = true;
+ const btnYes = $('btn-clear-history-yes');
+ const btnNo = $('btn-clear-history-no');
+ const btnClear = $('btn-clear-history');
+ btnYes.disabled = true; btnNo.disabled = true; btnClear.disabled = true;
+ const before = history;
+ const beforeSelectedId = selectedSessionId;
+ try {
+ const ids = collectStoredHistoryIds();
+ // 先に削除済みIDを保存（他タブ・マージ・旧キー移行での復活防止）
+ if (ids.length && !saveDeletedIds(ids, [])) {
+ throw new Error('削除情報の保存に失敗しました');
+ }
+ // 履歴キーだけを空配列で初期化（設定キーは触らない）
+ if (!writeJson(KEYS.history, [], '記録')) {
+ throw new Error('履歴の消去保存に失敗しました');
+ }
+ try { lastHistoryRaw = localStorage.getItem(KEYS.history); }
+ catch { lastHistoryRaw = '[]'; }
+ // 保存結果を読み戻して空であることを確認
+ let storedRaw = null;
+ try { storedRaw = localStorage.getItem(KEYS.history); } catch {}
+ const stored = storedRaw ? JSON.parse(storedRaw) : [];
+ if (!Array.isArray(stored) || stored.length !== 0) {
+ throw new Error('消去後の確認で履歴が残っていました');
+ }
+ history = [];
+ selectedSessionId = null;
+ selectedTrialIdx = -1;
+ knownStoredIds = new Set();
+ clearReplayTimers();
+ clearResultView();
+ renderResultView();
+ renderHistoryView();
+ // テーマ・パレット等の設定表示はそのまま維持（念のため再適用のみ）
+ applyTheme();
+ $('clear-history-confirm').hidden = true;
+ setClearHistoryStatus(`履歴 ${before.length} 件を消去しました。テーマ・配色パレット等の設定はそのままです。`);
+ } catch (err) {
+ history = before;
+ selectedSessionId = beforeSelectedId;
+ const msg = '履歴の消去に失敗しました: ' + (err && err.message ? err.message : err);
+ setClearHistoryStatus(msg);
+ persistFailedMsg = msg + ' JSONバックアップを保存してください。';
+ updateWarningBanner();
+ renderResultView();
+ renderHistoryView();
+ } finally {
+ clearHistoryBusy = false;
+ btnYes.disabled = false; btnNo.disabled = false; btnClear.disabled = false;
+ }
+ }
+
+ /* ===== 12. EXPORT / IMPORT ===== */
+ function showImportStatus(msg, isError = false) {
+ const el = $('import-status');
+ if (!el) return;
+ el.textContent = msg || '';
+ el.className = isError ? 'muted feedback-text err' : 'muted';
+ }
+ function exportJson() {
+ const payload = {
+ app: 'corsi_block_tapping',
+ version: APP_VERSION,
+ exportedAt: new Date().toISOString(),
+ cfg: { ...cfg },
+ history: history.map(({ persisted, ...rest }) => rest)
+ };
+ const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+ const a = document.createElement('a');
+ const url = URL.createObjectURL(blob);
+ a.href = url;
+ a.download = `corsi_history_v${APP_VERSION}_${new Date().toISOString().slice(0, 10)}.json`;
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ setTimeout(() => URL.revokeObjectURL(url), 1500);
+ }
+ function importJsonText(text) {
+ const parsed = JSON.parse(text);
+ if (!parsed || typeof parsed !== 'object') throw new Error('invalid');
+ if (!Array.isArray(parsed) && parsed.app != null && parsed.app !== 'corsi_block_tapping') {
+ throw new Error('invalid-app');
+ }
+ const arr = Array.isArray(parsed) ? parsed
+ : (Array.isArray(parsed.history) ? parsed.history : null);
+ if (!arr) throw new Error('invalid');
+ if (arr.length > MAX_IMPORT_RECORDS) throw new Error('too-many-records');
+ const before = history;
+ const ids = new Set(before.map(r => r.id));
+ const renumberUsedIds = new Set([...ids, ...deletedIds]);
+ const additions = [];
+ let skipped = 0, invalid = 0, renumbered = 0;
+ const reasonCounts = new Map();
+ for (const raw of arr) {
+ const r = validateAndNormalizeRecord(raw, renumberUsedIds);
+ if (!r.ok) {
+ invalid += 1;
+ reasonCounts.set(r.reason, (reasonCounts.get(r.reason) || 0) + 1);
+ continue;
+ }
+ if (ids.has(r.record.id)) { skipped += 1; continue; }
+ if (r.renumbered) renumbered += 1;
+ ids.add(r.record.id);
+ renumberUsedIds.add(r.record.id);
+ additions.push(r.record);
+ }
+ const restoredIds = additions.filter(r => deletedIds.has(r.id)).map(r => r.id);
+ if (additions.length > 0) {
+ if (restoredIds.length > 0 && !saveDeletedIds([], restoredIds)) {
+ return { ok: false, message: '削除情報の保存に失敗したため、インポートを取り消しました。既存の記録は変更していません。' };
+ }
+ history = sortHistoryDesc([...before, ...additions]);
+ if (!saveHistory()) {
+ history = before;
+ let rollbackOk = true;
+ if (restoredIds.length > 0) rollbackOk = saveDeletedIds(restoredIds, []);
+ return {
+ ok: false,
+ message: rollbackOk
+ ? '保存に失敗したため、インポートを取り消しました。既存の記録は変更していません。'
+ : '保存に失敗し、削除情報の復旧にも失敗しました。JSONバックアップを保存してください。'
+ };
+ }
+ }
+ const reasonSummary = invalid > 0
+ ? ' / 拒否理由: ' + [...reasonCounts.entries()].map(([k, v]) => `${k}(${v}件)`).join('・')
+ : '';
+ return {
+ ok: true,
+ message: `${additions.length}件をインポートしました（重複スキップ: ${skipped}件・不正拒否: ${invalid}件` +
+ `${renumbered ? `・ID再採番: ${renumbered}件` : ''}` +
+ `${restoredIds.length ? `・削除済み記録の復元: ${restoredIds.length}件` : ''}）${reasonSummary}`
+ };
+ }
+
+ /* ===== 13. EVENTS & SETTINGS ===== */
+ // v1.9.34: 設定の自動保存とスパン変更の途中反映。
+ // スパンは次の問題から、出題モード等は次回セッションから反映する
+ // （進行中セッションの sessionCfg は startSpan 以外書き換えない）。
+ function setSpanStatus(msg, isError = false) {
+ const el = $('span-status');
+ if (!el) return;
+ el.textContent = msg || '';
+ el.className = isError ? 'muted span-status err' : 'muted span-status';
+ }
+ function parseClampedInt(raw, fallback, lo, hi) {
+ const text = String(raw == null ? '' : raw).trim();
+ if (text === '') return fallback;
+ const n = Number(text);
+ if (!Number.isFinite(n)) return fallback;
+ return clamp(Math.round(n), lo, hi);
+ }
+ function getEffectiveBlockCountForSpan() {
+ // 次の問題で使われる丸の数。セッション中は sessionCfg 側が正
+ // （ブロック数の変更は次回セッションから反映のため）。
+ if (sessionCfg && ['showing', 'input', 'feedback'].includes(state)) return sessionCfg.blockCount;
+ return cfg.blockCount;
+ }
+ function formatSpanSavedMsg(span) {
+ const effective = clamp(span, 2, getEffectiveBlockCountForSpan());
+ const capNote = effective !== span ? `丸の数のため、実際の提示回数は ${effective} 回です。` : '';
+ if (state === 'feedback' && !pendingEnd) return `スパン ${span} を保存しました。次の問題から反映されます。${capNote}`;
+ if (state === 'showing' || state === 'input') return `スパン ${span} を保存しました。次の問題から反映されます。${capNote}`;
+ return `スパン ${span} を保存しました。次回スタートから反映されます。${capNote}`;
+ }
+ function syncSpanToActiveState() {
+ const effective = clamp(cfg.startSpan, 2, getEffectiveBlockCountForSpan());
+ if (sessionCfg) sessionCfg.startSpan = cfg.startSpan;
+ if (pendingNext) pendingNext.span = effective;
+ if (state === 'feedback' && !pendingEnd) {
+ currentSpan = effective;
+ if (interrupted) {
+ const m = feedbackMsg.textContent.match(/中断しました（(.+?)）/);
+ const reason = m ? m[1] : '画面切り替え';
+ setFeedback(`中断しました（${reason}）。この問題は誤答に数えません。「次の問題」でスパン ${effective} から再出題します。`);
+ }
+ } else if (state === 'idle' || state === 'ended') {
+ currentSpan = effective;
+ }
+ updateStatusUI();
+ }
+ function parseStartSpanInput(commit) {
+ const input = $('cfg-start-span');
+ const raw = String(input.value == null ? '' : input.value).trim();
+ const n = Number(raw);
+ if (raw === '' || !Number.isFinite(n) || !Number.isInteger(n)) {
+ // 空欄・不正値では保存済みスパンを保持する（勝手に2へ戻さない）。
+ setSpanStatus(`スパンが空欄または不正なため、保存済みの ${cfg.startSpan} のままです。2〜9の整数で入力してください。`, true);
+ if (commit) input.value = String(cfg.startSpan);
+ return null;
+ }
+ if (n < 2 || n > 9) {
+ if (!commit) {
+ setSpanStatus(`スパンは2〜9の範囲で入力してください。保存済みの ${cfg.startSpan} のままです。`, true);
+ return null;
+ }
+ const clamped = clamp(n, 2, 9);
+ input.value = String(clamped);
+ return clamped;
+ }
+ return n;
+ }
+ function syncSettingsUI() {
+ $('cfg-display-mode').value = cfg.displayMode;
+ $('cfg-afterimage-mode').value = cfg.afterimageMode;
+ $('cfg-circle-size').value = cfg.circleSize;
+ $('cfg-fx-level').value = cfg.fxLevel;
+ $('cfg-mode').value = cfg.mode;
+ $('cfg-start-span').value = String(cfg.startSpan);
+ $('cfg-block-count').value = String(cfg.blockCount);
+ $('cfg-trials-per-span').value = String(cfg.trialsPerSpan);
+ $('cfg-lit-ms').value = String(cfg.litMs + cfg.gapMs);
+ updateSoundControls();
+ document.querySelectorAll('input[name="cfg-palette"]').forEach(r => { r.checked = r.value === paletteValue(cfg.palette); });
+ setSpanStatus(`スパン ${cfg.startSpan} が保存されています。変更すると自動保存されます。`);
+ }
+ function applySettingsFromUI(commitSpan = false, fromClose = false) {
+ cfg.displayMode = $('cfg-display-mode').value === 'visible' ? 'visible' : 'blank';
+ cfg.afterimageMode = afterimageValue($('cfg-afterimage-mode').value);
+ cfg.circleSize = circleSizeValue($('cfg-circle-size').value);
+ cfg.fxLevel = ['subtle', 'normal', 'strong'].includes($('cfg-fx-level').value) ? $('cfg-fx-level').value : 'normal';
+ cfg.mode = $('cfg-mode').value === 'backward' ? 'backward' : 'forward';
+ const parsedSpan = parseStartSpanInput(commitSpan);
+ if (parsedSpan !== null) cfg.startSpan = parsedSpan;
+ cfg.blockCount = parseClampedInt($('cfg-block-count').value, cfg.blockCount, 6, 12);
+ cfg.trialsPerSpan = parseClampedInt($('cfg-trials-per-span').value, cfg.trialsPerSpan, 1, 5);
+ // 一つの点灯間隔を旧保存形式の2項目に分けて保持。
+ const interval = parseClampedInt($('cfg-lit-ms').value, cfg.litMs + cfg.gapMs, 300, 3500);
+ cfg.litMs = Math.min(2000, interval - 100);
+ cfg.gapMs = interval - cfg.litMs;
+ if (cfg.sound !== soundBox.checked) setSound(soundBox.checked);
+ const checkedPalette = document.querySelector('input[name="cfg-palette"]:checked');
+ if (checkedPalette) cfg.palette = paletteValue(checkedPalette.value);
+ applyTheme();
+ saveCfg();
+ if (state === 'idle' || state === 'ended') {
+ sessionCfg = null;
+ layout = []; layoutDiameterCap = null;
+ renderBoard();
+ }
+ syncSpanToActiveState();
+ if (parsedSpan !== null) setSpanStatus(formatSpanSavedMsg(cfg.startSpan));
+ if (fromClose) {
+ $('cfg-block-count').value = String(cfg.blockCount);
+ $('cfg-trials-per-span').value = String(cfg.trialsPerSpan);
+ $('cfg-lit-ms').value = String(cfg.litMs + cfg.gapMs);
+ }
+ }
+ function switchTab(tab) {
+ stopTones();
+ clearReplayTimers();
+ if (tab !== 'board') interruptTrial('タブ移動');
+ document.querySelectorAll('.tab-btn').forEach(b => {
+ b.classList.toggle('active', b.dataset.tab === tab);
+ b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+ });
+ document.querySelectorAll('.view').forEach(v =>
+ v.classList.toggle('active', v.id === `view-${tab}`));
+ if (tab === 'board' && !['showing','input'].includes(state)) renderBoard();
+ if (tab === 'result') renderResultView();
+ if (tab === 'history') renderHistoryView();
+ }
+
+ btnAction.addEventListener('click', () => {
+ if (state === 'idle' || state === 'ended') startSession();
+ else if (state === 'showing' || state === 'input') stopSession();
+
+ });
+ btnNextTrial.addEventListener('click', goNextTrial);
+ btnEndResult.addEventListener('click', () => {
+ if (state !== 'feedback') return;
+ endSession(!pendingEnd);
+ switchTab('result');
+ });
+ document.querySelectorAll('.tab-btn').forEach(btn => {
+ btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+ });
+ document.querySelectorAll('.filter-btn').forEach(btn => {
+ btn.addEventListener('click', () => {
+ if (btn.dataset.displayFilter) displayFilter = btn.dataset.displayFilter;
+ else historyFilter = btn.dataset.filter;
+ renderHistoryView();
+ });
+ });
+ $('result-session-select').addEventListener('change', e => {
+ selectedSessionId = e.target.value;
+ selectedTrialIdx = 0;
+ clearReplayTimers();
+ renderResultView();
+ });
+
+ const modal = $('settings-modal');
+ $('btn-open-settings').addEventListener('click', () => {
+ stopTones();
+ interruptTrial('設定画面を開いたため');
+ syncSettingsUI();
+ modal.classList.add('open');
+ });
+ function closeSettings() {
+ stopTones();
+ applySettingsFromUI(true, true);
+ modal.classList.remove('open');
+ }
+ // v1.9.34: 即時自動保存リスナー。「閉じる」を押さなくても保存・反映する。
+ $('cfg-start-span').addEventListener('input', () => applySettingsFromUI(false, false));
+ $('cfg-start-span').addEventListener('change', () => applySettingsFromUI(true, false));
+ $('cfg-start-span').addEventListener('keydown', e => {
+ if (e.key === 'Enter') { e.preventDefault(); applySettingsFromUI(true, false); }
+ });
+ ['cfg-mode', 'cfg-display-mode', 'cfg-afterimage-mode', 'cfg-circle-size', 'cfg-fx-level', 'cfg-block-count', 'cfg-trials-per-span', 'cfg-lit-ms']
+ .forEach(id => $(id).addEventListener('change', () => {
+ applySettingsFromUI(false, false);
+ if (id === 'cfg-block-count') $(id).value = String(cfg.blockCount);
+ if (id === 'cfg-trials-per-span') $(id).value = String(cfg.trialsPerSpan);
+ if (id === 'cfg-lit-ms') $(id).value = String(cfg.litMs + cfg.gapMs);
+ }));
+ $('btn-close-settings').addEventListener('click', closeSettings);
+ $('btn-save-settings').addEventListener('click', closeSettings);
+ modal.addEventListener('click', e => { if (e.target === modal) closeSettings(); });
+ $('btn-toggle-theme').addEventListener('click', () => {
+ cfg.theme = cfg.theme === 'dark' ? 'light' : 'dark';
+ applyTheme();
+ saveCfg();
+ });
+ // v1.9.26 (#8): パレット選択はコンテナへのイベント委譲で受ける。
+ // ラベルタップで change が届かない環境でも click で拾い、即反映＋保存する。
+ const onPalettePick = () => {
+ const checked = document.querySelector('input[name="cfg-palette"]:checked');
+ if (!checked) return;
+ cfg.palette = paletteValue(checked.value);
+ applyTheme(); // 即反映のみ。進行中のシーケンス・タイマーは触らない
+ saveCfg();
+ };
+ $('palette-options').addEventListener('change', onPalettePick);
+ $('palette-options').addEventListener('click', () => { setTimeout(onPalettePick, 0); });
+ // v1.9.25 (#21): 全消去ボタンはモーダルへのイベント委譲で受ける。
+ // 設定画面側が再描画されてもリスナーが外れず、確実に発火する。
+ modal.addEventListener('click', e => {
+ const t = e.target && e.target.closest ? e.target.closest('button') : null;
+ if (!t || t.disabled) return;
+ if (t.id === 'btn-clear-history') askClearAllHistory();
+ else if (t.id === 'btn-clear-history-yes') clearAllHistory();
+ else if (t.id === 'btn-clear-history-no') cancelClearAllHistory();
+ });
+ $('btn-replay-play').addEventListener('click', playReplay);
+ $('btn-export-json').addEventListener('click', exportJson);
+ $('btn-warning-export').addEventListener('click', exportJson);
+ $('btn-import-json').addEventListener('click', () => $('input-import-file').click());
+ $('input-import-file').addEventListener('change', e => {
+ const file = e.target.files && e.target.files[0];
+ if (!file) return;
+ if (file.size > MAX_IMPORT_FILE_BYTES) {
+ showImportStatus('ファイルが大きすぎるため、インポートしませんでした。既存の記録は変更していません。', true);
+ e.target.value = '';
+ return;
+ }
+ const reader = new FileReader();
+ reader.onload = () => {
+ try {
+ const res = importJsonText(String(reader.result));
+ renderResultView();
+ renderHistoryView();
+ showImportStatus(res.message, !res.ok);
+ } catch (err) {
+ showImportStatus(err && err.message === 'too-many-records'
+ ? '記録件数が多すぎるため、インポートしませんでした。既存の記録は変更していません。'
+ : 'インポートに失敗しました。JSON形式を確認してください。既存の記録は変更していません。', true);
+ }
+ };
+ reader.onerror = () => {
+ showImportStatus('ファイルの読み込みに失敗しました。既存の記録は変更していません。', true);
+ };
+ reader.readAsText(file);
+ e.target.value = '';
+ });
+
+ document.addEventListener('visibilitychange', () => {
+ // v1.9.24: 画面離脱時はバツ表示も必ず消す（feedback中等でも残さない）
+ if (document.hidden) { wavePrimed = false; resetAudio(); clearErrorMark(); clearReplayTimers(); interruptTrial('画面切り替え'); }
+ });
+ window.addEventListener('pagehide', () => { wavePrimed = false; resetAudio(); clearErrorMark(); clearReplayTimers(); interruptTrial('画面切り替え'); });
+ window.addEventListener('resize', () => {
+ const { w, h } = boardSize();
+ if (Math.abs(w - lastBoardSize.w) >= 1 || Math.abs(h - lastBoardSize.h) >= 1) interruptTrial('画面サイズ変更');
+ if (resizeTimer) clearTimeout(resizeTimer);
+ resizeTimer = setTimeout(() => {
+ if ($('view-board').classList.contains('active') && !['showing','input'].includes(state)) renderBoard();
+ }, 120);
+ });
+ window.addEventListener('keydown', e => {
+ if (e.key === 'Escape') {
+ if (modal.classList.contains('open')) closeSettings();
+ else if (['showing', 'input', 'feedback'].includes(state)) stopSession();
+ }
+ });
+ window.addEventListener('storage', e => {
+ if (e.key === KEYS.deletedIds) {
+ if (e.newValue === lastDeletedIdsRaw) return;
+ const parsed = parseDeletedIdsRaw(e.newValue);
+ if (!parsed.ok) {
+ reportCorruptDeletedIds(e.newValue);
+ lastDeletedIdsRaw = e.newValue;
+ return;
+ }
+ deletedIds = parsed.ids;
+ lastDeletedIdsRaw = e.newValue;
+ history = history.filter(r => !deletedIds.has(r.id));
+ const stored = readStoredHistoryForMerge();
+ if (stored && !stored.error) {
+ history = mergeHistoryLists(history, stored.records);
+ lastHistoryRaw = stored.raw;
+ knownStoredIds = new Set(stored.records.map(r => r.id));
+ }
+ renderResultView(); renderHistoryView();
+ return;
+ }
+ if (e.key !== KEYS.history) return;
+ if (e.newValue === lastHistoryRaw) return;
+ if (!syncDeletedIdsFromStorage()) return;
+ const stored = readStoredHistoryForMerge();
+ if (!stored || stored.error) return;
+ history = mergeHistoryLists(history, stored.records);
+ lastHistoryRaw = stored.raw;
+ knownStoredIds = new Set(stored.records.map(r => r.id));
+ renderResultView(); renderHistoryView();
+ });
+
+ /* ===== 14. INIT ===== */
+ loadAll();
+ updateSoundControls();
+ applyTheme();
+ currentSpan = Math.min(cfg.startSpan, cfg.blockCount);
+ if (history.length > 0) {
+ selectedSessionId = history[0].id;
+ selectedTrialIdx = history[0].trials && history[0].trials.length ? 0 : -1;
+ }
+ renderBoard();
+ updateStatusUI();
+ renderResultView();
+ renderHistoryView();
+
+ window.CorsiApp = {
+ version: APP_VERSION,
+ generateLayout, verifyLayout, validateAndNormalizeRecord, importJsonText,
+ getState: () => state,
+ getHistory: () => history,
+ getCfg: () => cfg
+ };
+})();
+</script>
+</body>
+</html>
