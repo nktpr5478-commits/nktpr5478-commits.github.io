@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>コルシブロックタッピング課題 v1.9.38</title>
+<title>コルシブロックタッピング課題 v1.9.39</title>
 <style>
  :root {
  /* v1.9.23 配色パレット3種×ライト/ダーク（下のブロックで定義）。
@@ -736,7 +736,7 @@
  <header class="app-header">
  <div class="brand">
  <h1>コルシブロックタッピング課題</h1>
- <span class="badge">v1.9.38</span>
+ <span class="badge">v1.9.39</span>
  </div>
  <div class="header-actions">
  <button type="button" class="icon-btn" id="btn-open-settings" aria-label="設定を開く" title="設定">
@@ -1024,7 +1024,7 @@
  v1.9.32: WAV初回アンロック（無音WAV prime）、JSON読み込みのalert撤去と画面内ステータス表示、exportJsonのBlob URL解放を1.5秒遅延。
  v1.9.33: 白紙モードの回答中に、点灯中の丸（.is-active）以外をタップした際は無反応化（盤面クリックの当たり判定を .is-active の見た目半径 currentBlockPx * 0.53 に限定し、onBlockTap にも防御ガードを追加）。誤タップ時のブザー・×表示・誤答数累積を防止。
  v1.9.34: 設定の自動保存とスパン変更の途中反映（次の問題から）。空欄・不正値では保存済みスパンへ戻さず保持し、ステータス表示で知らせる。 */
- const APP_VERSION = '1.9.38';
+ const APP_VERSION = '1.9.39';
  const KEYS = {
  settings: 'corsi_v1911_cfg',
  history: 'corsi_v1911_history',
@@ -2922,7 +2922,10 @@
  route(expected, 'var(--oi-green)', false, -4, 'arrow-ok');
  route(answers, 'var(--oi-vermilion)', true, 4, 'arrow-ans');
 
+ // 再生図の丸は出題された位置だけ。全座標は誤タップ経路の復元に使う。
+ const shownIds = new Set(trial.sequence?.length ? trial.sequence : trial.expectedOrder);
  circles.forEach(c => {
+ if (!shownIds.has(c.id)) return;
  const p = pt(c.id);
  add('circle', {
  cx: p.x, cy: p.y, r: 11,
