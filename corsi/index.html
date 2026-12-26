@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>コルシブロックタッピング課題 v1.9.34</title>
+<title>コルシブロックタッピング課題 v1.9.35</title>
 <style>
  :root {
  /* v1.9.23 配色パレット3種×ライト/ダーク（下のブロックで定義）。
@@ -393,7 +393,7 @@
  .corsi-block.ok .corsi-node { fill: var(--block-ok); }
  .corsi-block.err .corsi-node { fill: var(--block-err); }
  /* v1.9.21: 誤タップ時のバツ（×）。丸と同じSVG内（中心cx=cy=50）に描くので
- 回転・リサイズ・ズーム・スクロールでも中心がズレない。約320msでフェード。 */
+ 回転・リサイズ・ズーム・スクロールでも中心がズレない。約460msでフェード。 */
  .corsi-error-layer { opacity: 0; pointer-events: none; }
  /* v1.9.24: バツは2層<line>描画（下層=白フチ／上層=赤）。
  影フィルタはブラウザのラスタライズで中心が滲んで見えるため廃止。
@@ -409,12 +409,12 @@
  .corsi-error-layer .corsi-error-halo,
  .corsi-error-overlay .corsi-error-halo { stroke: rgba(255, 255, 255, 0.92); }
  .corsi-error-layer .corsi-error-line,
- .corsi-error-overlay .corsi-error-line { stroke: var(--corsi-error-x); }
+ .corsi-error-overlay .corsi-error-line { stroke: #a51230; }
  .corsi-error-layer .corsi-error-halo { stroke-width: 14; }
  .corsi-error-layer .corsi-error-line { stroke-width: 8; }
  .corsi-block.is-error .corsi-error-layer {
  opacity: 1;
- animation: corsi-error-x-fade 320ms ease-out forwards;
+ animation: corsi-error-x-fade 460ms ease-out forwards;
  }
  .corsi-error-overlay {
  position: absolute;
@@ -423,7 +423,7 @@
  height: 100%;
  pointer-events: none;
  z-index: 6;
- animation: corsi-error-x-fade 320ms ease-out forwards;
+ animation: corsi-error-x-fade 460ms ease-out forwards;
  }
  @keyframes corsi-error-x-fade {
  0% { opacity: 1; }
@@ -696,6 +696,30 @@
  @media(max-width:480px) { .feedback-actions .btn { min-width: 0; white-space:normal; } }
 
  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+ .metric small { display:block; font-size:.82rem; font-weight:500; margin-top:3px; }
+ .metric { overflow-wrap:anywhere; }
+ .replay-svg-wrap.zoomed { overflow:auto; max-height:65vh; aspect-ratio:auto; }
+ .zoomed #replay-svg { display:block; width:200%; height:auto; }
+ #replay-svg-wrap { cursor:zoom-in; }
+ #replay-svg-wrap.zoomed { cursor:zoom-out; }
+ #history-chart {display:block; height:auto;}
+ .trend-options {display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px;}
+ .trend-options label {flex:1 1 122px; min-width:0; font-size:.86rem;}
+ .trend-options select {width:100%; margin-top:4px; padding:7px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:8px;}
+ #trend-note {margin:6px 0; font-size:.88rem;}
+ @media(max-width:540px) {
+ table.history-table thead {display:none;}
+ table.history-table tr {display:grid; grid-template-columns:1fr 1fr; padding:10px 0; border-top:1px solid var(--border);}
+ table.history-table td {border:none; padding:4px 2px;}
+ table.history-table td:nth-child(3)::before {content:'最高成功スパン ';display:block;color:var(--text-muted);}
+ table.history-table td:nth-child(4)::before {content:'完全正答率 ';display:block;color:var(--text-muted);}
+ table.history-table td:last-child {grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;}
+ .trial-row {flex-direction:column; align-items:flex-start; gap:4px;}
+ #btn-end-result {font-size:.9rem; padding-inline:4px;}
+ .metrics-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+ .metric {padding:10px 8px;}
+ .metric .value {font-size:1.15rem;}
+ }
  .filter-btn.active { border-color: var(--accent); color: var(--text); background: var(--surface-2); }
  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-muted); margin-top: 8px; }
  .session-select {
@@ -712,7 +736,7 @@
  <header class="app-header">
  <div class="brand">
  <h1>コルシブロックタッピング課題</h1>
- <span class="badge">v1.9.34</span>
+ <span class="badge">v1.9.35</span>
  </div>
  <div class="header-actions">
  <button type="button" class="icon-btn" id="btn-open-settings" aria-label="設定を開く" title="設定">
@@ -757,7 +781,7 @@
  </div>
  <div class="feedback-actions" id="feedback-actions" hidden>
  <button type="button" class="btn btn-primary" id="btn-next-trial">次の問題</button>
- <button type="button" class="btn" id="btn-end-result">終了して結果を見る</button>
+ <button type="button" class="btn" id="btn-end-result">終了・結果表示</button>
  </div>
  <div id="sound-warning" class="persist-warning" hidden role="status"></div>
  </section>
@@ -768,19 +792,21 @@
  <h2>セッション結果</h2>
  <select class="session-select" id="result-session-select" aria-label="結果を見るセッション"></select>
  <div class="metrics-grid" id="result-metrics">
- <div class="metric"><div class="label">最高スパン</div><div class="value" id="m-max-span">-</div></div>
- <div class="metric"><div class="label">正答数</div><div class="value" id="m-correct">-</div></div>
- <div class="metric"><div class="label">正解率（タップ）</div><div class="value" id="m-acc">-</div></div>
+ <div class="metric"><div class="label">最高成功スパン</div><div class="value" id="m-max-span">-</div></div>
+ <div class="metric"><div class="label">完全正答率</div><div class="value" id="m-correct">-</div></div>
+ <div class="metric"><div class="label">タップ正解率</div><div class="value" id="m-acc">-</div></div>
  <div class="metric"><div class="label">平均回答時間</div><div class="value" id="m-rt">-</div></div>
  </div>
+ <p class="muted" id="score-note">誤タップなしで解けたら完全正答です。</p>
  </div>
  <div class="card">
- <h2>試行の再生（SVG）</h2>
+ <h2>試行の再生</h2>
  <div class="replay-svg-wrap" id="replay-svg-wrap">
  <svg id="replay-svg" viewBox="0 0 400 300" width="100%" height="100%"></svg>
  </div>
  <div class="replay-controls">
  <button type="button" class="btn btn-sm btn-primary" id="btn-replay-play">再生</button>
+ <button type="button" class="btn btn-sm" id="zoom-replay" aria-controls="replay-svg-wrap" aria-pressed="false">拡大</button>
  <span class="muted" id="replay-info">試行を選択してください</span>
  </div>
  <div class="legend">
@@ -798,7 +824,7 @@
  <!-- VIEW 3: HISTORY & CHART -->
  <section id="view-history" class="view">
  <div class="card">
- <h2>最高スパンの推移</h2>
+ <h2>成績の推移</h2>
  <div class="filter-row" role="group" aria-label="履歴フィルタ">
  <button type="button" class="btn btn-sm filter-btn active" data-filter="all">すべて</button>
  <button type="button" class="btn btn-sm filter-btn" data-filter="forward">順唱のみ</button>
@@ -810,10 +836,15 @@
  <button type="button" class="btn btn-sm filter-btn" data-display-filter="visible">丸あり</button>
  <button type="button" class="btn btn-sm filter-btn" data-display-filter="unknown">旧記録・不明</button>
  </div>
- <div class="chart-wrap">
- <svg id="history-chart" viewBox="0 0 640 200" width="100%" height="200"></svg>
+ <div class="trend-options">
+ <label>グラフ<select id="trend-type"><option value="rate">完全正答率</option><option value="span">最高成功スパン</option></select></label>
+ <label id="span-choice">対象スパン<select id="trend-span"><option value="">すべて</option></select></label>
  </div>
- <div class="legend">青＝順唱 ／ 橙＝逆唱 ／ 実線＝白紙 ／ 破線＝丸あり ／ 点線＝表示不明（直近30件・同じ出題方式だけ線で結ぶ・旧記録は点のみ）</div>
+ <div id="trend-note" role="status"></div>
+ <div class="chart-wrap">
+ <svg id="history-chart" viewBox="0 0 640 200" width="100%" role="img"></svg>
+ </div>
+ <div class="legend">青＝順唱 ／ 橙＝逆唱 ／ 実線＝白紙 ／ 破線＝丸あり ／ 点線＝表示不明。直近30件を古い順に表示。出題方式が同じ記録を結びます。</div>
  </div>
  <div class="card">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
@@ -831,8 +862,8 @@
  <tr>
  <th>日時</th>
  <th>表示 / モード</th>
- <th>最高スパン</th>
- <th>正答</th>
+ <th>最高成功スパン</th>
+ <th>完全正答率</th>
  <th>操作</th>
  </tr>
  </thead>
@@ -993,7 +1024,7 @@
  v1.9.32: WAV初回アンロック（無音WAV prime）、JSON読み込みのalert撤去と画面内ステータス表示、exportJsonのBlob URL解放を1.5秒遅延。
  v1.9.33: 白紙モードの回答中に、点灯中の丸（.is-active）以外をタップした際は無反応化（盤面クリックの当たり判定を .is-active の見た目半径 currentBlockPx * 0.53 に限定し、onBlockTap にも防御ガードを追加）。誤タップ時のブザー・×表示・誤答数累積を防止。
  v1.9.34: 設定の自動保存とスパン変更の途中反映（次の問題から）。空欄・不正値では保存済みスパンへ戻さず保持し、ステータス表示で知らせる。 */
- const APP_VERSION = '1.9.34';
+ const APP_VERSION = '1.9.35';
  const KEYS = {
  settings: 'corsi_v1911_cfg',
  history: 'corsi_v1911_history',
@@ -1101,7 +1132,33 @@
  const calcAccuracy = (correct, total) =>
  total > 0 ? Math.round((correct / total) * 1000) / 10 : 0;
  const formatAccuracy = v => `${Number.isInteger(v) ? v : v.toFixed(1)}%`;
-
+ const seconds = ms => Number.isFinite(ms) ? (ms / 1000).toFixed(2) + '秒' : '―';
+ const spanLabel = value => value > 0 ? String(value) : '―';
+ const fullRate = r => r.totalTrials ? formatAccuracy(calcAccuracy(r.correctTrials, r.totalTrials)) : '―';
+ function scoreMetric(id, value, detail) {
+ const field = $(id);
+ field.textContent = value;
+ if (detail) {
+ const small = document.createElement('small');
+ small.textContent = detail;
+ field.appendChild(small);
+ }
+ }
+ function zoomReplay(on) {
+ const wrap = $('replay-svg-wrap');
+ wrap.classList.toggle('zoomed', on);
+ $('zoom-replay').textContent = on ? '元の大きさ' : '拡大';
+ $('zoom-replay').setAttribute('aria-pressed', String(on));
+ wrap.scrollLeft = on ? (wrap.scrollWidth - wrap.clientWidth)/2 : 0;
+ wrap.scrollTop = on ? (wrap.scrollHeight - wrap.clientHeight)/2 : 0;
+ }
+ function toggleZoom() {
+ if ($('replay-svg').childElementCount) zoomReplay(!$('replay-svg-wrap').classList.contains('zoomed'));
+ }
+ $('zoom-replay').addEventListener('click',toggleZoom);
+ $('replay-svg-wrap').addEventListener('click',toggleZoom);
+ $('trend-type').addEventListener('change',drawChart);
+ $('trend-span').addEventListener('change',drawChart);
  /* ===== 3. WARNING BANNER / CORRUPT BACKUP / WRITE ===== */
  function updateWarningBanner() {
  const msg = [corruptMsg, persistFailedMsg].filter(Boolean).join(' ／ ');
@@ -2394,7 +2451,7 @@
  void errEl.offsetWidth; // アニメーション再開のためのリフロー
  errEl.classList.add('is-error');
  if (el) syncNodeState(el);
- errorMarkTimer = setTimer(() => { errorMarkTimer = null; clearErrorMark(); }, 320);
+ errorMarkTimer = setTimer(() => { errorMarkTimer = null; clearErrorMark(); }, 460);
  }
  boardFrame.addEventListener('click', e => {
  if (state !== 'input' || !sessionCfg || sessionCfg.displayMode !== 'blank') return;
@@ -2609,7 +2666,7 @@
  playJudgeSound(isCorrect);
  const trialNo = sessionTrials.length;
  setFeedback(
- `${isCorrect ? '○ 正解' : '× 誤タップあり'}（${trialNo}問目 ／ スパン ${currentSpan} ／ 正解率 ${formatAccuracy(accuracy)}）`,
+ `${isCorrect ? '○ 正解' : '× 誤タップあり'}（${trialNo}問目 ／ スパン ${currentSpan} ／ タップ正解率 ${formatAccuracy(accuracy)}）`,
  isCorrect ? 'ok' : 'err'
  );
  progressMsg.textContent = `正解タップ ${correctTaps} ／ 誤タップ ${mistakeTaps}`;
@@ -2713,8 +2770,8 @@
  selectedTrialIdx = rec.trials.length > 0 ? 0 : -1;
  }
  setFeedback(aborted
- ? `途中終了しました（最高スパン: ${maxSpan} ／ 正解率: ${formatAccuracy(sessAccuracy)}）。結果は「結果・再生」タブで確認できます。`
- : `終了しました！最高スパン: ${maxSpan} / 正答: ${correctTrials.length}/${sessionTrials.length} / 正解率: ${formatAccuracy(sessAccuracy)}`);
+ ? `途中終了しました（最高成功スパン: ${spanLabel(maxSpan)} ／ タップ正解率: ${formatAccuracy(sessAccuracy)}）。結果は「結果・再生」タブで確認できます。`
+ : `終了しました！最高成功スパン: ${spanLabel(maxSpan)} / 正答: ${correctTrials.length}/${sessionTrials.length} / タップ正解率: ${formatAccuracy(sessAccuracy)}`);
  progressMsg.textContent = '';
  updateStatusUI();
  renderResultView();
@@ -2727,6 +2784,8 @@
  }
  function clearResultView() {
  clearReplayTimers();
+ zoomReplay(false);
+ $('score-note').textContent = '誤タップなしで解けたら完全正答です。';
  $('m-max-span').textContent = '-';
  $('m-correct').textContent = '-';
  $('m-acc').textContent = '-';
@@ -2750,16 +2809,19 @@
  const opt = document.createElement('option');
  opt.value = r.id;
  const d = new Date(r.timestamp);
- opt.textContent = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} ${r.mode === 'forward' ? '順唱' : '逆唱'} ${displayLabel(r.displayMode)} ${presentationLabel(r.conditions?.presentation)} 最高スパン${r.maxSpan} 正答${r.correctTrials}/${r.totalTrials}`;
+ opt.textContent = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} ${r.mode === 'forward' ? '順唱' : '逆唱'} ${displayLabel(r.displayMode)} ${presentationLabel(r.conditions?.presentation)} 最高成功スパン${spanLabel(r.maxSpan)} 完全正答${r.correctTrials}/${r.totalTrials}`;
  sel.appendChild(opt);
  });
  if (!current) { selectedSessionId = null; clearResultView(); return; }
  selectedSessionId = current.id;
  sel.value = current.id;
- $('m-max-span').textContent = String(current.maxSpan);
- $('m-correct').textContent = `${current.correctTrials} / ${current.totalTrials}`;
- $('m-acc').textContent = current.totalTaps > 0 ? formatAccuracy(current.accuracy) : '-';
- $('m-rt').textContent = `${current.avgRtMs} ms`;
+ zoomReplay(false);
+ scoreMetric('m-max-span',spanLabel(current.maxSpan),current.maxSpan ? '' : '未達成');
+ scoreMetric('m-correct',fullRate(current),current.correctTrials+' / '+current.totalTrials+'問');
+ scoreMetric('m-acc', current.totalTaps ? formatAccuracy(current.accuracy) : '―',
+ current.totalTaps ? current.correctTaps+' / '+current.totalTaps+'回' : '');
+ $('score-note').textContent = (current.totalTaps ? '誤タップ '+current.mistakeTaps+'回。' : '')+'誤タップなしで解けたら完全正答です。';
+ $('m-rt').textContent = seconds(current.avgRtMs);
  const list = $('trial-list');
  list.textContent = '';
  if (!current.trials || current.trials.length === 0) {
@@ -2781,7 +2843,7 @@
  const right = document.createElement('span');
  right.className = 'trial-status ' + (tr.isCorrect ? 'ok' : 'err');
  right.textContent = `${tr.isCorrect ? '○ 正解' : '× 誤タップあり'}` +
- (tr.totalTaps > 0 ? ` 正解率 ${formatAccuracy(tr.accuracy)}` : '') + ` (${tr.rtMs} ms)`;
+ (tr.totalTaps > 0 ? ` タップ正解率 ${formatAccuracy(tr.accuracy)}` : '') + ` (${seconds(tr.rtMs)})`;
  row.appendChild(left); row.appendChild(right);
  row.addEventListener('click', () => {
  selectedTrialIdx = i;
@@ -2846,24 +2908,37 @@
  expected.forEach((p, i) => {
  if (!p) return;
  const isLit = trial.expectedOrder[i] === activeId && activeKind !== 'user';
- add('text', { x: p.x, y: p.y + 4, 'text-anchor': 'middle', fill: isLit ? 'var(--corsi-replay-num-active)' : 'var(--corsi-replay-num)', 'font-size': 11, 'font-weight': 700 }, i + 1);
+ add('text', { x: p.x, y: p.y + 4, 'text-anchor': 'middle', fill: isLit ? 'var(--corsi-replay-num-active)' : 'var(--corsi-replay-num)', 'font-size': 15, 'font-weight': 700 }, i + 1);
  });
  let replayPtr = 0;
  const replayBad = (trial.userTaps || []).map(id => {
  if (id === trial.expectedOrder[replayPtr]) { replayPtr++; return false; }
  return true;
  });
+ const labelPositions = [];
  answers.forEach((p, i) => {
  if (!p) return;
  const bad = replayBad[i];
  const color = bad ? 'var(--oi-vermilion)' : 'var(--replay-tap-ok)';
  add('circle', { cx: p.x, cy: p.y, r: activeKind === 'user' && i === activeIndex ? 15 : 5, fill: 'none', stroke: color, 'stroke-width': 2 });
- add('text', { x: p.x + 10, y: p.y - 8, fill: 'var(--text)', 'font-size': 11, 'font-weight': 700 }, `${i + 1}${bad ? '×' : ''}`);
+ const left = p.x > w-48;
+ const tx = p.x + (left?-12:12);
+ let ty = p.y - 11;
+ const center = tx + (left?-13:13);
+ for (const dy of [-11,23,-30,42,-49,61]) {
+ const candidate = p.y + dy;
+ if (candidate < -7 || candidate > h+18) continue;
+ if (labelPositions.every(q=>Math.abs(q.x-center)>36 || Math.abs(q.y-candidate)>17)) {
+ ty=candidate; break;
+ }
+ }
+ labelPositions.push({x:center,y:ty});
+ add('text', { x: tx, 'text-anchor':left?'end':'start', y:ty, stroke:'var(--surface-2)', 'stroke-width':3, 'paint-order':'stroke', fill: 'var(--text)', 'font-size': 15, 'font-weight': 700 }, `${i + 1}${bad ? '×' : ''}`);
  });
  const miss = (trial.userTaps || []).map((id, i) => id === -1 && !answers[i] ? i + 1 : null).filter(Boolean);
  const modeStr = trial.mode === 'backward' ? '逆唱' : '順唱';
  $('replay-info').textContent = `スパン ${trial.span} / ${displayLabel(trial.displayMode)}・${modeStr} / ${trial.isCorrect ? '正解' : '誤タップあり'}` +
- (trial.totalTaps > 0 ? ` / 正解率 ${formatAccuracy(trial.accuracy)}` : '') +
+ (trial.totalTaps > 0 ? ` / タップ正解率 ${formatAccuracy(trial.accuracy)}` : '') +
  `（緑＝正解順、朱破線＝回答順、×＝誤り）` + (miss.length ? ` ／ 枠外タップ位置未記録：${miss.join('、')}番目` : '');
  }
  function playReplay() {
@@ -2908,8 +2983,8 @@
  const cells = [
  `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`,
  displayLabel(r.displayMode) + ' / ' + (r.mode === 'forward' ? '順唱' : '逆唱') + ' / ' + presentationLabel(r.conditions?.presentation),
- String(r.maxSpan),
- `${r.correctTrials}/${r.totalTrials}` + (r.totalTaps > 0 ? `・${formatAccuracy(r.accuracy)}` : '')
+ spanLabel(r.maxSpan),
+ fullRate(r)+'（'+r.correctTrials+'/'+r.totalTrials+'問）'
  ];
  cells.forEach((text, i) => {
  const td = document.createElement('td');
@@ -2957,58 +3032,82 @@
  drawChart();
  }
  function drawChart() {
- const svg = $('history-chart');
- svg.textContent = '';
- const ns = 'http://www.w3.org/2000/svg';
- const w = 640, h = 200, pad = 30;
- const chronological = [...filteredHistory()].reverse().slice(-30);
- if (chronological.length === 0) return;
- const maxV = Math.max(6, ...chronological.map(p => p.maxSpan));
- const xFor = i => chronological.length === 1
- ? w / 2 : pad + (i / (chronological.length - 1)) * (w - pad * 2);
- const yFor = v => h - pad - (v / maxV) * (h - pad * 2);
- const series = ['forward', 'backward'].flatMap(mode =>
- ['blank', 'visible', 'unknown'].map(display => ({
- mode, display,
- color: mode === 'forward' ? 'var(--chart-forward)' : 'var(--chart-backward)',
- dash: display === 'blank' ? null : display === 'visible' ? '7 5' : '2 5'
- }))
- );
- series.forEach(({ mode, display, color, dash }) => {
- const pts = chronological
- .map((p, i) => ({ p, i }))
- .filter(({ p }) => p.mode === mode && p.displayMode === display);
- for (const presentation of ['pulse','hold']) {
- const group = pts.filter(({p}) => p.conditions?.presentation === presentation);
- if (group.length < 2) continue;
- const poly = document.createElementNS(ns, 'polyline');
- poly.setAttribute('points', group.map(({ p, i }) => `${xFor(i)},${yFor(p.maxSpan)}`).join(' '));
- poly.setAttribute('fill', 'none');
- poly.setAttribute('stroke', color);
- poly.setAttribute('stroke-width', '3');
- if (dash) poly.setAttribute('stroke-dasharray', dash);
- svg.appendChild(poly);
+ const svg = $('history-chart'), select = $('trend-span');
+ const rate = $('trend-type').value === 'rate';
+ $('span-choice').hidden = !rate;
+ const rows = filteredHistory();
+ const old = select.value;
+ const spans = [...new Set(rows.flatMap(r => (r.trials || []).map(t => t.span)))].sort((a,b)=>a-b);
+ select.replaceChildren(new Option('すべて',''));
+ spans.forEach(n=>select.add(new Option('スパン '+n,String(n))));
+ if (spans.includes(Number(old))) select.value = old;
+ const span = rate ? Number(select.value) : 0;
+ const points = [];
+ for (const r of rows) {
+ let sample = r;
+ if (span) {
+ const trials = (r.trials || []).filter(t=>t.span===span);
+ if (!trials.length) continue;
+ sample = {correctTrials:trials.filter(t=>t.isCorrect).length,totalTrials:trials.length};
  }
- pts.forEach(({ p, i }) => {
- const c = document.createElementNS(ns, 'circle');
- c.setAttribute('cx', String(xFor(i)));
- c.setAttribute('cy', String(yFor(p.maxSpan)));
- c.setAttribute('r', '5');
- c.setAttribute('fill', color);
- const desc = document.createElementNS(ns, 'title');
- desc.textContent = presentationLabel(p.conditions?.presentation) + ' / ' + displayLabel(p.displayMode);
- c.appendChild(desc);
- svg.appendChild(c);
- const txt = document.createElementNS(ns, 'text');
- txt.setAttribute('x', String(xFor(i)));
- txt.setAttribute('y', String(yFor(p.maxSpan) - 10));
- txt.setAttribute('text-anchor', 'middle');
- txt.setAttribute('fill', 'var(--text)');
- txt.setAttribute('font-size', '11');
- txt.textContent = String(p.maxSpan);
- svg.appendChild(txt);
+ if (!sample.totalTrials) continue;
+ const value = rate ? calcAccuracy(sample.correctTrials,sample.totalTrials) : r.maxSpan;
+ const date = new Date(r.timestamp);
+ const day = (date.getMonth()+1)+'/'+date.getDate();
+ const label = rate ? formatAccuracy(value) : spanLabel(value);
+ const detail = day+' '+(r.mode==='forward'?'順唱':'逆唱')+'・'+displayLabel(r.displayMode)+'　'+label+'（'+sample.correctTrials+'/'+sample.totalTrials+'問）';
+ points.push({r,value,day,label,detail});
+ if (points.length === 30) break;
+ }
+ svg.replaceChildren();
+ const note = $('trend-note');
+ svg.style.minWidth = "0";
+ svg.style.display = points.length ? 'block' : 'none';
+ if (!points.length) {note.textContent = '表示できる記録がありません。';return;}
+ points.reverse();
+ note.textContent = '最新　'+points.at(-1).detail;
+ const w = Math.max(240, Math.min(720,svg.parentElement.clientWidth || 360), 74*points.length+42);
+ const h = 192, max = rate ? 100 : Math.max(6,...points.map(p=>p.value));
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ svg.style.minWidth = (74*points.length+42)+'px';
+ svg.setAttribute('aria-label', (rate?'完全正答率':'最高成功スパン')+'の推移 '+points.map(p=>p.detail).join('、'));
+ function add(tag, attrs, content) {
+ const el = document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+ if(content!=null) el.textContent = content;
+ svg.appendChild(el);
+ return el;
+ }
+ const y = v=>154-122*v/max;
+ const labelAt = (x,y,s,anchor='middle')=>add('text',{x,y,fill:'var(--text)','text-anchor':anchor,'font-size':13},s);
+ for (const tick of rate?[0,25,50,75,100]:[0,Math.floor(max/2),max]) {
+ add('line',{x1:46,x2:w-4,y1:y(tick),y2:y(tick),stroke:'var(--border)'});
+ labelAt(41,y(tick)+4,tick+(rate?'%':''),'end');
+ }
+ const prev = new Map();
+ points.forEach((p,i)=>{
+ const r=p.r, kind=r.conditions?.presentation;
+ p.x = points.length===1 ? w/2 : 79+i*(w-116)/(points.length-1);
+ p.y = y(p.value);
+ p.color = r.mode==='forward'?'var(--chart-forward)':'var(--chart-backward)';
+ if (!['hold','pulse'].includes(kind)) return;
+ const key = [r.mode,r.displayMode,kind].join('/');
+ const last = prev.get(key);
+ if (last) add('line',{x1:last.x,y1:last.y,x2:p.x,y2:p.y,stroke:p.color,'stroke-width':2.5,
+ 'stroke-dasharray':r.displayMode==='blank'?'none':r.displayMode==='visible'?'7 5':'2 5'});
+ prev.set(key,p);
  });
+ points.forEach(p=>{
+ add('circle',{cx:p.x,cy:p.y,r:5,fill:p.color});
+ labelAt(p.x,p.y-11,p.label);
+ labelAt(p.x,179,p.day);
+ const hit = add('rect',{x:p.x-33,y:0,width:66,height:h,fill:'transparent',tabindex:0,role:'button','aria-label':p.detail});
+ const show = ()=>{note.textContent = p.detail;};
+ hit.addEventListener('click',show);
+ hit.addEventListener('focus',show);
+ hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}});
  });
+ svg.parentElement.scrollLeft = svg.parentElement.scrollWidth;
  }
  // v1.9.20: confirm()はiframe（サイドバー表示）等で抑止され、押しても
  // 無反応になるため、確認はアプリ内UIで行う。削除は先に削除済みIDを
