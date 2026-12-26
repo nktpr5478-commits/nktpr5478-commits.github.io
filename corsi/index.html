@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>コルシブロックタッピング課題 v1.9.37</title>
+<title>コルシブロックタッピング課題 v1.9.38</title>
 <style>
  :root {
  /* v1.9.23 配色パレット3種×ライト/ダーク（下のブロックで定義）。
@@ -736,7 +736,7 @@
  <header class="app-header">
  <div class="brand">
  <h1>コルシブロックタッピング課題</h1>
- <span class="badge">v1.9.37</span>
+ <span class="badge">v1.9.38</span>
  </div>
  <div class="header-actions">
  <button type="button" class="icon-btn" id="btn-open-settings" aria-label="設定を開く" title="設定">
@@ -887,7 +887,7 @@
  <div class="sound-panel" role="group" aria-label="効果音の設定">
  <div class="sound-head">
  <label for="cfg-sound"><input type="checkbox" id="cfg-sound" checked>効果音</label>
- <button type="button" class="btn btn-primary" id="btn-sound-test" aria-describedby="sound-hint">タップ音をテスト</button>
+ <button type="button" class="btn btn-primary" id="btn-sound-test" aria-describedby="sound-hint">表示音・タップ音をテスト</button>
  </div>
  <div class="sound-method">
  <label for="cfg-audio-mode">再生方式</label>
@@ -1024,7 +1024,7 @@
  v1.9.32: WAV初回アンロック（無音WAV prime）、JSON読み込みのalert撤去と画面内ステータス表示、exportJsonのBlob URL解放を1.5秒遅延。
  v1.9.33: 白紙モードの回答中に、点灯中の丸（.is-active）以外をタップした際は無反応化（盤面クリックの当たり判定を .is-active の見た目半径 currentBlockPx * 0.53 に限定し、onBlockTap にも防御ガードを追加）。誤タップ時のブザー・×表示・誤答数累積を防止。
  v1.9.34: 設定の自動保存とスパン変更の途中反映（次の問題から）。空欄・不正値では保存済みスパンへ戻さず保持し、ステータス表示で知らせる。 */
- const APP_VERSION = '1.9.37';
+ const APP_VERSION = '1.9.38';
  const KEYS = {
  settings: 'corsi_v1911_cfg',
  history: 'corsi_v1911_history',
@@ -1960,7 +1960,7 @@
  audioWarning.textContent = problem ? message : '';
  audioWarning.hidden = !problem;
  audioHint.textContent = message || (!cfg.sound ? '効果音をオンにするとテストできます。'
- : cfg.audioMode === 'wav' ? '「タップ音をテスト」を押し、聞こえたら設定を閉じてください。' : tryWave);
+ : cfg.audioMode === 'wav' ? '「表示音・タップ音をテスト」を押し、聞こえたら設定を閉じてください。' : tryWave);
  }
  function updateSoundControls() {
  soundBox.checked = cfg.sound;
@@ -2020,6 +2020,13 @@
  wavePrimed = false;
  }
  }
+ // Web Audio と WAV で音量と減衰開始時刻を共通化する。
+ const displayTone = () => [520, 0.16, 'sine'];
+ function toneLevel(type, freq) {
+ if (type === 'triangle') return [0.14, 0.055];
+ if (type === 'square') return [0.068, 0.042];
+ return freq === 520 ? [0.132, 0.055] : [0.113, 0.048];
+ }
  function cueWave(tones) {
  const key = JSON.stringify(tones);
  if (waveCache.has(key)) return waveCache.get(key);
@@ -2028,8 +2035,7 @@
  const samples = new Float32Array(count);
  for (const [freq, duration, type, delay = 0] of tones) {
  const offset = Math.round(delay * rate), n = Math.floor(duration * rate);
- const peak = type === 'triangle' ? 0.14 : 0.08;
- const hold = type === 'triangle' ? 0.055 : 0.005;
+ const [peak, hold] = toneLevel(type, freq);
  for (let i = 0; i < n && offset + i < count; i++) {
  const t = i / rate, phase = (freq * t) % 1;
  const sample = type === 'triangle' ? 1 - 4 * Math.abs(phase - 0.5)
@@ -2159,10 +2165,10 @@
  osc.type = type;
  osc.frequency.setValueAtTime(freq, t);
  // 立ち上がりを滑らかにして、短い音の冒頭で音量が落ちすぎないようにする。
- const peak = type === 'triangle' ? 0.14 : 0.08;
+ const [peak, hold] = toneLevel(type, freq);
  gain.gain.setValueAtTime(0, t);
  gain.gain.linearRampToValueAtTime(peak, t + 0.005);
- if (type === 'triangle') gain.gain.setValueAtTime(peak, t + 0.055);
+ gain.gain.setValueAtTime(peak, t + hold);
  gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
  osc.connect(gain);
  gain.connect(ctx.destination);
@@ -2211,8 +2217,8 @@
  if (!cfg.sound) return;
  // 再試行時は無応答の音声処理を引き継がない。採点や履歴には触らない。
  resetAudio();
- audioNotice('タップ音を準備しています…');
- playCue([tapTone(1)], true);
+ audioNotice('表示音、タップ音の順に鳴らします。');
+ playCue([displayTone(), [...tapTone(1), 0.45]], true);
  });
  function playBuzzer() {
  // v1.9.19: 誤タップのブザー（ブーブー）
@@ -2577,7 +2583,7 @@
  el.classList.remove('is-after');
  el.classList.add('is-active');
  syncNodeState(el);
- playCue([[520, 0.12, 'sine']]);
+ playCue([displayTone()]);
  // 前の丸は消さず、次の丸だけ点灯する。
  setTimer(() => presentStep(index + 1), sessionCfg.litMs + sessionCfg.gapMs);
  }
