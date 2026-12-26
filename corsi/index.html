@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>コルシブロックタッピング課題 v1.9.39</title>
+<title>コルシブロックタッピング課題 v1.9.40</title>
 <style>
  :root {
  /* v1.9.23 配色パレット3種×ライト/ダーク（下のブロックで定義）。
@@ -736,7 +736,7 @@
  <header class="app-header">
  <div class="brand">
  <h1>コルシブロックタッピング課題</h1>
- <span class="badge">v1.9.39</span>
+ <span class="badge">v1.9.40</span>
  </div>
  <div class="header-actions">
  <button type="button" class="icon-btn" id="btn-open-settings" aria-label="設定を開く" title="設定">
@@ -989,7 +989,7 @@
  <div class="muted" id="clear-history-status" role="status" aria-live="polite"></div>
 
  <div class="modal-footer">
- <span class="muted autosave-note">設定は変更すると自動保存されます（スパン変更は次の問題から、出題モード等は次回セッションから反映）。</span>
+ <span class="muted autosave-note">設定は変更すると自動保存されます（スパンと順唱・逆唱は次の問題から反映。順唱・逆唱を切り替えると履歴を分けて記録します）。</span>
  <button type="button" class="btn btn-primary" id="btn-save-settings">閉じる</button>
  </div>
  </div>
@@ -1024,7 +1024,7 @@
  v1.9.32: WAV初回アンロック（無音WAV prime）、JSON読み込みのalert撤去と画面内ステータス表示、exportJsonのBlob URL解放を1.5秒遅延。
  v1.9.33: 白紙モードの回答中に、点灯中の丸（.is-active）以外をタップした際は無反応化（盤面クリックの当たり判定を .is-active の見た目半径 currentBlockPx * 0.53 に限定し、onBlockTap にも防御ガードを追加）。誤タップ時のブザー・×表示・誤答数累積を防止。
  v1.9.34: 設定の自動保存とスパン変更の途中反映（次の問題から）。空欄・不正値では保存済みスパンへ戻さず保持し、ステータス表示で知らせる。 */
- const APP_VERSION = '1.9.39';
+ const APP_VERSION = '1.9.40';
  const KEYS = {
  settings: 'corsi_v1911_cfg',
  history: 'corsi_v1911_history',
@@ -2485,7 +2485,7 @@
  });
  }
  function updateStatusUI() {
- const mode = sessionCfg ? sessionCfg.mode : cfg.mode;
+ const mode = (state === 'showing' || state === 'input') ? sessionCfg.mode : cfg.mode;
  $('chip-display').textContent = displayLabel((sessionCfg || cfg).displayMode);
  chipMode.textContent = mode === 'forward' ? '順唱' : '逆唱';
  chipSpan.textContent = `スパン: ${currentSpan}`;
@@ -2689,6 +2689,11 @@
  }
  function goNextTrial() {
  if (state !== 'feedback' || pendingEnd) return;
+ // 完了済みの問題は自動保存済み。異なるモードの回答を同じ履歴に混ぜない。
+ if (sessionCfg.mode !== cfg.mode) {
+ startSession();
+ return;
+ }
  if (pendingNext) {
  currentSpan = pendingNext.span;
  trialInSpan = pendingNext.trialInSpan;
@@ -3356,7 +3361,7 @@
 
  /* ===== 13. EVENTS & SETTINGS ===== */
  // v1.9.34: 設定の自動保存とスパン変更の途中反映。
- // スパンは次の問題から、出題モード等は次回セッションから反映する
+ // スパンと出題モードは次の問題から反映する
  // （進行中セッションの sessionCfg は startSpan 以外書き換えない）。
  function setSpanStatus(msg, isError = false) {
  const el = $('span-status');
